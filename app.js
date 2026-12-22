@@ -381,9 +381,9 @@ async function loadProducts(reset = true) {
       return loadProducts(false);
     }
 
-    const html = items.map((item, idx) => `
+        const html = items.map((item, idx) => `
       <div class="pin-card" style="animation-delay: ${Math.min(idx * 35, 350)}ms">
-        <div class="pin-img-box">
+        <div class="pin-img-box" style="cursor:pointer;" onclick='openProductModal(${JSON.stringify(item).replace(/'/g, "&apos;")})'>
           <img class="pin-img" src="${item.image}" alt="${item.title}" loading="lazy" />
         </div>
         <div class="pin-meta">
