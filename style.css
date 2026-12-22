@@ -5,6 +5,7 @@
   --border: rgba(17, 17, 17, 0.08);
   --text-primary: #0D0E12;
   --text-secondary: #686B78;
+  --accent: #2563EB;
 }
 
 * {
@@ -19,7 +20,7 @@ body {
   background-color: var(--bg);
   color: var(--text-primary);
   overflow-x: hidden;
-  padding-bottom: 92px;
+  padding-bottom: 84px;
 }
 
 /* 1.2s Kinetic Splash Screen */
@@ -40,6 +41,10 @@ body {
   opacity: 0;
   transform: scale(1.04);
   pointer-events: none;
+}
+
+.splash-ring {
+  animation: pulseLogo 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .splash-wordmark {
@@ -66,15 +71,20 @@ body {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #FFFFFF;
+  background: #3B82F6;
 }
 
-/* Top Header */
+@keyframes pulseLogo {
+  0% { opacity: 0; transform: scale(0.78); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* Floating Glass Top Header */
 header {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border-bottom: 1px solid var(--border);
@@ -125,6 +135,12 @@ header {
   justify-content: center;
   cursor: pointer;
   position: relative;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.icon-btn:active {
+  transform: scale(0.9);
+  background: #E5E7EB;
 }
 
 .header-badge {
@@ -146,12 +162,12 @@ header {
 
 .header-badge.show { display: flex; }
 
-/* Search Drawer */
+/* Animated Search Drawer */
 .search-drawer {
   max-height: 0;
   overflow: hidden;
   background: #FFFFFF;
-  transition: max-height 0.28s ease, padding 0.28s ease;
+  transition: max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1), padding 0.28s ease;
   padding: 0 16px;
 }
 
@@ -167,6 +183,7 @@ header {
   background: var(--surface-muted);
   border-radius: 999px;
   padding: 10px 16px;
+  gap: 10px;
 }
 
 .search-input-wrap input {
@@ -178,21 +195,26 @@ header {
   color: var(--text-primary);
 }
 
-/* Hero Card */
+/* Luxury Hero Card */
 .hero-banner {
   margin: 12px 12px 6px 12px;
   padding: 20px 18px;
   border-radius: 20px;
   background: linear-gradient(135deg, #111216 0%, #23262F 100%);
   color: #FFFFFF;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 10px 26px rgba(13, 14, 18, 0.12);
 }
 
 .hero-pill {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 1.8px;
+  text-transform: uppercase;
   background: rgba(255, 255, 255, 0.1);
   padding: 5px 10px;
   border-radius: 999px;
@@ -308,7 +330,7 @@ header {
   margin-bottom: 8px;
 }
 
-/* Price Left + Clean Transparent Cart Icon Right (ZERO BACKGROUND) */
+/* Price + Right-Aligned Cart SVG Icon Row */
 .pin-bottom-row {
   display: flex;
   align-items: center;
@@ -324,24 +346,26 @@ header {
 }
 
 .cart-icon-btn {
-  background: transparent;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #F3F4F6;
   border: none;
-  padding: 4px;
   color: #111111;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease;
+  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
 }
 
 .cart-icon-btn:active {
-  transform: scale(0.82);
+  transform: scale(0.86);
 }
 
 .cart-icon-btn.added {
-  opacity: 0.45;
-  transform: scale(1.15);
+  background: #111111;
+  color: #FFFFFF;
 }
 
 /* White Glass Shimmer Skeleton */
@@ -407,61 +431,49 @@ header {
   font-size: 14px;
 }
 
-/* INSTAGRAM-STYLE FLOATING PILL FOOTER:
-   - Taller height (58px) & full width balance (Home Left, Explore Center, Profile Right)
-   - Active Tab gets a sleek rounded-corner pill background (Zero Blue) */
+/* INSTAGRAM-STYLE SLIM 3-ICON FLOATING PILL FOOTER (NO TEXT, NO BLUE) */
 .bottom-nav {
   position: fixed;
   bottom: 14px;
-  left: 16px;
-  right: 16px;
-  max-width: 440px;
-  margin: 0 auto;
-  height: 58px;
-  padding: 0 12px;
-  background: rgba(24, 25, 29, 0.95);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 230px;
+  height: 50px;
+  background: rgba(28, 29, 33, 0.94);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 999px;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   align-items: center;
-  justify-content: space-between;
   z-index: 200;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
 }
 
 .bottom-nav.nav-hidden {
-  transform: translateY(140%);
+  transform: translate(-50%, 140%);
   opacity: 0;
   pointer-events: none;
 }
 
 .nav-item {
-  background: transparent;
+  background: none;
   border: none;
-  color: #8E9099;
-  width: 54px;
-  height: 42px;
-  border-radius: 15px;
+  color: #7D7F87;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  transition: color 0.18s ease, transform 0.15s ease;
 }
 
 .nav-item:active {
-  transform: scale(0.9);
+  transform: scale(0.88);
 }
 
-/* Active Page Rounded-Corner Background Pill (Instagram Style) */
 .nav-item.active {
-  background: rgba(255, 255, 255, 0.14);
   color: #FFFFFF;
-}
-
-.nav-item.active svg {
-  stroke: #FFFFFF;
 }
