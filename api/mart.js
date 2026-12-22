@@ -1,21 +1,13 @@
 export default async function handler(req, res) {
-  // CORS headers for PWA & Android APK access
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
 
-  if (req.method === 'OPTIONS') {
-    return res.status(200).end();
-  }
+  if (req.method === 'OPTIONS') return res.status(200).end();
 
   const { category = '', q = '' } = req.query;
 
   try {
-    // =========================================================================
-    // PRIORITY #1: YOUR OWN FIREBASE FIRESTORE WAREHOUSE PRODUCTS
-    // Future me jab aap Firebase set up karein, Vercel Environment Variables me
-    // FIREBASE_PROJECT_ID aur FIREBASE_API_KEY add karte hi ye automatically live ho jayega.
-    // =========================================================================
     let warehouseProducts = [];
     const projectId = process.env.FIREBASE_PROJECT_ID;
     const apiKey = process.env.FIREBASE_API_KEY;
@@ -34,22 +26,17 @@ export default async function handler(req, res) {
                 priority: 1,
                 origin: f.origin?.stringValue || 'ORBI195 WAREHOUSE • INDIA',
                 category: (f.category?.stringValue || 'general').toLowerCase(),
-                title: f.title?.stringValue || 'ORBI195 Exclusive Product',
+                title: f.title?.stringValue || 'ORBI195 Exclusive Drop',
                 price: f.price?.stringValue || '₹999',
-                image: f.image?.stringValue || 'https://unsplash.com'
+                image: f.image?.stringValue || 'https://picsum.photos'
               };
             });
           }
         }
-      } catch (fsErr) {
-        console.error('Firestore fetch skipped:', fsErr.message);
-      }
+      } catch (e) {}
     }
 
-    // =========================================================================
-    // PRIORITY #2: AUTO-LISTED GLOBAL & INDIAN CURATED CATALOG
-    // =========================================================================
-    const globalAndIndianCatalog = [
+    const catalog = [
       {
         id: 'in-101',
         priority: 2,
@@ -57,7 +44,7 @@ export default async function handler(req, res) {
         category: 'indian-craft',
         title: 'Handcrafted Brass & Walnut Desk Organizer',
         price: '₹1,499',
-        image: 'https://unsplash.com'
+        image: 'https://picsum.photos'
       },
       {
         id: 'gl-201',
@@ -66,7 +53,7 @@ export default async function handler(req, res) {
         category: 'electronics',
         title: 'Minimalist ANC Wireless Studio Headphones',
         price: '₹8,999',
-        image: 'https://unsplash.com'
+        image: 'https://picsum.photos'
       },
       {
         id: 'in-102',
@@ -75,7 +62,7 @@ export default async function handler(req, res) {
         category: 'fashion',
         title: 'Pure Merino & Pashmina Heritage Stole',
         price: '₹3,250',
-        image: 'https://unsplash.com'
+        image: 'https://picsum.photos'
       },
       {
         id: 'gl-202',
@@ -84,7 +71,7 @@ export default async function handler(req, res) {
         category: 'home',
         title: 'Matte Black Pour-Over Thermal Coffee Carafe',
         price: '₹2,799',
-        image: 'https://unsplash.com'
+        image: 'https://picsum.photos'
       },
       {
         id: 'gl-203',
@@ -93,7 +80,7 @@ export default async function handler(req, res) {
         category: 'fashion',
         title: 'Chronograph Sapphire Matte Steel Watch',
         price: '₹12,499',
-        image: 'https://unsplash.com'
+        image: 'https://picsum.photos'
       },
       {
         id: 'in-103',
@@ -102,7 +89,7 @@ export default async function handler(req, res) {
         category: 'electronics',
         title: 'GaN 100W Multi-Nation Fast Travel Charger',
         price: '₹2,499',
-        image: 'https://unsplash.com'
+        image: 'https://picsum.photos'
       },
       {
         id: 'gl-204',
@@ -111,7 +98,7 @@ export default async function handler(req, res) {
         category: 'home',
         title: 'Ambient Smart Desk Light Bar with Touch Dimmer',
         price: '₹3,499',
-        image: 'https://unsplash.com'
+        image: 'https://picsum.photos'
       },
       {
         id: 'in-104',
@@ -120,39 +107,25 @@ export default async function handler(req, res) {
         category: 'fashion',
         title: 'Full-Grain Vegetable Tanned Weekender Duffle',
         price: '₹5,899',
-        image: 'https://unsplash.com'
+        image: 'https://picsum.photos'
       }
     ];
 
-    // Merge Priority #1 (Firestore Warehouse) first, then Priority #2 (Global/Indian Catalog)
-    let allProducts = [...warehouseProducts, ...globalAndIndianCatalog];
+    let allProducts = [...warehouseProducts, ...catalog];
 
-    // Filter by category if requested
     if (category && category.trim() !== '') {
-      const catLower = category.toLowerCase();
-      allProducts = allProducts.filter(item => item.category === catLower);
+      allProducts = allProducts.filter(i => i.category === category.toLowerCase());
     }
 
-    // Filter by search query if requested
     if (q && q.trim() !== '') {
-      const queryLower = q.toLowerCase();
+      const ql = q.toLowerCase();
       allProducts = allProducts.filter(
-        item =>
-          item.title.toLowerCase().includes(queryLower) ||
-          item.origin.toLowerCase().includes(queryLower) ||
-          item.category.toLowerCase().includes(queryLower)
+        i => i.title.toLowerCase().includes(ql) || i.origin.toLowerCase().includes(ql)
       );
     }
 
-    return res.status(200).json({
-      brand: 'ORBI195',
-      tagline: '195 Nations • One Store',
-      warehouseCount: warehouseProducts.length,
-      total: allProducts.length,
-      products: allProducts
-    });
-  } catch (error) {
-    return res.status(500).json({ error: 'Failed to load ORBI195 catalog' });
+    return res.status(200).json({ products: allProducts });
+  } catch (err) {
+    return res.status(500).json({ error: 'Catalog load failed' });
   }
 }
-
