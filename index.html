@@ -4,805 +4,194 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#FFFFFF" />
-  <meta name="description" content="ORBI195 — 195 Nations • One Store. Global & Indian curated marketplace." />
   <title>ORBI195 • 195 Nations One Store</title>
   <link rel="manifest" href="/manifest.json" />
-  <link rel="preconnect" href="https://googleapis.com" />
-  <link rel="preconnect" href="https://gstatic.com" crossorigin />
-  <link href="https://googleapis.com" rel="stylesheet" />
-
-  <style>
-    :root {
-      --bg: #FFFFFF;
-      --surface: #F5F5F5;
-      --surface-hover: #EBEBEB;
-      --border: #E5E5E5;
-      --text-primary: #111111;
-      --text-secondary: #666666;
-      --accent: #2563EB;
-      --accent-soft: rgba(37, 99, 235, 0.08);
-      --nav-height: 64px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg);
-      color: var(--text-primary);
-      overflow-x: hidden;
-      padding-bottom: calc(var(--nav-height) + 20px);
-    }
-
-    /* 1.2-Second Crisp White Animated Brand Splash Screen */
-    #splash-screen {
-      position: fixed;
-      inset: 0;
-      background: #FFFFFF;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      transition: opacity 0.35s ease, visibility 0.35s ease;
-    }
-
-    #splash-screen.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .splash-emblem {
-      opacity: 0;
-      transform: translateY(10px) scale(0.92);
-      animation: emblemEnter 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    .splash-wordmark {
-      margin-top: 20px;
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 32px;
-      font-weight: 700;
-      letter-spacing: 8px;
-      color: #111111;
-      padding-left: 8px;
-      opacity: 0;
-      transform: translateY(8px);
-      animation: textFadeUp 0.5s ease-out 0.18s forwards;
-    }
-
-    .splash-tagline {
-      margin-top: 10px;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 3.5px;
-      color: #111111;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      opacity: 0;
-      animation: textFadeUp 0.5s ease-out 0.32s forwards;
-    }
-
-    .blue-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background-color: var(--accent);
-      display: inline-block;
-    }
-
-    @keyframes emblemEnter {
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    @keyframes textFadeUp {
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Minimal White Top Header (Inspired by Brand Sheet) */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .brand-lockup {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-    }
-
-    .brand-wordmark {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: 4.5px;
-      color: var(--text-primary);
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .icon-btn {
-      background: none;
-      border: none;
-      color: var(--text-primary);
-      cursor: pointer;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 4px;
-    }
-
-    .header-dot {
-      position: absolute;
-      top: 1px;
-      right: 0;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      display: none;
-    }
-
-    .header-dot.show {
-      display: block;
-    }
-
-    /* Expandable Clean Search Bar */
-    .search-drawer {
-      display: none;
-      padding: 10px 18px;
-      background: var(--bg);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .search-drawer.open {
-      display: block;
-    }
-
-    .search-input-wrap {
-      display: flex;
-      align-items: center;
-      background: var(--surface);
-      border-radius: 8px;
-      padding: 10px 14px;
-      gap: 10px;
-    }
-
-    .search-input-wrap input {
-      width: 100%;
-      border: none;
-      background: transparent;
-      outline: none;
-      font-size: 14px;
-      color: var(--text-primary);
-    }
-
-    /* Brand Trust Bar (Dark Strip from Brand Sheet) */
-    .trust-strip {
-      background: #111111;
-      color: #FFFFFF;
-      padding: 10px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-around;
-      gap: 12px;
-      overflow-x: auto;
-      white-space: nowrap;
-      scrollbar-width: none;
-    }
-
-    .trust-strip::-webkit-scrollbar {
-      display: none;
-    }
-
-    .trust-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 1.4px;
-      text-transform: uppercase;
-      color: #F5F5F5;
-    }
-
-    .trust-divider {
-      width: 1px;
-      height: 12px;
-      background: #333333;
-    }
-
-    /* Main Views */
-    .tab-view {
-      display: none;
-      padding: 18px 16px;
-      max-width: 1120px;
-      margin: 0 auto;
-    }
-
-    .tab-view.active {
-      display: block;
-    }
-
-    .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-
-    .section-header h2 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      color: var(--text-primary);
-    }
-
-    .badge-live {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 1.2px;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 5px 10px;
-      border-radius: 4px;
-      text-transform: uppercase;
-    }
-
-    /* Clean Light Gray & White Product Cards */
-    .product-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-    }
-
-    @media (min-width: 768px) {
-      .product-grid {
-        grid-template-columns: repeat(4, 1fr);
-        gap: 18px;
-      }
-    }
-
-    .product-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    .product-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(17, 17, 17, 0.06);
-    }
-
-    .product-img-wrap {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      background: var(--surface);
-      overflow: hidden;
-    }
-
-    .product-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .product-info {
-      padding: 12px;
-    }
-
-    .product-origin {
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-      margin-bottom: 4px;
-    }
-
-    .product-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-primary);
-      line-height: 1.35;
-      margin-bottom: 10px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .product-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-top: 8px;
-      border-top: 1px solid var(--surface);
-    }
-
-    .product-price {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    .btn-add {
-      background: #111111;
-      color: #FFFFFF;
-      border: none;
-      border-radius: 6px;
-      padding: 6px 12px;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.4px;
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
-
-    .btn-add:active {
-      background: var(--accent);
-    }
-
-    /* Category Tiles */
-    .cat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 18px;
-      cursor: pointer;
-      transition: border-color 0.2s ease;
-    }
-
-    .cat-card:hover {
-      border-color: var(--accent);
-    }
-
-    /* Empty States */
-    .empty-state {
-      text-align: center;
-      padding: 64px 20px;
-      color: var(--text-secondary);
-      font-size: 14px;
-    }
-
-    .empty-state svg {
-      margin-bottom: 12px;
-      color: #111111;
-      opacity: 0.35;
-    }
-
-    /* 4-Tab Bottom Navigation Bar (Clean White & Electric Blue Active) */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: var(--nav-height);
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      z-index: 200;
-    }
-
-    .nav-item {
-      background: none;
-      border: none;
-      color: var(--text-secondary);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      font-size: 11px;
-      font-weight: 500;
-      cursor: pointer;
-      position: relative;
-      transition: color 0.15s ease;
-    }
-
-    .nav-item.active {
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    .bag-badge {
-      position: absolute;
-      top: 7px;
-      right: calc(50% - 18px);
-      background: var(--accent);
-      color: #FFFFFF;
-      font-size: 10px;
-      font-weight: 700;
-      min-width: 16px;
-      height: 16px;
-      border-radius: 999px;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 0 4px;
-    }
-
-    .bag-badge.show {
-      display: flex;
-    }
-  </style>
+  <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
 
-  <!-- 1.2-Second Crisp White Animated Brand Splash Screen -->
+  <!-- 1.2s White Splash Screen -->
   <div id="splash-screen">
-    <!-- Custom Aerodynamic ORBI195 Wing-Orbit Emblem -->
-    <svg class="splash-emblem" width="74" height="74" viewBox="0 0 80 80" fill="none" xmlns="http://w3.org">
+    <svg width="72" height="72" viewBox="0 0 80 80" fill="none">
       <path d="M16 20H68L61 30H27L23 37H55L49 46H19L12 58L16 20Z" fill="#111111" />
-      <path d="M12 63C24 69 48 67 66 53" stroke="#2563EB" stroke-width="3.2" stroke-linecap="round" />
+      <path d="M12 63C24 69 48 67 66 53" stroke="#2563EB" stroke-width="3.5" stroke-linecap="round" />
     </svg>
     <div class="splash-wordmark">ORBI195</div>
     <div class="splash-tagline">
-      <span>195 NATIONS</span>
-      <span class="blue-dot"></span>
-      <span>ONE STORE</span>
+      <span>195 NATIONS</span><span class="blue-dot"></span><span>ONE STORE</span>
     </div>
   </div>
 
-  <!-- Minimal White Website/App Header -->
+  <!-- Minimal White Header -->
   <header>
     <div class="brand-lockup" onclick="switchTab('home')">
-      <svg width="26" height="26" viewBox="0 0 80 80" fill="none" xmlns="http://w3.org">
+      <svg width="24" height="24" viewBox="0 0 80 80" fill="none">
         <path d="M16 20H68L61 30H27L23 37H55L49 46H19L12 58L16 20Z" fill="#111111" />
         <path d="M12 63C24 69 48 67 66 53" stroke="#2563EB" stroke-width="4" stroke-linecap="round" />
       </svg>
       <span class="brand-wordmark">ORBI195</span>
     </div>
-
     <div class="header-actions">
       <button class="icon-btn" id="toggle-search" aria-label="Search">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-          <circle cx="11" cy="11" r="7.5" />
-          <line x1="20.5" y1="20.5" x2="16.35" y2="16.35" />
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7.5" /><line x1="20.5" y1="20.5" x2="16.35" y2="16.35" />
         </svg>
       </button>
-
-      <button class="icon-btn" onclick="switchTab('orders')" aria-label="Account and Orders">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-          <circle cx="12" cy="8" r="4" />
-          <path d="M4 20c1.8-4 14.2-4 16 0" />
+      <button class="icon-btn" onclick="switchTab('orders')" aria-label="Orders">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="8" r="4" /><path d="M4 20c1.8-4 14.2-4 16 0" />
         </svg>
       </button>
-
-      <button class="icon-btn" onclick="switchTab('bag')" aria-label="Shopping Bag">
+      <button class="icon-btn" onclick="switchTab('bag')" aria-label="Bag">
         <span id="header-bag-dot" class="header-dot"></span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-          <path d="M6 7h12l1 13H5L6 7z" />
-          <path d="M9 7V5a3 3 0 0 1 6 0v2" />
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 7h12l1 13H5L6 7z" /><path d="M9 7V5a3 3 0 0 1 6 0v2" />
         </svg>
       </button>
     </div>
   </header>
 
-  <!-- Expandable Search Bar -->
   <div id="search-drawer" class="search-drawer">
     <div class="search-input-wrap">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="2">
-        <circle cx="11" cy="11" r="8" />
-        <line x1="21" y1="21" x2="16.65" y2="16.65" />
-      </svg>
-      <input type="text" id="search-input" placeholder="Search 195 nations live catalog..." />
+      <input type="text" id="search-input" placeholder="Search 195 nations catalog..." />
     </div>
   </div>
 
-  <!-- Brand Values Strip (Inspired by Bottom Bar in Brand Sheet) -->
+  <!-- Trust Strip -->
   <div class="trust-strip">
-    <div class="trust-item">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2">
-        <circle cx="12" cy="12" r="10" />
-        <line x1="2" y1="12" x2="22" y2="12" />
-        <ellipse cx="12" cy="12" rx="4" ry="10" />
-      </svg>
-      <span>Global Mindset</span>
-    </div>
-    <div class="trust-divider"></div>
-    <div class="trust-item">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2">
-        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-      </svg>
-      <span>Smart Commerce</span>
-    </div>
-    <div class="trust-divider"></div>
-    <div class="trust-item">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-      </svg>
-      <span>Trust &amp; Security</span>
-    </div>
-    <div class="trust-divider"></div>
-    <div class="trust-item">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2">
-        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-      </svg>
-      <span>Premium Experience</span>
-    </div>
+    <span class="trust-item">Global Mindset</span>
+    <span class="trust-item">Smart Commerce</span>
+    <span class="trust-item">Trust &amp; Security</span>
+    <span class="trust-item">Premium Experience</span>
   </div>
 
-  <!-- TAB 1: HOME -->
+  <!-- TAB 1: HOME (PINTEREST MASONRY) -->
   <main id="tab-home" class="tab-view active">
     <div class="section-header">
-      <h2>Curated Global &amp; Indian Drops</h2>
-      <span class="badge-live">195 NATIONS LIVE</span>
+      <h2>Discover 195 Nations</h2>
+      <span class="badge-live">LIVE FEED</span>
     </div>
-    <div id="product-grid" class="product-grid">
-      <!-- Live products from /api/mart.js -->
-    </div>
+    <div id="product-grid" class="pinterest-masonry"></div>
   </main>
 
   <!-- TAB 2: CATEGORIES -->
   <section id="tab-categories" class="tab-view">
     <div class="section-header">
-      <h2>Shop by Category</h2>
-      <button class="btn-add" onclick="filterCategory('')">Show All</button>
+      <h2>Categories</h2>
+      <button class="pin-save-btn" style="position:static;" onclick="filterCategory('')">All</button>
     </div>
-    <div class="product-grid">
-      <div class="cat-card" onclick="filterCategory('electronics')">
-        <div class="product-origin">GLOBAL TECH</div>
-        <div class="product-title" style="margin-bottom:0;">Electronics &amp; Gadgets</div>
-      </div>
-      <div class="cat-card" onclick="filterCategory('fashion')">
-        <div class="product-origin">APPAREL</div>
-        <div class="product-title" style="margin-bottom:0;">Fashion &amp; Luxury</div>
-      </div>
-      <div class="cat-card" onclick="filterCategory('indian-craft')">
-        <div class="product-origin">MADE IN INDIA</div>
-        <div class="product-title" style="margin-bottom:0;">Indian Heritage &amp; Craft</div>
-      </div>
-      <div class="cat-card" onclick="filterCategory('home')">
-        <div class="product-origin">LIFESTYLE</div>
-        <div class="product-title" style="margin-bottom:0;">Home &amp; Smart Living</div>
-      </div>
+    <div class="cat-grid">
+      <div class="cat-card" onclick="filterCategory('electronics')"><div class="pin-origin">TECH</div><div class="pin-title">Electronics</div></div>
+      <div class="cat-card" onclick="filterCategory('fashion')"><div class="pin-origin">APPAREL</div><div class="pin-title">Fashion</div></div>
+      <div class="cat-card" onclick="filterCategory('indian-craft')"><div class="pin-origin">INDIA</div><div class="pin-title">Indian Craft</div></div>
+      <div class="cat-card" onclick="filterCategory('home')"><div class="pin-origin">LIVING</div><div class="pin-title">Home Decor</div></div>
     </div>
   </section>
 
   <!-- TAB 3: BAG -->
   <section id="tab-bag" class="tab-view">
-    <div class="section-header">
-      <h2>Your Shopping Bag</h2>
-    </div>
+    <div class="section-header"><h2>Your Bag</h2></div>
     <div id="bag-items"></div>
-    <div id="bag-empty" class="empty-state">
-      <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-        <path d="M6 7h12l1 13H5L6 7z" />
-        <path d="M9 7V5a3 3 0 0 1 6 0v2" />
-      </svg>
-      <p>Your ORBI195 bag is currently empty.</p>
-    </div>
+    <div id="bag-empty" class="empty-state"><p>Your ORBI195 bag is empty.</p></div>
   </section>
 
   <!-- TAB 4: ORDERS -->
   <section id="tab-orders" class="tab-view">
-    <div class="section-header">
-      <h2>Your Orders</h2>
-    </div>
-    <div id="orders-empty" class="empty-state">
-      <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-        <rect x="3" y="4" width="18" height="16" rx="2" />
-        <line x1="7" y1="9" x2="17" y2="9" />
-        <line x1="7" y1="13" x2="13" y2="13" />
-      </svg>
-      <p>No active orders yet. Track your 195-nation deliveries here.</p>
-    </div>
+    <div class="section-header"><h2>Orders</h2></div>
+    <div class="empty-state"><p>No active orders yet.</p></div>
   </section>
 
-  <!-- 4-Tab Mobile App Bottom Navigation -->
-  <nav class="bottom-nav" aria-label="Primary Navigation">
+  <!-- 4-Tab Bottom Navigation -->
+  <nav class="bottom-nav">
     <button class="nav-item active" data-tab="home">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-        <polyline points="9 22 9 12 15 12 15 22" />
-      </svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
       <span>Home</span>
     </button>
-
     <button class="nav-item" data-tab="categories">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <rect x="3" y="3" width="7" height="7" rx="1" />
-        <rect x="14" y="3" width="7" height="7" rx="1" />
-        <rect x="14" y="14" width="7" height="7" rx="1" />
-        <rect x="3" y="14" width="7" height="7" rx="1" />
-      </svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></svg>
       <span>Categories</span>
     </button>
-
     <button class="nav-item" data-tab="bag">
       <span id="bag-count" class="bag-badge">0</span>
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M6 7h12l1 13H5L6 7z" />
-        <path d="M9 7V5a3 3 0 0 1 6 0v2" />
-      </svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l1 13H5L6 7z" /><path d="M9 7V5a3 3 0 0 1 6 0v2" /></svg>
       <span>Bag</span>
     </button>
-
     <button class="nav-item" data-tab="orders">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-        <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-        <line x1="12" y1="22.08" x2="12" y2="12" />
-      </svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2" /><line x1="7" y1="9" x2="17" y2="9" /></svg>
       <span>Orders</span>
     </button>
   </nav>
 
   <script>
-    // 1. Hide Splash Screen after exactly 1.2 seconds
     window.addEventListener('DOMContentLoaded', () => {
-      setTimeout(() => {
-        document.getElementById('splash-screen').classList.add('hidden');
-      }, 1200);
-
+      setTimeout(() => document.getElementById('splash-screen').classList.add('hidden'), 1200);
       loadProducts();
     });
 
-    // 2. Search Drawer Toggle & Live Filtering
-    const searchToggle = document.getElementById('toggle-search');
-    const searchDrawer = document.getElementById('search-drawer');
-    const searchInput = document.getElementById('search-input');
-
-    searchToggle.addEventListener('click', () => {
-      searchDrawer.classList.toggle('open');
-      if (searchDrawer.classList.contains('open')) {
-        searchInput.focus();
-      }
+    document.getElementById('toggle-search').addEventListener('click', () => {
+      const d = document.getElementById('search-drawer');
+      d.classList.toggle('open');
+      if (d.classList.contains('open')) document.getElementById('search-input').focus();
     });
 
-    let searchTimer;
-    searchInput.addEventListener('input', (e) => {
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => {
-        switchTab('home');
-        loadProducts('', e.target.value.trim());
-      }, 300);
+    let timer;
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { switchTab('home'); loadProducts('', e.target.value.trim()); }, 300);
     });
 
-    // 3. Bottom Navigation Tab Switcher
-    const navButtons = document.querySelectorAll('.nav-item');
-    const tabViews = document.querySelectorAll('.tab-view');
-
-    function switchTab(tabName) {
-      navButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabName));
-      tabViews.forEach(view => view.classList.toggle('active', view.id === `tab-${tabName}`));
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    const navBtns = document.querySelectorAll('.nav-item');
+    const views = document.querySelectorAll('.tab-view');
+    function switchTab(t) {
+      navBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+      views.forEach(v => v.classList.toggle('active', v.id === `tab-${t}`));
     }
-
-    navButtons.forEach(btn => {
-    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
-    function filterCategory(cat) {
-      switchTab('home');
-      loadProducts(cat, '');
-    }
+    navBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    function filterCategory(c) { switchTab('home'); loadProducts(c, ''); }
 
     let bag = [];
-
     function addToBag(item) {
       bag.push(item);
-      updateBagIndicators();
+      document.getElementById('bag-count').textContent = bag.length;
+      document.getElementById('bag-count').classList.add('show');
+      document.getElementById('header-bag-dot').classList.add('show');
       renderBag();
     }
-
-    function updateBagIndicators() {
-      const badge = document.getElementById('bag-count');
-      const headerDot = document.getElementById('header-bag-dot');
-      badge.textContent = bag.length;
-      if (bag.length > 0) {
-        badge.classList.add('show');
-        headerDot.classList.add('show');
-      } else {
-        badge.classList.remove('show');
-        headerDot.classList.remove('show');
-      }
-    }
-
     function renderBag() {
-      const container = document.getElementById('bag-items');
-      const empty = document.getElementById('bag-empty');
-      if (bag.length === 0) {
-        container.innerHTML = '';
-        empty.style.display = 'block';
-        return;
-      }
-      empty.style.display = 'none';
-      container.innerHTML = bag.map((item, idx) => `
-        <div class="product-card" style="flex-direction: row; align-items: center; padding: 14px; margin-bottom: 12px;">
-          <div style="flex: 1;">
-            <div class="product-origin">${item.origin || 'GLOBAL'}</div>
-            <div class="product-title" style="margin-bottom: 4px;">${item.title}</div>
-            <div class="product-price">${item.price}</div>
-          </div>
-          <button class="btn-add" style="background:#DC2626;" onclick="removeFromBag(${idx})">Remove</button>
-        </div>
-      `).join('');
+      const c = document.getElementById('bag-items');
+      const e = document.getElementById('bag-empty');
+      if (!bag.length) { c.innerHTML = ''; e.style.display = 'block'; return; }
+      e.style.display = 'none';
+      c.innerHTML = bag.map((i, idx) => `<div class="cat-card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><div><div class="pin-origin">${i.origin}</div><div class="pin-title">${i.title}</div><div class="pin-price">${i.price}</div></div><button class="pin-save-btn" style="position:static;background:#DC2626;" onclick="removeBag(${idx})">Remove</button></div>`).join('');
     }
-
-    function removeFromBag(index) {
-      bag.splice(index, 1);
-      updateBagIndicators();
+    function removeBag(idx) {
+      bag.splice(idx, 1);
+      document.getElementById('bag-count').textContent = bag.length;
+      if (!bag.length) { document.getElementById('bag-count').classList.remove('show'); document.getElementById('header-bag-dot').classList.remove('show'); }
       renderBag();
     }
 
-    async function loadProducts(category = '', query = '') {
-      const grid = document.getElementById('product-grid');
-      grid.innerHTML = '<p style="color:#666666; grid-column: 1/-1; font-size:13px;">Loading ORBI195 catalog...</p>';
-
-      try {
-        const params = new URLSearchParams();
-        if (category) params.set('category', category);
-        if (query) params.set('q', query);
-        const url = `/api/mart${params.toString() ? '?' + params.toString() : ''}`;
-
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('API error');
-        const data = await res.json();
-        renderProducts(data.products || []);
-      } catch (err) {
-        grid.innerHTML = '<p style="color:#666666; grid-column: 1/-1; font-size:13px;">Unable to load catalog right now.</p>';
-      }
-    }
-
-    function renderProducts(products) {
-      const grid = document.getElementById('product-grid');
-      if (!products.length) {
-        grid.innerHTML = '<p style="color:#666666; grid-column: 1/-1; font-size:13px;">No matching products found across 195 nations.</p>';
-        return;
-      }
-      grid.innerHTML = products.map(p => `
-        <div class="product-card">
-          <div class="product-img-wrap">
-            <img class="product-img" src="${p.image}" alt="${p.title}" loading="lazy" />
+    async function loadProducts(cat = '', q = '') {
+      const g = document.getElementById('product-grid');
+      g.innerHTML = '<p style="color:#666;font-size:13px;">Loading Pinterest feed...</p>';
+      const p = new URLSearchParams();
+      if (cat) p.set('category', cat);
+      if (q) p.set('q', q);
+      const res = await fetch(`/api/mart${p.toString() ? '?' + p.toString() : ''}`);
+      const data = await res.json();
+      g.innerHTML = (data.products || []).map(item => `
+        <div class="pin-card">
+          <div class="pin-img-box">
+            <img class="pin-img" src="${item.image}" alt="${item.title}" loading="lazy" />
+            <button class="pin-save-btn" onclick='addToBag(${JSON.stringify(item).replace(/'/g, "&apos;")})'>+ Bag</button>
           </div>
-          <div class="product-info">
-            <div class="product-origin">${p.origin}</div>
-            <div class="product-title">${p.title}</div>
-            <div class="product-footer">
-              <span class="product-price">${p.price}</span>
-              <button class="btn-add" onclick='addToBag(${JSON.stringify(p).replace(/'/g, "&apos;")})'>+ Bag</button>
-            </div>
+          <div class="pin-meta">
+            <div class="pin-origin">${item.origin}</div>
+            <div class="pin-title">${item.title}</div>
+            <div class="pin-price">${item.price}</div>
           </div>
         </div>
       `).join('');
-    }
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
-      });
     }
   </script>
 </body>
