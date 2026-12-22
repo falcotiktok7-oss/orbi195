@@ -189,6 +189,7 @@ header {
   outline: none;
   font-size: 14px;
   color: var(--text-primary);
+  caret-color: #2563EB;
 }
 
 /* Dark Navy-Blue Gradient Hero Card */
