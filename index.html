@@ -10,12 +10,19 @@
 </head>
 <body>
 
-  <!-- 1.2s White Splash Screen (Pure ORBI195 'O' Orbit Emblem) -->
+  <!-- 1.2s Dark Kinetic Splash Screen -->
   <div id="splash-screen">
-    <svg width="74" height="74" viewBox="0 0 80 80" fill="none">
-      <circle cx="40" cy="40" r="24" stroke="#111111" stroke-width="5.5" />
-      <ellipse cx="40" cy="40" rx="35" ry="13" transform="rotate(-24 40 40)" stroke="#2563EB" stroke-width="3.5" />
-      <circle cx="67" cy="28" r="4" fill="#2563EB" />
+    <svg class="splash-ring" width="82" height="82" viewBox="0 0 100 100" fill="none">
+      <defs>
+        <linearGradient id="orbGrad" x1="10" y1="10" x2="90" y2="90" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFFFFF" />
+          <stop offset="100%" stop-color="#3B82F6" />
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="34" stroke="url(#orbGrad)" stroke-width="5" />
+      <path d="M16 54C30 68 70 68 84 44" stroke="#3B82F6" stroke-width="4" stroke-linecap="round" />
+      <path d="M50 16C62 28 62 72 50 84" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" stroke-linecap="round" />
+      <circle cx="82" cy="44" r="4.5" fill="#60A5FA" />
     </svg>
     <div class="splash-wordmark">ORBI195</div>
     <div class="splash-tagline">
@@ -23,30 +30,28 @@
     </div>
   </div>
 
-  <!-- Minimal White Header -->
+  <!-- Glass Header -->
   <header>
     <div class="brand-lockup" onclick="switchTab('home')">
-      <svg width="26" height="26" viewBox="0 0 80 80" fill="none">
-        <circle cx="40" cy="40" r="24" stroke="#111111" stroke-width="6.5" />
-        <ellipse cx="40" cy="40" rx="35" ry="13" transform="rotate(-24 40 40)" stroke="#2563EB" stroke-width="4.5" />
-        <circle cx="67" cy="28" r="4.5" fill="#2563EB" />
+      <svg width="30" height="30" viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="34" stroke="#0D0E12" stroke-width="7" />
+        <path d="M16 54C30 68 70 68 84 44" stroke="#2563EB" stroke-width="6" stroke-linecap="round" />
+        <circle cx="82" cy="44" r="5.5" fill="#2563EB" />
       </svg>
-      <span class="brand-wordmark">ORBI195</span>
+      <div>
+        <span class="brand-wordmark">ORBI195</span>
+        <span class="brand-sub">195 NATIONS • ONE STORE</span>
+      </div>
     </div>
     <div class="header-actions">
       <button class="icon-btn" id="toggle-search" aria-label="Search">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <circle cx="11" cy="11" r="7.5" /><line x1="20.5" y1="20.5" x2="16.35" y2="16.35" />
-        </svg>
-      </button>
-      <button class="icon-btn" onclick="switchTab('orders')" aria-label="Orders">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="8" r="4" /><path d="M4 20c1.8-4 14.2-4 16 0" />
         </svg>
       </button>
       <button class="icon-btn" onclick="switchTab('bag')" aria-label="Bag">
         <span id="header-bag-dot" class="header-dot"></span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <path d="M6 7h12l1 13H5L6 7z" /><path d="M9 7V5a3 3 0 0 1 6 0v2" />
         </svg>
       </button>
@@ -55,23 +60,21 @@
 
   <div id="search-drawer" class="search-drawer">
     <div class="search-input-wrap">
-      <input type="text" id="search-input" placeholder="Search real global products..." />
+      <input type="text" id="search-input" placeholder="Search watches, tech, luxury, decor..." />
     </div>
   </div>
 
-  <!-- Trust Strip -->
-  <div class="trust-strip">
-    <span class="trust-item">Global Mindset</span>
-    <span class="trust-item">Smart Commerce</span>
-    <span class="trust-item">Trust &amp; Security</span>
-    <span class="trust-item">Premium Experience</span>
-  </div>
-
-  <!-- TAB 1: HOME (PINTEREST MASONRY) -->
+  <!-- TAB 1: HOME -->
   <main id="tab-home" class="tab-view active">
+    <div class="hero-banner">
+      <div class="hero-pill"><span class="blue-dot"></span> GLOBAL DIRECT MARKETPLACE</div>
+      <div class="hero-title">Borderless Commerce.<br/>Curated From 195 Nations.</div>
+      <div class="hero-sub">Factory-direct global drops &amp; Indian craftsmanship in one seamless store.</div>
+    </div>
+
     <div class="section-header">
-      <h2>Live Global Catalog</h2>
-      <span class="badge-live">195 NATIONS LIVE</span>
+      <h2>Trending Worldwide</h2>
+      <span class="badge-live">LIVE DROPS</span>
     </div>
     <div id="product-grid" class="pinterest-masonry"></div>
   </main>
@@ -79,41 +82,41 @@
   <!-- TAB 2: CATEGORIES -->
   <section id="tab-categories" class="tab-view">
     <div class="section-header">
-      <h2>Categories</h2>
-      <button class="pin-save-btn" style="position:static;" onclick="filterCategory('')">All</button>
+      <h2>Explore Collections</h2>
+      <button class="pin-save-btn" style="position:static;" onclick="filterCategory('')">View All</button>
     </div>
     <div class="cat-grid">
-      <div class="cat-card" onclick="filterCategory('smartphones')"><div class="pin-origin">MOBILE</div><div class="pin-title">Smartphones</div></div>
-      <div class="cat-card" onclick="filterCategory('laptops')"><div class="pin-origin">COMPUTING</div><div class="pin-title">Laptops</div></div>
-      <div class="cat-card" onclick="filterCategory('mens-watches')"><div class="pin-origin">LUXURY</div><div class="pin-title">Watches</div></div>
-      <div class="cat-card" onclick="filterCategory('womens-bags')"><div class="pin-origin">FASHION</div><div class="pin-title">Bags &amp; Totes</div></div>
-      <div class="cat-card" onclick="filterCategory('fragrances')"><div class="pin-origin">SCENTS</div><div class="pin-title">Fragrances</div></div>
-      <div class="cat-card" onclick="filterCategory('furniture')"><div class="pin-origin">LIVING</div><div class="pin-title">Home &amp; Decor</div></div>
+      <div class="cat-card" onclick="filterCategory('smartphones')"><div class="pin-origin">TECH</div><div class="pin-title">Smartphones</div></div>
+      <div class="cat-card" onclick="filterCategory('laptops')"><div class="pin-origin">PRO GEAR</div><div class="pin-title">Laptops</div></div>
+      <div class="cat-card" onclick="filterCategory('mens-watches')"><div class="pin-origin">TIMEPIECES</div><div class="pin-title">Luxury Watches</div></div>
+      <div class="cat-card" onclick="filterCategory('womens-bags')"><div class="pin-origin">FASHION</div><div class="pin-title">Designer Bags</div></div>
+      <div class="cat-card" onclick="filterCategory('fragrances')"><div class="pin-origin">ESSENCE</div><div class="pin-title">Fragrances</div></div>
+      <div class="cat-card" onclick="filterCategory('furniture')"><div class="pin-origin">INTERIOR</div><div class="pin-title">Home &amp; Decor</div></div>
     </div>
   </section>
 
   <!-- TAB 3: BAG -->
   <section id="tab-bag" class="tab-view">
-    <div class="section-header"><h2>Your Bag</h2></div>
+    <div class="section-header"><h2>Shopping Bag</h2></div>
     <div id="bag-items"></div>
     <div id="bag-empty" class="empty-state"><p>Your ORBI195 bag is empty.</p></div>
   </section>
 
   <!-- TAB 4: ORDERS -->
   <section id="tab-orders" class="tab-view">
-    <div class="section-header"><h2>Orders</h2></div>
-    <div class="empty-state"><p>No active orders yet.</p></div>
+    <div class="section-header"><h2>Global Orders</h2></div>
+    <div class="empty-state"><p>No active shipments yet.</p></div>
   </section>
 
-  <!-- 4-Tab Bottom Navigation -->
-  <nav class="bottom-nav">
+  <!-- Floating Pill Bottom Nav (Auto-Hides on Scroll Down) -->
+  <nav id="bottom-nav" class="bottom-nav">
     <button class="nav-item active" data-tab="home">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
       <span>Home</span>
     </button>
     <button class="nav-item" data-tab="categories">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></svg>
-      <span>Categories</span>
+      <span>Explore</span>
     </button>
     <button class="nav-item" data-tab="bag">
       <span id="bag-count" class="bag-badge">0</span>
@@ -126,77 +129,6 @@
     </button>
   </nav>
 
-  <script>
-    window.addEventListener('DOMContentLoaded', () => {
-      setTimeout(() => document.getElementById('splash-screen').classList.add('hidden'), 1200);
-      loadProducts();
-    });
-
-    document.getElementById('toggle-search').addEventListener('click', () => {
-      const d = document.getElementById('search-drawer');
-      d.classList.toggle('open');
-      if (d.classList.contains('open')) document.getElementById('search-input').focus();
-    });
-
-    let timer;
-    document.getElementById('search-input').addEventListener('input', (e) => {
-      clearTimeout(timer);
-      timer = setTimeout(() => { switchTab('home'); loadProducts('', e.target.value.trim()); }, 300);
-    });
-
-    const navBtns = document.querySelectorAll('.nav-item');
-    const views = document.querySelectorAll('.tab-view');
-    function switchTab(t) {
-      navBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === t));
-      views.forEach(v => v.classList.toggle('active', v.id === `tab-${t}`));
-    }
-    navBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-    function filterCategory(c) { switchTab('home'); loadProducts(c, ''); }
-
-    let bag = [];
-    function addToBag(item) {
-      bag.push(item);
-      document.getElementById('bag-count').textContent = bag.length;
-      document.getElementById('bag-count').classList.add('show');
-      document.getElementById('header-bag-dot').classList.add('show');
-      renderBag();
-    }
-    function renderBag() {
-      const c = document.getElementById('bag-items');
-      const e = document.getElementById('bag-empty');
-      if (!bag.length) { c.innerHTML = ''; e.style.display = 'block'; return; }
-      e.style.display = 'none';
-      c.innerHTML = bag.map((i, idx) => `<div class="cat-card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><div><div class="pin-origin">${i.origin}</div><div class="pin-title">${i.title}</div><div class="pin-price">${i.price}</div></div><button class="pin-save-btn" style="position:static;background:#DC2626;" onclick="removeBag(${idx})">Remove</button></div>`).join('');
-    }
-    function removeBag(idx) {
-      bag.splice(idx, 1);
-      document.getElementById('bag-count').textContent = bag.length;
-      if (!bag.length) { document.getElementById('bag-count').classList.remove('show'); document.getElementById('header-bag-dot').classList.remove('show'); }
-      renderBag();
-    }
-
-    async function loadProducts(cat = '', q = '') {
-      const g = document.getElementById('product-grid');
-      g.innerHTML = '<p style="color:#666;font-size:13px;">Loading live global store...</p>';
-      const p = new URLSearchParams();
-      if (cat) p.set('category', cat);
-      if (q) p.set('q', q);
-      const res = await fetch(`/api/mart${p.toString() ? '?' + p.toString() : ''}`);
-      const data = await res.json();
-      g.innerHTML = (data.products || []).map(item => `
-        <div class="pin-card">
-          <div class="pin-img-box">
-            <img class="pin-img" src="${item.image}" alt="${item.title}" loading="lazy" />
-            <button class="pin-save-btn" onclick='addToBag(${JSON.stringify(item).replace(/'/g, "&apos;")})'>+ Bag</button>
-          </div>
-          <div class="pin-meta">
-            <div class="pin-origin">${item.origin}</div>
-            <div class="pin-title">${item.title}</div>
-            <div class="pin-price">${item.price}</div>
-          </div>
-        </div>
-      `).join('');
-    }
-  </script>
+  <script src="/app.js"></script>
 </body>
 </html>
