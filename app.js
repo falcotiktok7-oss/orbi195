@@ -1,18 +1,29 @@
-let currentCurrency = ''; // Blank = Auto-detect via Vercel Geo IP
+let currentCurrency = '';
 let currentCategory = '';
 let currentQuery = '';
+let currentPage = 1;
+let isLoading = false;
+let hasMore = true;
 let cart = [];
+
+const CART_ICON_SVG = `
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2.5 3.5h2.2c.8 0 1.5.5 1.7 1.3L8.2 14c.2.8.9 1.3 1.7 1.3h7.8c.8 0 1.5-.5 1.7-1.3l1.3-5.8H6.8" />
+    <path d="M9.9 15.3c-1.1 0-2 .9-2 2s.9 2 2 2h8.3" />
+    <circle cx="10.2" cy="20.2" r="1.4" />
+    <circle cx="17.2" cy="20.2" r="1.4" />
+  </svg>
+`;
 
 window.addEventListener('DOMContentLoaded', () => {
   setTimeout(() => {
     document.getElementById('splash-screen').classList.add('hidden');
   }, 1200);
 
-  loadProducts();
+  loadProducts(true);
   setupScrollBehavior();
 });
 
-// Scroll Down = Footer + Open Search Box dono smoothly hide honge
 function setupScrollBehavior() {
   const bottomNav = document.getElementById('bottom-nav');
   const searchDrawer = document.getElementById('search-drawer');
@@ -36,6 +47,12 @@ function setupScrollBehavior() {
           bottomNav.classList.remove('nav-hidden');
         }
 
+        const nearBottom = window.innerHeight + currentScrollY >= document.body.offsetHeight - 500;
+        if (nearBottom && !isLoading && hasMore && document.getElementById('tab-home').classList.contains('active')) {
+          currentPage += 1;
+          loadProducts(false);
+        }
+
         lastScrollY = currentScrollY;
         ticking = false;
       });
@@ -44,19 +61,15 @@ function setupScrollBehavior() {
   }, { passive: true });
 }
 
-// Currency Toggle Button (INR ₹ <-> USD $)
 document.getElementById('currency-toggle').addEventListener('click', () => {
   currentCurrency = currentCurrency === 'USD' ? 'INR' : 'USD';
-  loadProducts();
+  loadProducts(true);
 });
 
-// Search Toggle
 document.getElementById('toggle-search').addEventListener('click', () => {
   const drawer = document.getElementById('search-drawer');
   drawer.classList.toggle('open');
-  if (drawer.classList.contains('open')) {
-    document.getElementById('search-input').focus();
-  }
+  if (drawer.classList.contains('open')) document.getElementById('search-input').focus();
 });
 
 let searchTimer;
@@ -66,11 +79,10 @@ document.getElementById('search-input').addEventListener('input', (e) => {
     currentCategory = '';
     currentQuery = e.target.value.trim();
     switchTab('home');
-    loadProducts();
+    loadProducts(true);
   }, 300);
 });
 
-// Tab Switching
 const navBtns = document.querySelectorAll('.nav-item');
 const views = document.querySelectorAll('.tab-view');
 
@@ -87,24 +99,18 @@ function filterCategory(cat) {
   currentCategory = cat;
   currentQuery = '';
   switchTab('home');
-  loadProducts();
+  loadProducts(true);
 }
 
-// Cart Logic
 function addToCart(item, btnEl) {
   cart.push(item);
-  document.getElementById('cart-count').textContent = cart.length;
-  document.getElementById('cart-count').classList.add('show');
-  document.getElementById('header-cart-dot').classList.add('show');
+  const badge = document.getElementById('header-cart-badge');
+  badge.textContent = cart.length;
+  badge.classList.add('show');
 
   if (btnEl) {
-    const oldText = btnEl.textContent;
-    btnEl.textContent = 'Added';
-    btnEl.style.background = '#2563EB';
-    setTimeout(() => {
-      btnEl.textContent = oldText;
-      btnEl.style.background = '';
-    }, 700);
+    btnEl.classList.add('added');
+    setTimeout(() => btnEl.classList.remove('added'), 650);
   }
   renderCart();
 }
@@ -122,26 +128,22 @@ function renderCart() {
     <div class="cat-card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
       <div>
         <div class="pin-origin">${i.origin}</div>
-        <div class="pin-title">${i.title}</div>
+        <div class="pin-title" style="margin-bottom:4px;">${i.title}</div>
         <div class="pin-price">${i.price}</div>
       </div>
-      <button class="pin-save-btn" style="position:static;background:#DC2626;" onclick="removeCart(${idx})">Remove</button>
+      <button class="icon-btn" style="background:#FEE2E2;color:#DC2626;width:auto;padding:0 12px;font-size:11px;font-weight:700;" onclick="removeCart(${idx})">Remove</button>
     </div>
   `).join('');
 }
 
 function removeCart(idx) {
   cart.splice(idx, 1);
-  document.getElementById('cart-count').textContent = cart.length;
-  if (!cart.length) {
-    document.getElementById('cart-count').classList.remove('show');
-    document.getElementById('header-cart-dot').classList.remove('show');
-  }
+  const badge = document.getElementById('header-cart-badge');
+  badge.textContent = cart.length;
+  if (!cart.length) badge.classList.remove('show');
   renderCart();
 }
 
-// Fetch & Render Products
-// Helper: Render 6 Pinterest-style White Glass Shimmer Cards while loading
 function showSkeletonGrid() {
   const grid = document.getElementById('product-grid');
   const heights = [210, 165, 235, 180, 220, 170];
@@ -157,17 +159,30 @@ function showSkeletonGrid() {
   `).join('');
 }
 
-// Fetch & Render Products
-async function loadProducts() {
-  showSkeletonGrid();
+async function loadProducts(reset = true) {
+  if (isLoading) return;
+  isLoading = true;
+
+  const grid = document.getElementById('product-grid');
+  const loader = document.getElementById('scroll-loader');
+
+  if (reset) {
+    currentPage = 1;
+    hasMore = true;
+    showSkeletonGrid();
+    loader.textContent = '';
+  } else {
+    loader.textContent = 'Loading more drops...';
+  }
 
   const params = new URLSearchParams();
+  params.set('page', currentPage);
   if (currentCategory) params.set('category', currentCategory);
   if (currentQuery) params.set('q', currentQuery);
   if (currentCurrency) params.set('currency', currentCurrency);
 
   try {
-    const res = await fetch(`/api/mart${params.toString() ? '?' + params.toString() : ''}`);
+    const res = await fetch(`/api/mart?${params.toString()}`);
     const data = await res.json();
 
     if (data.currency) {
@@ -178,27 +193,43 @@ async function loadProducts() {
       document.getElementById('region-badge').textContent = `${data.country} • LIVE`;
     }
 
-    const grid = document.getElementById('product-grid');
-    if (!data.products || !data.products.length) {
-      grid.innerHTML = '<p style="color:#686B78;font-size:13px;padding:10px;">No products found.</p>';
-      return;
+    hasMore = Boolean(data.hasMore);
+    const items = data.products || [];
+
+    if (items.length === 0 && hasMore) {
+      isLoading = false;
+      currentPage += 1;
+      return loadProducts(false);
     }
 
-    grid.innerHTML = data.products.map((item, idx) => `
-      <div class="pin-card" style="animation-delay: ${Math.min(idx * 40, 400)}ms">
+    const html = items.map((item, idx) => `
+      <div class="pin-card" style="animation-delay: ${Math.min(idx * 35, 350)}ms">
         <div class="pin-img-box">
           <img class="pin-img" src="${item.image}" alt="${item.title}" loading="lazy" />
-          <button class="pin-save-btn" onclick='addToCart(${JSON.stringify(item).replace(/'/g, "&apos;")}, this)'>+ Cart</button>
         </div>
         <div class="pin-meta">
           <div class="pin-origin">${item.origin}</div>
           <div class="pin-title">${item.title}</div>
-          <div class="pin-price">${item.price}</div>
+          <div class="pin-bottom-row">
+            <span class="pin-price">${item.price}</span>
+            <button class="cart-icon-btn" aria-label="Add to Cart" onclick='addToCart(${JSON.stringify(item).replace(/'/g, "&apos;")}, this)'>
+              ${CART_ICON_SVG}
+            </button>
+          </div>
         </div>
       </div>
     `).join('');
+
+    if (reset) {
+      grid.innerHTML = html || '<p style="color:#686B78;font-size:13px;padding:10px;">No products found.</p>';
+    } else {
+      grid.insertAdjacentHTML('beforeend', html);
+    }
+
+    loader.textContent = hasMore ? '' : 'All global drops loaded.';
   } catch (err) {
-    setTimeout(loadProducts, 2000);
+    loader.textContent = '';
+  } finally {
+    isLoading = false;
   }
 }
-
