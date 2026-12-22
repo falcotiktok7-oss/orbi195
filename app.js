@@ -115,8 +115,22 @@ document.getElementById('currency-toggle').addEventListener('click', () => {
   loadProducts(true);
 });
 
-// Search History Management (LocalStorage)
+// Half-Screen Blur Search Overlay & History
 const HISTORY_KEY = 'vexa_search_history';
+
+function openSearchOverlay() {
+  const overlay = document.getElementById('search-overlay');
+  overlay.classList.add('open');
+  renderSearchHistory();
+  setTimeout(() => document.getElementById('search-input').focus(), 120);
+}
+
+function closeSearchOverlay() {
+  const overlay = document.getElementById('search-overlay');
+  const input = document.getElementById('search-input');
+  input.blur();
+  overlay.classList.remove('open');
+}
 
 function getSearchHistory() {
   try {
@@ -130,9 +144,8 @@ function saveSearchTerm(term) {
   if (!term) return;
   let list = getSearchHistory().filter(item => item.toLowerCase() !== term.toLowerCase());
   list.unshift(term);
-  if (list.length > 7) list = list.slice(0, 7);
+  if (list.length > 5) list = list.slice(0, 5);
   localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
-  renderSearchHistory();
 }
 
 function deleteHistoryTerm(e, term) {
@@ -142,15 +155,18 @@ function deleteHistoryTerm(e, term) {
   renderSearchHistory();
 }
 
+function clearAllHistory() {
+  localStorage.removeItem(HISTORY_KEY);
+  renderSearchHistory();
+}
+
 function runHistorySearch(term) {
   const input = document.getElementById('search-input');
-  const drawer = document.getElementById('search-drawer');
   input.value = term;
   currentCategory = '';
   currentQuery = term;
   saveSearchTerm(term);
-  input.blur();
-  drawer.classList.remove('open');
+  closeSearchOverlay();
 
   navBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === 'home'));
   views.forEach(v => v.classList.toggle('active', v.id === 'tab-home'));
@@ -159,55 +175,62 @@ function runHistorySearch(term) {
 }
 
 function renderSearchHistory() {
-  const bar = document.getElementById('search-history-bar');
-  if (!bar) return;
+  const body = document.getElementById('search-history-body');
+  if (!body) return;
+
   const history = getSearchHistory();
-  const trending = ['Watches', 'iPhone', 'Sneakers', 'Fragrances', 'Laptops'];
+  const trending = ['Watches', 'iPhone', 'Laptops', 'Sneakers', 'Perfumes', 'Bags', 'Sunglasses'];
 
-  const clockSvg = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>`;
-  const sparkSvg = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`;
+  const clockSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#686B78" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>`;
+  const sparkSvg = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`;
 
-  const recentHtml = history.map(term => `
-    <div class="history-pill" onclick="runHistorySearch('${term.replace(/'/g, "\\'")}')">
-      ${clockSvg}
-      <span>${term}</span>
-      <span class="pill-del" onclick="deleteHistoryTerm(event, '${term.replace(/'/g, "\\'")}')">&times;</span>
-    </div>
-  `).join('');
+  let html = '';
 
-  const trendingHtml = trending
-    .filter(t => !history.some(h => h.toLowerCase() === t.toLowerCase()))
-    .map(term => `
-      <div class="history-pill trending" onclick="runHistorySearch('${term}')">
-        ${sparkSvg}
-        <span>${term}</span>
+  if (history.length > 0) {
+    html += `
+      <div class="sheet-label">
+        <span>Recent Searches</span>
+        <button type="button" class="clear-all-btn" onclick="clearAllHistory()">Clear All</button>
       </div>
-    `).join('');
+      <div class="recent-list">
+        ${history.map(term => `
+          <div class="recent-row" onclick="runHistorySearch('${term.replace(/'/g, "\\'")}')">
+            <div class="recent-left">${clockSvg}<span>${term}</span></div>
+            <span style="color:#9CA3AF;font-size:16px;padding:0 4px;" onclick="deleteHistoryTerm(event, '${term.replace(/'/g, "\\'")}')">&times;</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
 
-  bar.innerHTML = recentHtml + trendingHtml;
+  html += `
+    <div class="sheet-label"><span>Popular Worldwide</span></div>
+    <div class="trending-wrap">
+      ${trending.map(t => `<div class="trend-tag" onclick="runHistorySearch('${t}')">${sparkSvg}<span>${t}</span></div>`).join('')}
+    </div>
+  `;
+
+  body.innerHTML = html;
 }
 
-document.getElementById('toggle-search').addEventListener('click', () => {
-  const drawer = document.getElementById('search-drawer');
-  drawer.classList.toggle('open');
-  if (drawer.classList.contains('open')) {
-    renderSearchHistory();
-    document.getElementById('search-input').focus();
-  }
+document.getElementById('toggle-search').addEventListener('click', openSearchOverlay);
+document.getElementById('close-search').addEventListener('click', closeSearchOverlay);
+
+// Blurred backdrop par tap karne se bhi search band hoga
+document.getElementById('search-overlay').addEventListener('click', (e) => {
+  if (e.target.id === 'search-overlay') closeSearchOverlay();
 });
 
 document.getElementById('search-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const input = document.getElementById('search-input');
-  const drawer = document.getElementById('search-drawer');
   const q = input.value.trim();
 
   currentCategory = '';
   currentQuery = q;
   if (q) saveSearchTerm(q);
 
-  input.blur();
-  drawer.classList.remove('open');
+  closeSearchOverlay();
 
   navBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === 'home'));
   views.forEach(v => v.classList.toggle('active', v.id === 'tab-home'));
