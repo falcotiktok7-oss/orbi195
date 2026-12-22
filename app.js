@@ -121,15 +121,21 @@ document.getElementById('toggle-search').addEventListener('click', () => {
   if (drawer.classList.contains('open')) document.getElementById('search-input').focus();
 });
 
-let searchTimer;
-document.getElementById('search-input').addEventListener('input', (e) => {
-  clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => {
-    currentCategory = '';
-    currentQuery = e.target.value.trim();
-    switchTab('home');
-    loadProducts(true);
-  }, 300);
+document.getElementById('search-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const input = document.getElementById('search-input');
+  const drawer = document.getElementById('search-drawer');
+
+  currentCategory = '';
+  currentQuery = input.value.trim();
+
+  input.blur();
+  drawer.classList.remove('open');
+
+  navBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === 'home'));
+  views.forEach(v => v.classList.toggle('active', v.id === 'tab-home'));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  loadProducts(true);
 });
 
 const navBtns = document.querySelectorAll('.nav-item');
