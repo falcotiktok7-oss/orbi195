@@ -1,3 +1,8 @@
+let currentCurrency = ''; // Blank = Auto-detect via Vercel Geo IP
+let currentCategory = '';
+let currentQuery = '';
+let cart = [];
+
 window.addEventListener('DOMContentLoaded', () => {
   setTimeout(() => {
     document.getElementById('splash-screen').classList.add('hidden');
@@ -21,15 +26,13 @@ function setupScrollBehavior() {
         const currentScrollY = window.scrollY;
         const delta = currentScrollY - lastScrollY;
 
-        // Thoda sa bhi niche scroll karne par (delta > 6px)
         if (delta > 6 && currentScrollY > 25) {
           bottomNav.classList.add('nav-hidden');
           if (searchDrawer.classList.contains('open')) {
             searchDrawer.classList.remove('open');
-            searchInput.blur(); // Mobile keyboard bhi band ho jayega
+            searchInput.blur();
           }
         } else if (delta < -6) {
-          // Upar scroll karne par footer wapas aayega
           bottomNav.classList.remove('nav-hidden');
         }
 
@@ -41,7 +44,13 @@ function setupScrollBehavior() {
   }, { passive: true });
 }
 
-// Search Toggle Button
+// Currency Toggle Button (INR ₹ <-> USD $)
+document.getElementById('currency-toggle').addEventListener('click', () => {
+  currentCurrency = currentCurrency === 'USD' ? 'INR' : 'USD';
+  loadProducts();
+});
+
+// Search Toggle
 document.getElementById('toggle-search').addEventListener('click', () => {
   const drawer = document.getElementById('search-drawer');
   drawer.classList.toggle('open');
@@ -54,8 +63,10 @@ let searchTimer;
 document.getElementById('search-input').addEventListener('input', (e) => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(() => {
+    currentCategory = '';
+    currentQuery = e.target.value.trim();
     switchTab('home');
-    loadProducts('', e.target.value.trim());
+    loadProducts();
   }, 300);
 });
 
@@ -73,18 +84,18 @@ function switchTab(tabName) {
 navBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
 function filterCategory(cat) {
+  currentCategory = cat;
+  currentQuery = '';
   switchTab('home');
-  loadProducts(cat, '');
+  loadProducts();
 }
 
-// Shopping Bag Logic
-let bag = [];
-
-function addToBag(item, btnEl) {
-  bag.push(item);
-  document.getElementById('bag-count').textContent = bag.length;
-  document.getElementById('bag-count').classList.add('show');
-  document.getElementById('header-bag-dot').classList.add('show');
+// Cart Logic
+function addToCart(item, btnEl) {
+  cart.push(item);
+  document.getElementById('cart-count').textContent = cart.length;
+  document.getElementById('cart-count').classList.add('show');
+  document.getElementById('header-cart-dot').classList.add('show');
 
   if (btnEl) {
     const oldText = btnEl.textContent;
@@ -95,57 +106,66 @@ function addToBag(item, btnEl) {
       btnEl.style.background = '';
     }, 700);
   }
-  renderBag();
+  renderCart();
 }
 
-function renderBag() {
-  const container = document.getElementById('bag-items');
-  const empty = document.getElementById('bag-empty');
-  if (!bag.length) {
+function renderCart() {
+  const container = document.getElementById('cart-items');
+  const empty = document.getElementById('cart-empty');
+  if (!cart.length) {
     container.innerHTML = '';
     empty.style.display = 'block';
     return;
   }
   empty.style.display = 'none';
-  container.innerHTML = bag.map((i, idx) => `
+  container.innerHTML = cart.map((i, idx) => `
     <div class="cat-card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
       <div>
         <div class="pin-origin">${i.origin}</div>
         <div class="pin-title">${i.title}</div>
         <div class="pin-price">${i.price}</div>
       </div>
-      <button class="pin-save-btn" style="position:static;background:#DC2626;" onclick="removeBag(${idx})">Remove</button>
+      <button class="pin-save-btn" style="position:static;background:#DC2626;" onclick="removeCart(${idx})">Remove</button>
     </div>
   `).join('');
 }
 
-function removeBag(idx) {
-  bag.splice(idx, 1);
-  document.getElementById('bag-count').textContent = bag.length;
-  if (!bag.length) {
-    document.getElementById('bag-count').classList.remove('show');
-    document.getElementById('header-bag-dot').classList.remove('show');
+function removeCart(idx) {
+  cart.splice(idx, 1);
+  document.getElementById('cart-count').textContent = cart.length;
+  if (!cart.length) {
+    document.getElementById('cart-count').classList.remove('show');
+    document.getElementById('header-cart-dot').classList.remove('show');
   }
-  renderBag();
+  renderCart();
 }
 
 // Fetch & Render Products
-async function loadProducts(cat = '', q = '') {
+async function loadProducts() {
   const grid = document.getElementById('product-grid');
   grid.innerHTML = '<p style="color:#686B78;font-size:13px;padding:10px;">Curating global drops...</p>';
 
   const params = new URLSearchParams();
-  if (cat) params.set('category', cat);
-  if (q) params.set('q', q);
+  if (currentCategory) params.set('category', currentCategory);
+  if (currentQuery) params.set('q', currentQuery);
+  if (currentCurrency) params.set('currency', currentCurrency);
 
   const res = await fetch(`/api/mart${params.toString() ? '?' + params.toString() : ''}`);
   const data = await res.json();
 
+  if (data.currency) {
+    currentCurrency = data.currency;
+    document.getElementById('currency-toggle').textContent = data.currency === 'INR' ? 'INR ₹' : 'USD $';
+  }
+  if (data.country) {
+    document.getElementById('region-badge').textContent = `${data.country} • LIVE`;
+  }
+
   grid.innerHTML = (data.products || []).map((item, idx) => `
-    <div class="pin-card" style="animation-delay: ${Math.min(idx * 45, 450)}ms">
+    <div class="pin-card" style="animation-delay: ${Math.min(idx * 40, 400)}ms">
       <div class="pin-img-box">
         <img class="pin-img" src="${item.image}" alt="${item.title}" loading="lazy" />
-        <button class="pin-save-btn" onclick='addToBag(${JSON.stringify(item).replace(/'/g, "&apos;")}, this)'>+ Bag</button>
+        <button class="pin-save-btn" onclick='addToCart(${JSON.stringify(item).replace(/'/g, "&apos;")}, this)'>+ Cart</button>
       </div>
       <div class="pin-meta">
         <div class="pin-origin">${item.origin}</div>
