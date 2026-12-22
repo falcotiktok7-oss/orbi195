@@ -116,17 +116,67 @@
     <div id="cart-empty" class="empty-state"><p>Your cart is empty.</p></div>
   </section>
 
-  <!-- TAB 4: PROFILE & ORDERS -->
+    <!-- TAB 4: PROFILE, ORDERS & SUPPLIER STUDIO -->
   <section id="tab-profile" class="tab-view">
-    <div class="section-header"><h2>Account &amp; Orders</h2></div>
+    <div class="section-header">
+      <h2>Account &amp; Orders</h2>
+      <button class="icon-btn" style="width:auto;padding:0 12px;font-size:11px;font-weight:700;color:#2563EB;" onclick="openSupplierModal()">+ Supplier Studio</button>
+    </div>
     <div class="cat-card" style="margin-bottom:14px;">
       <div class="pin-origin">GLOBAL MEMBER</div>
-      <div class="pin-title" style="margin-bottom:4px;">Guest Shopper</div>
-      <div style="font-size:12px;color:#686B78;">195-Nation Express Shipping Active</div>
+      <div class="pin-title" style="margin-bottom:4px;font-size:14px;font-weight:700;color:#0D0E12;">Global Shopper</div>
+      <div style="font-size:12px;color:#686B78;">195-Nation Express Shipping &amp; Buyer Protection Active</div>
     </div>
-    <div class="empty-state" style="padding:36px 20px;"><p>No active orders yet.</p></div>
+    <div class="section-header" style="margin-top:18px;"><h2>Your Orders</h2></div>
+    <div id="orders-list"></div>
+    <div id="orders-empty" class="empty-state" style="padding:36px 20px;"><p>No active orders yet.</p></div>
   </section>
 
+    <!-- 1. PRODUCT QUICK-VIEW BOTTOM SHEET -->
+  <div id="product-modal" class="modal-backdrop" onclick="if(event.target===this) closeProductModal()">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div id="modal-product-body"></div>
+    </div>
+  </div>
+
+  <!-- 2. CHECKOUT & PLACE ORDER SHEET -->
+  <div id="checkout-modal" class="modal-backdrop" onclick="if(event.target===this) closeCheckoutModal()">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <h3 style="font-size:17px;font-weight:800;margin-bottom:12px;">Express Global Checkout</h3>
+      <form id="checkout-form" class="sheet-form">
+        <input type="text" id="cust-name" required placeholder="Full Name" />
+        <input type="tel" id="cust-phone" required placeholder="Phone / WhatsApp Number" />
+        <input type="text" id="cust-address" required placeholder="Delivery Address, City & Country" />
+        <div id="checkout-summary" style="font-size:13px;font-weight:700;padding:10px;background:#F2F3F7;border-radius:12px;"></div>
+        <button type="submit" class="primary-cta-btn">Confirm &amp; Place Order</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. SUPPLIER / ALIBABA HIGH-MARGIN STUDIO -->
+  <div id="supplier-modal" class="modal-backdrop" onclick="if(event.target===this) closeSupplierModal()">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <h3 style="font-size:17px;font-weight:800;margin-bottom:4px;">High-Margin Product Studio</h3>
+      <p style="font-size:11.5px;color:#686B78;margin-bottom:12px;">Add Alibaba / Wholesale sourced items at Priority #1 with auto-profit calculation.</p>
+      <form id="supplier-form" class="sheet-form">
+        <input type="text" id="sup-title" required placeholder="Product Title (e.g. Titanium Chrono Watch)" />
+        <input type="text" id="sup-origin" required placeholder="Origin / Hub (e.g. SHENZHEN • DIRECT)" />
+        <input type="url" id="sup-image" required placeholder="Product Image URL (https://...)" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input type="number" id="sup-cost" step="0.01" required placeholder="Supplier Cost ($ USD)" oninput="calcMarginPreview()" />
+          <input type="number" id="sup-sell" step="0.01" required placeholder="Your Selling ($ USD)" oninput="calcMarginPreview()" />
+        </div>
+        <div id="margin-preview" style="font-size:12px;font-weight:700;color:#2563EB;padding:8px 10px;background:rgba(37,99,235,0.08);border-radius:10px;">
+          Enter cost &amp; selling price to view net profit
+        </div>
+        <button type="submit" class="primary-cta-btn">Publish to Store (Priority #1)</button>
+      </form>
+    </div>
+  </div>
+  
   <!-- SLIM INSTAGRAM-STYLE 3-ICON FLOATING PILL FOOTER -->
   <nav id="bottom-nav" class="bottom-nav" aria-label="Bottom Navigation">
     <!-- 1. Exact Custom Home Icon (Rounded Roof + Arch Door) -->
