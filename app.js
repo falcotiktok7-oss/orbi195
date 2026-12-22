@@ -20,6 +20,7 @@ window.addEventListener('DOMContentLoaded', () => {
   loadProducts(true);
   setupScrollBehavior();
   startSearchPlaceholderAnimation();
+  renderOrders();
 });
 
 function startSearchPlaceholderAnimation() {
@@ -75,8 +76,6 @@ function startSearchPlaceholderAnimation() {
 
 function setupScrollBehavior() {
   const bottomNav = document.getElementById('bottom-nav');
-  const searchDrawer = document.getElementById('search-drawer');
-  const searchInput = document.getElementById('search-input');
   let lastScrollY = window.scrollY;
   let ticking = false;
 
@@ -88,10 +87,6 @@ function setupScrollBehavior() {
 
         if (delta > 6 && currentScrollY > 25) {
           bottomNav.classList.add('nav-hidden');
-          if (searchDrawer.classList.contains('open')) {
-            searchDrawer.classList.remove('open');
-            searchInput.blur();
-          }
         } else if (delta < -6) {
           bottomNav.classList.remove('nav-hidden');
         }
@@ -128,8 +123,8 @@ function openSearchOverlay() {
 function closeSearchOverlay() {
   const overlay = document.getElementById('search-overlay');
   const input = document.getElementById('search-input');
-  input.blur();
-  overlay.classList.remove('open');
+  if (input) input.blur();
+  if (overlay) overlay.classList.remove('open');
 }
 
 function getSearchHistory() {
@@ -216,7 +211,6 @@ function renderSearchHistory() {
 document.getElementById('toggle-search').addEventListener('click', openSearchOverlay);
 document.getElementById('close-search').addEventListener('click', closeSearchOverlay);
 
-// Blurred backdrop par tap karne se bhi search band hoga
 document.getElementById('search-overlay').addEventListener('click', (e) => {
   if (e.target.id === 'search-overlay') closeSearchOverlay();
 });
@@ -246,16 +240,12 @@ function switchTab(tabName) {
   views.forEach(v => v.classList.toggle('active', v.id === `tab-${tabName}`));
   document.getElementById('bottom-nav').classList.remove('nav-hidden');
 
-  // Home icon ya Logo par click karte hi search clear hokar fresh Home feed wapas aayegi
   if (tabName === 'home') {
     const searchInput = document.getElementById('search-input');
-    const searchDrawer = document.getElementById('search-drawer');
     if (searchInput && searchInput.value !== '') {
       searchInput.value = '';
     }
-    if (searchDrawer) {
-      searchDrawer.classList.remove('open');
-    }
+    closeSearchOverlay();
     if (currentQuery !== '' || currentCategory !== '') {
       currentQuery = '';
       currentCategory = '';
@@ -294,7 +284,6 @@ function addToCart(item, btnEl) {
   renderCart();
 }
 
-// Helper: Parse price string (₹1,499 or $24.99) into clean number
 function parsePriceValue(priceStr) {
   if (!priceStr) return 0;
   const numeric = String(priceStr).replace(/[^0-9.]/g, '');
@@ -407,7 +396,10 @@ async function loadProducts(reset = true) {
     }
 
     hasMore = Boolean(data.hasMore);
-    const items = data.products || [];
+    const customDrops = reset && !currentCategory && !currentQuery
+      ? JSON.parse(localStorage.getItem('vexa_custom_drops') || '[]')
+      : [];
+    const items = [...customDrops, ...(data.products || [])];
 
     if (items.length === 0 && hasMore) {
       isLoading = false;
@@ -415,7 +407,7 @@ async function loadProducts(reset = true) {
       return loadProducts(false);
     }
 
-        const html = items.map((item, idx) => `
+    const html = items.map((item, idx) => `
       <div class="pin-card" style="animation-delay: ${Math.min(idx * 35, 350)}ms">
         <div class="pin-img-box" style="cursor:pointer;" onclick='openProductModal(${JSON.stringify(item).replace(/'/g, "&apos;")})'>
           <img class="pin-img" src="${item.image}" alt="${item.title}" loading="lazy" />
@@ -447,9 +439,7 @@ async function loadProducts(reset = true) {
   }
 }
 
-// =========================================================================
 // 1. PRODUCT QUICK-VIEW MODAL
-// =========================================================================
 let activeModalItem = null;
 
 function openProductModal(item) {
@@ -475,9 +465,7 @@ function closeProductModal() {
   document.getElementById('product-modal').classList.remove('open');
 }
 
-// =========================================================================
 // 2. EXPRESS CHECKOUT & LIVE ORDER TRACKING
-// =========================================================================
 let checkoutItems = [];
 
 function buyNowSingle(item) {
@@ -518,7 +506,6 @@ document.getElementById('checkout-form').addEventListener('submit', (e) => {
   existing.unshift(order);
   localStorage.setItem('vexa_orders', JSON.stringify(existing));
 
-  // Clear cart if checked out from cart
   cart = [];
   document.getElementById('header-cart-badge').classList.remove('show');
   renderCart();
@@ -553,9 +540,7 @@ function renderOrders() {
   `).join('');
 }
 
-// =========================================================================
-// 3. ALIBABA / HIGH-MARGIN SUPPLIER STUDIO (PRIORITY #1)
-// =========================================================================
+// 3. ALIBABA / HIGH-MARGIN SUPPLIER STUDIO
 function openSupplierModal() {
   document.getElementById('supplier-modal').classList.add('open');
 }
@@ -582,7 +567,7 @@ document.getElementById('supplier-form').addEventListener('submit', (e) => {
   const newDrop = {
     id: 'custom-' + Date.now(),
     origin: document.getElementById('sup-origin').value.trim().toUpperCase(),
-    category: 'exclusive',
+      category: 'exclusive',
     title: document.getElementById('sup-title').value.trim(),
     price: currentCurrency === 'USD' ? `$${sellUsd.toFixed(2)}` : `₹${Math.round(sellUsd * 84).toLocaleString('en-IN')}`,
     image: document.getElementById('sup-image').value.trim()
@@ -596,6 +581,3 @@ document.getElementById('supplier-form').addEventListener('submit', (e) => {
   switchTab('home');
   loadProducts(true);
 });
-
-// Initialize orders on page load
-window.addEventListener('DOMContentLoaded', renderOrders);
