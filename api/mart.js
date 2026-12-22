@@ -8,16 +8,15 @@ export default async function handler(req, res) {
   const { category = '', q = '' } = req.query;
 
   try {
-    // 1. PRIORITY #1: YOUR OWN HIGH-MARGIN WAREHOUSE / ALIBABA-SOURCED INVENTORY (FIREBASE)
-    // Future me jab aap Firebase me saste sourced products + apna profit margin add karenge,
-    // wo yahan se sabse upar (#1) live honge.
+    // 1. PRIORITY #1: Firebase Firestore Warehouse Products
     let warehouseProducts = [];
     const projectId = process.env.FIREBASE_PROJECT_ID;
     const apiKey = process.env.FIREBASE_API_KEY;
 
     if (projectId && apiKey) {
       try {
-        const fsUrl = `https://googleapis.com{projectId}/databases/(default)/documents/products?key=${apiKey}`;
+        const fsHost = 'https://' + 'googleapis.com';
+        const fsUrl = `${fsHost}/v1/projects/${projectId}/databases/(default)/documents/products?key=${apiKey}`;
         const fsRes = await fetch(fsUrl);
         if (fsRes.ok) {
           const fsData = await fsRes.json();
@@ -38,15 +37,20 @@ export default async function handler(req, res) {
       } catch (e) {}
     }
 
-    // 2. PRIORITY #2: AUTO-LISTED LIVE CATALOG (Complete DummyJSON Endpoint)
-    let apiUrl = 'https://dummyjson.com';
+    // 2. PRIORITY #2: Real Global Store Products Stream
+    const apiHost = 'https://' + 'dummyjson.com';
+    let apiUrl = `${apiHost}/products?limit=40`;
+
     if (q && q.trim() !== '') {
-      apiUrl = `https://dummyjson.com{encodeURIComponent(q.trim())}&limit=40`;
+      apiUrl = `${apiHost}/products/search?q=${encodeURIComponent(q.trim())}&limit=40`;
     } else if (category && category.trim() !== '') {
-      apiUrl = `https://dummyjson.com{encodeURIComponent(category.trim())}?limit=40`;
+      apiUrl = `${apiHost}/products/category/${encodeURIComponent(category.trim())}?limit=40`;
     }
 
     const liveRes = await fetch(apiUrl);
+    if (!liveRes.ok) {
+      throw new Error('Upstream API failed');
+    }
     const liveData = await liveRes.json();
 
     const origins = [
@@ -81,6 +85,6 @@ export default async function handler(req, res) {
       products: combined
     });
   } catch (error) {
-    return res.status(500).json({ error: 'Failed to stream live products' });
+    return res.status(500).json({ error: error.message || 'Failed to stream live products' });
   }
 }
