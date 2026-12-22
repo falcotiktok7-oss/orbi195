@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0A0A0C" />
+  <meta name="description" content="ORBI195 — 195 Nations, One Store. Global & Indian curated marketplace." />
+  <title>ORBI195 • 195 Nations One Store</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #0A0A0C;
+      --surface: #141418;
+      --surface-light: #1E1E24;
+      --border: #27272E;
+      --text-primary: #F5F5F7;
+      --text-secondary: #9A9AA6;
+      --accent: #3B82F6;
+      --accent-glow: rgba(59, 130, 246, 0.25);
+      --nav-height: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      padding-bottom: calc(var(--nav-height) + 16px);
+    }
+
+    /* 1.2-Second Animated Splash Screen */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #141824 0%, #0A0A0C 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    #splash-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .globe-ring {
+      animation: spinSlow 4s linear infinite, pulseScale 1.2s ease-out forwards;
+      transform-origin: center;
+    }
+
+    .brand-title {
+      margin-top: 18px;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 4px;
+      color: #FFFFFF;
+      opacity: 0;
+      transform: translateY(8px);
+      animation: fadeUp 0.55s ease-out 0.2s forwards;
+    }
+
+    .brand-tagline {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 3.2px;
+      color: var(--accent);
+      text-transform: uppercase;
+      opacity: 0;
+      animation: fadeUp 0.55s ease-out 0.35s forwards;
+    }
+
+    @keyframes pulseScale {
+      0% { transform: scale(0.82); opacity: 0; }
+      60% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes spinSlow {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Top App Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10, 10, 12, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 1.5px;
+    }
+
+    .search-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      gap: 8px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 14px;
+    }
+
+    /* Main Views */
+    .tab-view {
+      display: none;
+      padding: 16px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .section-header h2 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .badge-live {
+      font-size: 11px;
+      font-weight: 600;
+      color: #60A5FA;
+      background: var(--accent-glow);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+    }
+
+    /* Product Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .product-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+      }
+    }
+
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .product-img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      background: var(--surface-light);
+    }
+
+    .product-info {
+      padding: 12px;
+    }
+
+    .product-origin {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .product-title {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+      margin-bottom: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .product-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+
+    .product-price {
+      font-size: 15px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .btn-add {
+      background: var(--accent);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Empty States */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-secondary);
+    }
+
+    .empty-state svg {
+      margin-bottom: 12px;
+      opacity: 0.6;
+    }
+
+    /* 4-Tab Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      background: rgba(20, 20, 24, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 200;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.2s ease;
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .bag-badge {
+      position: absolute;
+      top: 8px;
+      right: calc(50% - 18px);
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 700;
+      min-width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    .bag-badge.show {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1.2-Second Animated Brand Splash Screen -->
+  <div id="splash-screen">
+    <svg width="76" height="76" viewBox="0 0 76 76" fill="none" xmlns="http://w3.org">
+      <circle cx="38" cy="38" r="34" stroke="#3B82F6" stroke-width="2.5" stroke-dasharray="6 4" class="globe-ring" />
+      <circle cx="38" cy="38" r="24" stroke="#F5F5F7" stroke-width="2" />
+      <ellipse cx="38" cy="38" rx="11" ry="24" stroke="#3B82F6" stroke-width="1.8" />
+      <line x1="14" y1="38" x2="62" y2="38" stroke="#F5F5F7" stroke-width="1.8" />
+    </svg>
+    <div class="brand-title">ORBI195</div>
+    <div class="brand-tagline">195 NATIONS • ONE STORE</div>
+  </div>
+
+  <!-- Top App Header -->
+  <header>
+    <div class="header-logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2.2">
+        <circle cx="12" cy="12" r="10" />
+        <ellipse cx="12" cy="12" rx="4.5" ry="10" />
+        <line x1="2" y1="12" x2="22" y2="12" />
+      </svg>
+      <span>ORBI195</span>
+    </div>
+    <div class="search-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9A9AA6" stroke-width="2">
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
+      <input type="text" id="search-input" placeholder="Search 195 nations catalog..." />
+    </div>
+  </header>
+
+  <!-- TAB 1: HOME -->
+  <main id="tab-home" class="tab-view active">
+    <div class="section-header">
+      <h2>Global &amp; Indian Live Store</h2>
+      <span class="badge-live">195 NATIONS LIVE</span>
+    </div>
+    <div id="product-grid" class="product-grid">
+      <!-- Products from /api/mart.js will load here -->
+    </div>
+  </main>
+
+  <!-- TAB 2: CATEGORIES -->
+  <section id="tab-categories" class="tab-view">
+    <div class="section-header">
+      <h2>Shop by Category</h2>
+    </div>
+    <div id="category-list" class="product-grid">
+      <div class="product-card" style="padding: 18px; cursor: pointer;" onclick="filterCategory('electronics')">
+        <div class="product-origin">GLOBAL TECH</div>
+        <div class="product-title">Electronics &amp; Gadgets</div>
+      </div>
+      <div class="product-card" style="padding: 18px; cursor: pointer;" onclick="filterCategory('fashion')">
+        <div class="product-origin">APPAREL</div>
+        <div class="product-title">Fashion &amp; Streetwear</div>
+      </div>
+      <div class="product-card" style="padding: 18px; cursor: pointer;" onclick="filterCategory('indian-craft')">
+        <div class="product-origin">MADE IN INDIA</div>
+        <div class="product-title">Indian Heritage &amp; Artisanal</div>
+      </div>
+      <div class="product-card" style="padding: 18px; cursor: pointer;" onclick="filterCategory('home')">
+        <div class="product-origin">LIFESTYLE</div>
+        <div class="product-title">Home &amp; Smart Living</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: BAG -->
+  <section id="tab-bag" class="tab-view">
+    <div class="section-header">
+      <h2>Your Shopping Bag</h2>
+    </div>
+    <div id="bag-items"></div>
+    <div id="bag-empty" class="empty-state">
+      <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+        <line x1="3" y1="6" x2="21" y2="6" />
+        <path d="M16 10a4 4 0 0 1-8 0" />
+      </svg>
+      <p>Your ORBI195 bag is empty.</p>
+    </div>
+  </section>
+
+  <!-- TAB 4: ORDERS -->
+  <section id="tab-orders" class="tab-view">
+    <div class="section-header">
+      <h2>Your Orders</h2>
+    </div>
+    <div id="orders-empty" class="empty-state">
+      <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <line x1="7" y1="9" x2="17" y2="9" />
+        <line x1="7" y1="13" x2="13" y2="13" />
+      </svg>
+      <p>No active orders yet. Track global shipments here.</p>
+    </div>
+  </section>
+
+  <!-- 4-Tab Mobile App Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Primary Navigation">
+    <button class="nav-item active" data-tab="home">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+        <polyline points="9 22 9 12 15 12 15 22" />
+      </svg>
+      <span>Home</span>
+    </button>
+
+    <button class="nav-item" data-tab="categories">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="7" height="7" rx="1" />
+        <rect x="14" y="3" width="7" height="7" rx="1" />
+        <rect x="14" y="14" width="7" height="7" rx="1" />
+        <rect x="3" y="14" width="7" height="7" rx="1" />
+      </svg>
+      <span>Categories</span>
+    </button>
+
+    <button class="nav-item" data-tab="bag">
+      <span id="bag-count" class="bag-badge">0</span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+        <line x1="3" y1="6" x2="21" y2="6" />
+        <path d="M16 10a4 4 0 0 1-8 0" />
+      </svg>
+      <span>Bag</span>
+    </button>
+
+    <button class="nav-item" data-tab="orders">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+        <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+        <line x1="12" y1="22.08" x2="12" y2="12" />
+      </svg>
+      <span>Orders</span>
+    </button>
+  </nav>
+
+  <script>
+    // 1. Hide Splash Screen after exactly 1.2 seconds
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        document.getElementById('splash-screen').classList.add('hidden');
+      }, 1200);
+
+      loadProducts();
+    });
+
+    // 2. Bottom Navigation Tab Switcher
+    const navButtons = document.querySelectorAll('.nav-item');
+    const tabViews = document.querySelectorAll('.tab-view');
+
+    function switchTab(tabName) {
+      navButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabName));
+      tabViews.forEach(view => view.classList.toggle('active', view.id === `tab-${tabName}`));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function filterCategory(cat) {
+      switchTab('home');
+      loadProducts(cat);
+    }
+
+    // 3. Bag State
+    let bag = [];
+
+    function addToBag(item) {
+      bag.push(item);
+      const badge = document.getElementById('bag-count');
+      badge.textContent = bag.length;
+      badge.classList.add('show');
+      renderBag();
+    }
+
+    function renderBag() {
+      const container = document.getElementById('bag-items');
+      const empty = document.getElementById('bag-empty');
+      if (bag.length === 0) {
+        container.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+      container.innerHTML = bag.map((item, idx) => `
+        <div class="product-card" style="flex-direction: row; align-items: center; padding: 12px; margin-bottom: 10px;">
+          <div style="flex: 1;">
+            <div class="product-origin">${item.origin || 'GLOBAL'}</div>
+            <div class="product-title" style="margin-bottom: 4px;">${item.title}</div>
+            <div class="product-price">${item.price}</div>
+          </div>
+          <button class="btn-add" style="background:#EF4444;" onclick="removeFromBag(${idx})">Remove</button>
+        </div>
+      `).join('');
+    }
+
+    function removeFromBag(index) {
+      bag.splice(index, 1);
+      const badge = document.getElementById('bag-count');
+      badge.textContent = bag.length;
+      if (bag.length === 0) badge.classList.remove('show');
+      renderBag();
+    }
+
+    // 4. Fetch Products from /api/mart
+    async function loadProducts(category = '') {
+      const grid = document.getElementById('product-grid');
+      grid.innerHTML = '<p style="color:#9A9AA6; grid-column: 1/-1;">Loading ORBI195 catalog...</p>';
+
+      try {
+        const url = category ? `/api/mart?category=${encodeURIComponent(category)}` : '/api/mart';
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('API not ready yet');
+        const data = await res.json();
+        renderProducts(data.products || []);
+      } catch (err) {
+        grid.innerHTML = '<p style="color:#9A9AA6; grid-column: 1/-1;">Connect /api/mart.js in Step 2 to stream live global &amp; Indian inventory.</p>';
+      }
+    }
+
+    function renderProducts(products) {
+      const grid = document.getElementById('product-grid');
+      grid.innerHTML = products.map(p => `
+        <div class="product-card">
+          <img class="product-img" src="${p.image}" alt="${p.title}" loading="lazy" />
+          <div class="product-info">
+            <div class="product-origin">${p.origin}</div>
+            <div class="product-title">${p.title}</div>
+            <div class="product-footer">
+              <span class="product-price">${p.price}</span>
+              <button class="btn-add" onclick='addToBag(${JSON.stringify(p).replace(/'/g, "&apos;")})'>+ Bag</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 5. Register Service Worker for Android TWA / APK packaging
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
