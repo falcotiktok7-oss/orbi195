@@ -470,10 +470,13 @@ header {
   transition: color 0.18s ease, transform 0.15s ease;
 }
 
-.nav-item:active {
+.nav-item.active {
   transform: scale(0.88);
+  background: rgba(59, 130, 246, 0.14);
+  color: #3B82F6;
 }
 
-.nav-item.active {
-  color: #FFFFFF;
+.nav-item.active svg {
+  stroke: #3B82F6;
 }
+
