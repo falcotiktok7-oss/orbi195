@@ -294,6 +294,22 @@ function addToCart(item, btnEl) {
   renderCart();
 }
 
+// Helper: Parse price string (₹1,499 or $24.99) into clean number
+function parsePriceValue(priceStr) {
+  if (!priceStr) return 0;
+  const numeric = String(priceStr).replace(/[^0-9.]/g, '');
+  return parseFloat(numeric) || 0;
+}
+
+function formatCartTotal(items) {
+  if (!items.length) return '₹0';
+  const isUsd = String(items[0].price || '').includes('$');
+  const sum = items.reduce((acc, item) => acc + parsePriceValue(item.price), 0);
+  return isUsd
+    ? `$${sum.toFixed(2)}`
+    : `₹${Math.round(sum).toLocaleString('en-IN')}`;
+}
+
 function renderCart() {
   const container = document.getElementById('cart-items');
   const empty = document.getElementById('cart-empty');
@@ -303,16 +319,34 @@ function renderCart() {
     return;
   }
   empty.style.display = 'none';
-  container.innerHTML = cart.map((i, idx) => `
-    <div class="cat-card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <div>
+
+  const itemsHtml = cart.map((i, idx) => `
+    <div class="cat-card" style="display:flex;align-items:center;gap:12px;margin-bottom:10px;padding:12px;">
+      <img src="${i.image}" alt="${i.title}" style="width:54px;height:54px;border-radius:12px;object-fit:cover;background:#F4F5F8;flex-shrink:0;" />
+      <div style="flex:1;min-width:0;">
         <div class="pin-origin">${i.origin}</div>
-        <div class="pin-title" style="margin-bottom:4px;">${i.title}</div>
+        <div class="pin-title" style="margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${i.title}</div>
         <div class="pin-price">${i.price}</div>
       </div>
-      <button class="icon-btn" style="background:#FEE2E2;color:#DC2626;width:auto;padding:0 12px;font-size:11px;font-weight:700;" onclick="removeCart(${idx})">Remove</button>
+      <button class="icon-btn" style="background:#FEE2E2;color:#DC2626;width:auto;padding:0 11px;font-size:11px;font-weight:700;" onclick="removeCart(${idx})">Remove</button>
     </div>
   `).join('');
+
+  const totalFormatted = formatCartTotal(cart);
+
+  container.innerHTML = itemsHtml + `
+    <div class="cat-card" style="margin-top:16px;background:#F8F9FB;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;color:#686B78;">
+        <span>Global Express Shipping (195 Nations)</span>
+        <span style="color:#16A34A;font-weight:700;">FREE</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid rgba(17,17,17,0.08);margin-bottom:12px;">
+        <span style="font-size:14px;font-weight:700;color:#0D0E12;">Total (${cart.length} ${cart.length === 1 ? 'item' : 'items'})</span>
+        <span style="font-size:18px;font-weight:900;color:#2563EB;">${totalFormatted}</span>
+      </div>
+      <button type="button" class="primary-cta-btn" onclick="openCartCheckout()">Proceed to Checkout</button>
+    </div>
+  `;
 }
 
 function removeCart(idx) {
@@ -459,8 +493,9 @@ function openCartCheckout() {
 }
 
 function openCheckoutModal() {
+  const totalFormatted = formatCartTotal(checkoutItems);
   document.getElementById('checkout-summary').textContent =
-    `Items: ${checkoutItems.length} • Total: ${checkoutItems.map(i => i.price).join(' + ')}`;
+    `Items: ${checkoutItems.length} • Payable Total: ${totalFormatted}`;
   document.getElementById('checkout-modal').classList.add('open');
 }
 
