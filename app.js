@@ -4,12 +4,14 @@ window.addEventListener('DOMContentLoaded', () => {
   }, 1200);
 
   loadProducts();
-  setupScrollFooter();
+  setupScrollBehavior();
 });
 
-// Smart Scroll Direction Detector: Scroll Down = Footer Hides, Scroll Up = Footer Returns
-function setupScrollFooter() {
+// Scroll Down = Footer + Open Search Box dono smoothly hide honge
+function setupScrollBehavior() {
   const bottomNav = document.getElementById('bottom-nav');
+  const searchDrawer = document.getElementById('search-drawer');
+  const searchInput = document.getElementById('search-input');
   let lastScrollY = window.scrollY;
   let ticking = false;
 
@@ -17,11 +19,20 @@ function setupScrollFooter() {
     if (!ticking) {
       window.requestAnimationFrame(() => {
         const currentScrollY = window.scrollY;
-        if (currentScrollY > lastScrollY && currentScrollY > 60) {
+        const delta = currentScrollY - lastScrollY;
+
+        // Thoda sa bhi niche scroll karne par (delta > 6px)
+        if (delta > 6 && currentScrollY > 25) {
           bottomNav.classList.add('nav-hidden');
-        } else if (currentScrollY < lastScrollY) {
+          if (searchDrawer.classList.contains('open')) {
+            searchDrawer.classList.remove('open');
+            searchInput.blur(); // Mobile keyboard bhi band ho jayega
+          }
+        } else if (delta < -6) {
+          // Upar scroll karne par footer wapas aayega
           bottomNav.classList.remove('nav-hidden');
         }
+
         lastScrollY = currentScrollY;
         ticking = false;
       });
@@ -30,7 +41,7 @@ function setupScrollFooter() {
   }, { passive: true });
 }
 
-// Search Toggle
+// Search Toggle Button
 document.getElementById('toggle-search').addEventListener('click', () => {
   const drawer = document.getElementById('search-drawer');
   drawer.classList.toggle('open');
@@ -118,7 +129,7 @@ function removeBag(idx) {
   renderBag();
 }
 
-// Fetch & Render Staggered Animated Products
+// Fetch & Render Products
 async function loadProducts(cat = '', q = '') {
   const grid = document.getElementById('product-grid');
   grid.innerHTML = '<p style="color:#686B78;font-size:13px;padding:10px;">Curating global drops...</p>';
