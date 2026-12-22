@@ -182,7 +182,7 @@ function renderSearchHistory() {
   const trending = ['Watches', 'iPhone', 'Laptops', 'Sneakers', 'Perfumes', 'Bags', 'Sunglasses'];
 
   const clockSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#686B78" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>`;
-  const sparkSvg = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`;
+  const sparkSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>`;
 
   let html = '';
 
