@@ -115,19 +115,96 @@ document.getElementById('currency-toggle').addEventListener('click', () => {
   loadProducts(true);
 });
 
+// Search History Management (LocalStorage)
+const HISTORY_KEY = 'vexa_search_history';
+
+function getSearchHistory() {
+  try {
+    return JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveSearchTerm(term) {
+  if (!term) return;
+  let list = getSearchHistory().filter(item => item.toLowerCase() !== term.toLowerCase());
+  list.unshift(term);
+  if (list.length > 7) list = list.slice(0, 7);
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+  renderSearchHistory();
+}
+
+function deleteHistoryTerm(e, term) {
+  e.stopPropagation();
+  const list = getSearchHistory().filter(item => item !== term);
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+  renderSearchHistory();
+}
+
+function runHistorySearch(term) {
+  const input = document.getElementById('search-input');
+  const drawer = document.getElementById('search-drawer');
+  input.value = term;
+  currentCategory = '';
+  currentQuery = term;
+  saveSearchTerm(term);
+  input.blur();
+  drawer.classList.remove('open');
+
+  navBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === 'home'));
+  views.forEach(v => v.classList.toggle('active', v.id === 'tab-home'));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  loadProducts(true);
+}
+
+function renderSearchHistory() {
+  const bar = document.getElementById('search-history-bar');
+  if (!bar) return;
+  const history = getSearchHistory();
+  const trending = ['Watches', 'iPhone', 'Sneakers', 'Fragrances', 'Laptops'];
+
+  const clockSvg = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>`;
+  const sparkSvg = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`;
+
+  const recentHtml = history.map(term => `
+    <div class="history-pill" onclick="runHistorySearch('${term.replace(/'/g, "\\'")}')">
+      ${clockSvg}
+      <span>${term}</span>
+      <span class="pill-del" onclick="deleteHistoryTerm(event, '${term.replace(/'/g, "\\'")}')">&times;</span>
+    </div>
+  `).join('');
+
+  const trendingHtml = trending
+    .filter(t => !history.some(h => h.toLowerCase() === t.toLowerCase()))
+    .map(term => `
+      <div class="history-pill trending" onclick="runHistorySearch('${term}')">
+        ${sparkSvg}
+        <span>${term}</span>
+      </div>
+    `).join('');
+
+  bar.innerHTML = recentHtml + trendingHtml;
+}
+
 document.getElementById('toggle-search').addEventListener('click', () => {
   const drawer = document.getElementById('search-drawer');
   drawer.classList.toggle('open');
-  if (drawer.classList.contains('open')) document.getElementById('search-input').focus();
+  if (drawer.classList.contains('open')) {
+    renderSearchHistory();
+    document.getElementById('search-input').focus();
+  }
 });
 
 document.getElementById('search-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const input = document.getElementById('search-input');
   const drawer = document.getElementById('search-drawer');
+  const q = input.value.trim();
 
   currentCategory = '';
-  currentQuery = input.value.trim();
+  currentQuery = q;
+  if (q) saveSearchTerm(q);
 
   input.blur();
   drawer.classList.remove('open');
