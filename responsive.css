@@ -1,0 +1,62 @@
+/* 1. MOBILE PHONES (0px se 640px tak -> Exact 2 Columns) */
+@media only screen and (max-width: 640px) {
+  .pinterest-masonry {
+    column-count: 2 !important;
+    column-gap: 12px !important;
+  }
+
+  .hero-title {
+    font-size: 20px !important;
+  }
+
+  .tab-view {
+    padding: 12px !important;
+  }
+}
+
+/* 2. TABLETS & SMALL LAPTOPS (641px se 1024px tak -> Exact 3 Columns) */
+@media only screen and (min-width: 641px) and (max-width: 1024px) {
+  .pinterest-masonry {
+    column-count: 3 !important;
+    column-gap: 16px !important;
+  }
+
+  .tab-view {
+    max-width: 860px !important;
+    padding: 16px 20px !important;
+  }
+
+  .hero-title {
+    font-size: 26px !important;
+  }
+}
+
+/* 3. DESKTOP & BIG SCREENS (1025px se upar -> Exact 3 Columns + Wide Centered Layout) */
+@media only screen and (min-width: 1025px) {
+  .pinterest-masonry {
+    column-count: 3 !important;
+    column-gap: 20px !important;
+  }
+
+  .tab-view {
+    max-width: 1060px !important;
+    padding: 20px 24px !important;
+  }
+
+  header {
+    padding: 14px 32px !important;
+  }
+
+  .hero-banner {
+    padding: 36px 32px !important;
+  }
+
+  .hero-title {
+    font-size: 32px !important;
+  }
+
+  .cat-grid {
+    grid-template-columns: repeat(4, 1fr) !important;
+  }
+}
+
