@@ -6,8 +6,6 @@
   --text-primary: #0D0E12;
   --text-secondary: #686B78;
   --accent: #2563EB;
-  --accent-dark: #1D4ED8;
-  --nav-height: 66px;
 }
 
 * {
@@ -22,10 +20,10 @@ body {
   background-color: var(--bg);
   color: var(--text-primary);
   overflow-x: hidden;
-  padding-bottom: 90px;
+  padding-bottom: 84px;
 }
 
-/* 1.2s Luxury Kinetic Splash Screen */
+/* 1.2s Kinetic Splash Screen */
 #splash-screen {
   position: fixed;
   inset: 0;
@@ -55,10 +53,7 @@ body {
   font-weight: 800;
   letter-spacing: 9px;
   padding-left: 9px;
-  background: linear-gradient(90deg, #FFFFFF 0%, #93C5FD 50%, #FFFFFF 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: slideUpFade 0.6s ease 0.15s both;
+  color: #FFFFFF;
 }
 
 .splash-tagline {
@@ -70,7 +65,6 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  animation: slideUpFade 0.6s ease 0.28s both;
 }
 
 .blue-dot {
@@ -78,17 +72,11 @@ body {
   height: 5px;
   border-radius: 50%;
   background: #3B82F6;
-  box-shadow: 0 0 8px #3B82F6;
 }
 
 @keyframes pulseLogo {
-  0% { opacity: 0; transform: scale(0.75) rotate(-12deg); }
-  100% { opacity: 1; transform: scale(1) rotate(0deg); }
-}
-
-@keyframes slideUpFade {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  0% { opacity: 0; transform: scale(0.78); }
+  100% { opacity: 1; transform: scale(1); }
 }
 
 /* Floating Glass Top Header */
@@ -96,7 +84,7 @@ header {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border-bottom: 1px solid var(--border);
@@ -124,7 +112,7 @@ header {
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 1.5px;
-  color: var(--accent);
+  color: var(--text-secondary);
   display: block;
   margin-top: 1px;
 }
@@ -155,18 +143,24 @@ header {
   background: #E5E7EB;
 }
 
-.header-dot {
+.header-badge {
   position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
+  top: -2px;
+  right: -2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #111111;
+  color: #FFFFFF;
+  font-size: 9px;
+  font-weight: 800;
   display: none;
+  align-items: center;
+  justify-content: center;
 }
 
-.header-dot.show { display: block; }
+.header-badge.show { display: flex; }
 
 /* Animated Search Drawer */
 .search-drawer {
@@ -201,27 +195,16 @@ header {
   color: var(--text-primary);
 }
 
-/* Luxury Editorial Hero Card */
+/* Luxury Hero Card */
 .hero-banner {
-  margin: 14px 12px 6px 12px;
+  margin: 12px 12px 6px 12px;
   padding: 20px 18px;
   border-radius: 20px;
-  background: linear-gradient(135deg, #0D0E12 0%, #1E2433 100%);
+  background: linear-gradient(135deg, #111216 0%, #23262F 100%);
   color: #FFFFFF;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 12px 28px rgba(13, 14, 18, 0.14);
-}
-
-.hero-banner::after {
-  content: '';
-  position: absolute;
-  top: -40%;
-  right: -20%;
-  width: 180px;
-  height: 180px;
-  background: radial-gradient(circle, rgba(37, 99, 235, 0.45) 0%, transparent 70%);
-  pointer-events: none;
+  box-shadow: 0 10px 26px rgba(13, 14, 18, 0.12);
 }
 
 .hero-pill {
@@ -232,7 +215,7 @@ header {
   font-weight: 700;
   letter-spacing: 1.8px;
   text-transform: uppercase;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.1);
   padding: 5px 10px;
   border-radius: 999px;
   margin-bottom: 10px;
@@ -242,13 +225,12 @@ header {
   font-size: 20px;
   font-weight: 800;
   line-height: 1.25;
-  letter-spacing: -0.3px;
   margin-bottom: 6px;
 }
 
 .hero-sub {
   font-size: 12px;
-  color: #9CA3AF;
+  color: #A1A1AA;
   line-height: 1.4;
 }
 
@@ -272,20 +254,19 @@ header {
 .section-header h2 {
   font-size: 16px;
   font-weight: 800;
-  letter-spacing: -0.2px;
 }
 
 .badge-live {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1px;
-  color: var(--accent);
-  background: rgba(37, 99, 235, 0.1);
+  color: #3F3F46;
+  background: #ECEEF2;
   padding: 4px 10px;
   border-radius: 999px;
 }
 
-/* PINTEREST MASONRY WITH SMOOTH ENTRANCE ANIMATION */
+/* PINTEREST MASONRY */
 .pinterest-masonry {
   column-count: 2;
   column-gap: 12px;
@@ -307,24 +288,15 @@ header {
   border: 1px solid var(--border);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
   opacity: 0;
-  transform: translateY(16px);
-  animation: cardReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.pin-card:active {
-  transform: scale(0.97);
+  transform: translateY(14px);
+  animation: cardReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes cardReveal {
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .pin-img-box {
-  position: relative;
   width: 100%;
   background: #F4F5F8;
   overflow: hidden;
@@ -335,44 +307,17 @@ header {
   height: auto;
   display: block;
   object-fit: cover;
-  transition: transform 0.4s ease;
-}
-
-.pin-card:hover .pin-img {
-  transform: scale(1.04);
-}
-
-.pin-save-btn {
-  position: absolute;
-  bottom: 10px;
-  right: 10px;
-  background: rgba(13, 14, 18, 0.9);
-  backdrop-filter: blur(8px);
-  color: #FFFFFF;
-  border: none;
-  border-radius: 999px;
-  padding: 7px 13px;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
-  transition: transform 0.15s ease, background 0.15s ease;
-}
-
-.pin-save-btn:active {
-  transform: scale(0.88);
-  background: var(--accent);
 }
 
 .pin-meta {
-  padding: 10px 11px 12px 11px;
+  padding: 10px 11px 11px 11px;
 }
 
 .pin-origin {
   font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.9px;
-  color: var(--accent);
+  letter-spacing: 0.8px;
+  color: var(--text-secondary);
   text-transform: uppercase;
   margin-bottom: 3px;
 }
@@ -382,7 +327,16 @@ header {
   font-weight: 600;
   color: var(--text-primary);
   line-height: 1.35;
-  margin-bottom: 5px;
+  margin-bottom: 8px;
+}
+
+/* Price + Right-Aligned Cart SVG Icon Row */
+.pin-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 6px;
+  border-top: 1px solid #F3F4F6;
 }
 
 .pin-price {
@@ -391,113 +345,37 @@ header {
   color: var(--text-primary);
 }
 
-/* Category & Empty States */
-.cat-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-}
-
-.cat-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 18px;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
-}
-
-.empty-state {
-  text-align: center;
-  padding: 64px 20px;
-  color: var(--text-secondary);
-  font-size: 14px;
-}
-
-/* FLOATING PILL BOTTOM NAV THAT AUTO-HIDES ON SCROLL DOWN */
-.bottom-nav {
-  position: fixed;
-  bottom: 14px;
-  left: 14px;
-  right: 14px;
-  max-width: 480px;
-  margin: 0 auto;
-  height: var(--nav-height);
-  background: rgba(13, 14, 18, 0.92);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 999px;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  z-index: 200;
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.25);
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
-}
-
-/* Scroll down class -> hides smoothly below viewport */
-.bottom-nav.nav-hidden {
-  transform: translateY(130%);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.nav-item {
-  background: none;
+.cart-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #F3F4F6;
   border: none;
-  color: #9CA3AF;
+  color: #111111;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  font-size: 10px;
-  font-weight: 600;
   cursor: pointer;
-  position: relative;
-  transition: color 0.2s ease, transform 0.15s ease;
+  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
 }
 
-.nav-item:active {
-  transform: scale(0.9);
+.cart-icon-btn:active {
+  transform: scale(0.86);
 }
 
-.nav-item.active {
+.cart-icon-btn.added {
+  background: #111111;
   color: #FFFFFF;
 }
 
-.nav-item.active svg {
-  stroke: #3B82F6;
-}
-
-.bag-badge {
-  position: absolute;
-  top: 8px;
-  right: calc(50% - 17px);
-  background: #3B82F6;
-  color: #FFFFFF;
-  font-size: 9px;
-  font-weight: 800;
-  min-width: 16px;
-  height: 16px;
-  border-radius: 999px;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 0 4px;
-}
-
-.bag-badge.show { display: flex; }
-
-/* Luxury Glass Shimmer Skeleton Loading */
+/* White Glass Shimmer Skeleton */
 .skeleton-card {
   break-inside: avoid;
   margin-bottom: 14px;
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.88);
   border: 1px solid rgba(17, 17, 17, 0.06);
   border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.02);
 }
 
 .skeleton-box {
@@ -511,19 +389,12 @@ header {
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.78) 50%,
-    rgba(255, 255, 255, 0) 100%
-  );
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.82) 50%, transparent 100%);
   animation: glassShimmer 1.35s infinite ease-in-out;
 }
 
 @keyframes glassShimmer {
-  100% {
-    transform: translateX(100%);
-  }
+  100% { transform: translateX(100%); }
 }
 
 .sk-meta {
@@ -533,11 +404,76 @@ header {
   gap: 8px;
 }
 
-.sk-line {
-  height: 10px;
-  border-radius: 999px;
-}
-
+.sk-line { height: 10px; border-radius: 999px; }
 .sk-line.short { width: 45%; height: 8px; }
 .sk-line.title { width: 85%; height: 12px; }
-.sk-line.price { width: 35%; height: 14px; margin-top: 2px; }
+.sk-line.price { width: 35%; height: 14px; }
+
+/* Category & Profile Cards */
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.cat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  cursor: pointer;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+/* INSTAGRAM-STYLE SLIM 3-ICON FLOATING PILL FOOTER (NO TEXT, NO BLUE) */
+.bottom-nav {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 230px;
+  height: 50px;
+  background: rgba(28, 29, 33, 0.94);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  z-index: 200;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+}
+
+.bottom-nav.nav-hidden {
+  transform: translate(-50%, 140%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nav-item {
+  background: none;
+  border: none;
+  color: #7D7F87;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.18s ease, transform 0.15s ease;
+}
+
+.nav-item:active {
+  transform: scale(0.88);
+}
+
+.nav-item.active {
+  color: #FFFFFF;
+}
