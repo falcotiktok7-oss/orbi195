@@ -435,16 +435,15 @@ header {
   font-size: 14px;
 }
 
-/* INSTAGRAM-STYLE FLOATING PILL FOOTER (NO BIG RECTANGLE, SMALL ACTIVE ICON PILL) */
+/* SLIM COMPACT FLOATING PILL FOOTER */
 .bottom-nav {
   position: fixed;
   bottom: 14px;
-  left: 16px;
-  right: 16px;
-  max-width: 440px;
-  margin: 0 auto;
-  height: 58px;
-  padding: 0 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 245px;
+  height: 50px;
+  padding: 0 10px;
   background: rgba(24, 25, 29, 0.95);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -454,12 +453,12 @@ header {
   align-items: center;
   justify-content: space-between;
   z-index: 200;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
 }
 
 .bottom-nav.nav-hidden {
-  transform: translateY(140%);
+  transform: translate(-50%, 140%);
   opacity: 0;
   pointer-events: none;
 }
@@ -468,9 +467,9 @@ header {
   background: transparent;
   border: none;
   color: #8E9099;
-  width: 46px;
-  height: 40px;
-  border-radius: 14px;
+  width: 42px;
+  height: 36px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
