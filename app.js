@@ -16,13 +16,62 @@ const CART_ICON_SVG = `
 `;
 
 window.addEventListener('DOMContentLoaded', () => {
-  setTimeout(() => {
-    document.getElementById('splash-screen').classList.add('hidden');
-  }, 1200);
-
+  setTimeout(() => document.getElementById('splash-screen').classList.add('hidden'), 1200);
   loadProducts(true);
   setupScrollBehavior();
+  startSearchPlaceholderAnimation();
 });
+
+function startSearchPlaceholderAnimation() {
+  const input = document.getElementById('search-input');
+  if (!input) return;
+
+  const bestSellers = [
+    'Search wireless earbuds & ANC headphones...',
+    'Search luxury chronograph watches...',
+    'Search Apple iPhone & Pro laptops...',
+    'Search designer handbags & totes...',
+    'Search limited edition sneakers...',
+    'Search niche perfumes & fragrances...',
+    'Search smart LED home decor...'
+  ];
+
+  let wordIdx = 0;
+  let charIdx = 0;
+  let isDeleting = false;
+
+  function typeLoop() {
+    if (input.value.trim().length > 0) {
+      setTimeout(typeLoop, 500);
+      return;
+    }
+
+    const currentText = bestSellers[wordIdx];
+
+    if (!isDeleting) {
+      charIdx++;
+      input.setAttribute('placeholder', currentText.substring(0, charIdx) + '|');
+      if (charIdx === currentText.length) {
+        isDeleting = true;
+        setTimeout(typeLoop, 1400);
+        return;
+      }
+      setTimeout(typeLoop, 55);
+    } else {
+      charIdx--;
+      input.setAttribute('placeholder', currentText.substring(0, charIdx) + (charIdx > 0 ? '|' : ''));
+      if (charIdx === 0) {
+        isDeleting = false;
+        wordIdx = (wordIdx + 1) % bestSellers.length;
+        setTimeout(typeLoop, 300);
+        return;
+      }
+      setTimeout(typeLoop, 32);
+    }
+  }
+
+  typeLoop();
+}
 
 function setupScrollBehavior() {
   const bottomNav = document.getElementById('bottom-nav');
