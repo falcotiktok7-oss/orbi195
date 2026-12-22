@@ -10,11 +10,12 @@
 </head>
 <body>
 
-  <!-- 1.2s White Splash Screen -->
+  <!-- 1.2s White Splash Screen (Pure ORBI195 'O' Orbit Emblem) -->
   <div id="splash-screen">
-    <svg width="72" height="72" viewBox="0 0 80 80" fill="none">
-      <path d="M16 20H68L61 30H27L23 37H55L49 46H19L12 58L16 20Z" fill="#111111" />
-      <path d="M12 63C24 69 48 67 66 53" stroke="#2563EB" stroke-width="3.5" stroke-linecap="round" />
+    <svg width="74" height="74" viewBox="0 0 80 80" fill="none">
+      <circle cx="40" cy="40" r="24" stroke="#111111" stroke-width="5.5" />
+      <ellipse cx="40" cy="40" rx="35" ry="13" transform="rotate(-24 40 40)" stroke="#2563EB" stroke-width="3.5" />
+      <circle cx="67" cy="28" r="4" fill="#2563EB" />
     </svg>
     <div class="splash-wordmark">ORBI195</div>
     <div class="splash-tagline">
@@ -25,9 +26,10 @@
   <!-- Minimal White Header -->
   <header>
     <div class="brand-lockup" onclick="switchTab('home')">
-      <svg width="24" height="24" viewBox="0 0 80 80" fill="none">
-        <path d="M16 20H68L61 30H27L23 37H55L49 46H19L12 58L16 20Z" fill="#111111" />
-        <path d="M12 63C24 69 48 67 66 53" stroke="#2563EB" stroke-width="4" stroke-linecap="round" />
+      <svg width="26" height="26" viewBox="0 0 80 80" fill="none">
+        <circle cx="40" cy="40" r="24" stroke="#111111" stroke-width="6.5" />
+        <ellipse cx="40" cy="40" rx="35" ry="13" transform="rotate(-24 40 40)" stroke="#2563EB" stroke-width="4.5" />
+        <circle cx="67" cy="28" r="4.5" fill="#2563EB" />
       </svg>
       <span class="brand-wordmark">ORBI195</span>
     </div>
@@ -53,7 +55,7 @@
 
   <div id="search-drawer" class="search-drawer">
     <div class="search-input-wrap">
-      <input type="text" id="search-input" placeholder="Search 195 nations catalog..." />
+      <input type="text" id="search-input" placeholder="Search real global products..." />
     </div>
   </div>
 
@@ -68,8 +70,8 @@
   <!-- TAB 1: HOME (PINTEREST MASONRY) -->
   <main id="tab-home" class="tab-view active">
     <div class="section-header">
-      <h2>Discover 195 Nations</h2>
-      <span class="badge-live">LIVE FEED</span>
+      <h2>Live Global Catalog</h2>
+      <span class="badge-live">195 NATIONS LIVE</span>
     </div>
     <div id="product-grid" class="pinterest-masonry"></div>
   </main>
@@ -81,10 +83,12 @@
       <button class="pin-save-btn" style="position:static;" onclick="filterCategory('')">All</button>
     </div>
     <div class="cat-grid">
-      <div class="cat-card" onclick="filterCategory('electronics')"><div class="pin-origin">TECH</div><div class="pin-title">Electronics</div></div>
-      <div class="cat-card" onclick="filterCategory('fashion')"><div class="pin-origin">APPAREL</div><div class="pin-title">Fashion</div></div>
-      <div class="cat-card" onclick="filterCategory('indian-craft')"><div class="pin-origin">INDIA</div><div class="pin-title">Indian Craft</div></div>
-      <div class="cat-card" onclick="filterCategory('home')"><div class="pin-origin">LIVING</div><div class="pin-title">Home Decor</div></div>
+      <div class="cat-card" onclick="filterCategory('smartphones')"><div class="pin-origin">MOBILE</div><div class="pin-title">Smartphones</div></div>
+      <div class="cat-card" onclick="filterCategory('laptops')"><div class="pin-origin">COMPUTING</div><div class="pin-title">Laptops</div></div>
+      <div class="cat-card" onclick="filterCategory('mens-watches')"><div class="pin-origin">LUXURY</div><div class="pin-title">Watches</div></div>
+      <div class="cat-card" onclick="filterCategory('womens-bags')"><div class="pin-origin">FASHION</div><div class="pin-title">Bags &amp; Totes</div></div>
+      <div class="cat-card" onclick="filterCategory('fragrances')"><div class="pin-origin">SCENTS</div><div class="pin-title">Fragrances</div></div>
+      <div class="cat-card" onclick="filterCategory('furniture')"><div class="pin-origin">LIVING</div><div class="pin-title">Home &amp; Decor</div></div>
     </div>
   </section>
 
@@ -173,7 +177,7 @@
 
     async function loadProducts(cat = '', q = '') {
       const g = document.getElementById('product-grid');
-      g.innerHTML = '<p style="color:#666;font-size:13px;">Loading Pinterest feed...</p>';
+      g.innerHTML = '<p style="color:#666;font-size:13px;">Loading live global store...</p>';
       const p = new URLSearchParams();
       if (cat) p.set('category', cat);
       if (q) p.set('q', q);
