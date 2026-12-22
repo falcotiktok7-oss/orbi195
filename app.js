@@ -139,15 +139,39 @@ function switchTab(tabName) {
   navBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
   views.forEach(v => v.classList.toggle('active', v.id === `tab-${tabName}`));
   document.getElementById('bottom-nav').classList.remove('nav-hidden');
+
+  // Home icon ya Logo par click karte hi search clear hokar fresh Home feed wapas aayegi
+  if (tabName === 'home') {
+    const searchInput = document.getElementById('search-input');
+    const searchDrawer = document.getElementById('search-drawer');
+    if (searchInput && searchInput.value !== '') {
+      searchInput.value = '';
+    }
+    if (searchDrawer) {
+      searchDrawer.classList.remove('open');
+    }
+    if (currentQuery !== '' || currentCategory !== '') {
+      currentQuery = '';
+      currentCategory = '';
+      loadProducts(true);
+    }
+  }
+
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 navBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
 function filterCategory(cat) {
-  currentCategory = cat;
+  const searchInput = document.getElementById('search-input');
+  if (searchInput) searchInput.value = '';
   currentQuery = '';
-  switchTab('home');
+  currentCategory = cat;
+
+  navBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === 'home'));
+  views.forEach(v => v.classList.toggle('active', v.id === 'tab-home'));
+  document.getElementById('bottom-nav').classList.remove('nav-hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
   loadProducts(true);
 }
 
