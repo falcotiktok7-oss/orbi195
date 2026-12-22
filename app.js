@@ -141,37 +141,64 @@ function removeCart(idx) {
 }
 
 // Fetch & Render Products
-async function loadProducts() {
+// Helper: Render 6 Pinterest-style White Glass Shimmer Cards while loading
+function showSkeletonGrid() {
   const grid = document.getElementById('product-grid');
-  grid.innerHTML = '<p style="color:#686B78;font-size:13px;padding:10px;">Curating global drops...</p>';
+  const heights = [210, 165, 235, 180, 220, 170];
+  grid.innerHTML = heights.map(h => `
+    <div class="skeleton-card">
+      <div class="skeleton-box" style="height: ${h}px; width: 100%;"></div>
+      <div class="sk-meta">
+        <div class="skeleton-box sk-line short"></div>
+        <div class="skeleton-box sk-line title"></div>
+        <div class="skeleton-box sk-line price"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// Fetch & Render Products
+async function loadProducts() {
+  showSkeletonGrid();
 
   const params = new URLSearchParams();
   if (currentCategory) params.set('category', currentCategory);
   if (currentQuery) params.set('q', currentQuery);
   if (currentCurrency) params.set('currency', currentCurrency);
 
-  const res = await fetch(`/api/mart${params.toString() ? '?' + params.toString() : ''}`);
-  const data = await res.json();
+  try {
+    const res = await fetch(`/api/mart${params.toString() ? '?' + params.toString() : ''}`);
+    const data = await res.json();
 
-  if (data.currency) {
-    currentCurrency = data.currency;
-    document.getElementById('currency-toggle').textContent = data.currency === 'INR' ? 'INR ₹' : 'USD $';
-  }
-  if (data.country) {
-    document.getElementById('region-badge').textContent = `${data.country} • LIVE`;
-  }
+    if (data.currency) {
+      currentCurrency = data.currency;
+      document.getElementById('currency-toggle').textContent = data.currency === 'INR' ? 'INR ₹' : 'USD $';
+    }
+    if (data.country) {
+      document.getElementById('region-badge').textContent = `${data.country} • LIVE`;
+    }
 
-  grid.innerHTML = (data.products || []).map((item, idx) => `
-    <div class="pin-card" style="animation-delay: ${Math.min(idx * 40, 400)}ms">
-      <div class="pin-img-box">
-        <img class="pin-img" src="${item.image}" alt="${item.title}" loading="lazy" />
-        <button class="pin-save-btn" onclick='addToCart(${JSON.stringify(item).replace(/'/g, "&apos;")}, this)'>+ Cart</button>
+    const grid = document.getElementById('product-grid');
+    if (!data.products || !data.products.length) {
+      grid.innerHTML = '<p style="color:#686B78;font-size:13px;padding:10px;">No products found.</p>';
+      return;
+    }
+
+    grid.innerHTML = data.products.map((item, idx) => `
+      <div class="pin-card" style="animation-delay: ${Math.min(idx * 40, 400)}ms">
+        <div class="pin-img-box">
+          <img class="pin-img" src="${item.image}" alt="${item.title}" loading="lazy" />
+          <button class="pin-save-btn" onclick='addToCart(${JSON.stringify(item).replace(/'/g, "&apos;")}, this)'>+ Cart</button>
+        </div>
+        <div class="pin-meta">
+          <div class="pin-origin">${item.origin}</div>
+          <div class="pin-title">${item.title}</div>
+          <div class="pin-price">${item.price}</div>
+        </div>
       </div>
-      <div class="pin-meta">
-        <div class="pin-origin">${item.origin}</div>
-        <div class="pin-title">${item.title}</div>
-        <div class="pin-price">${item.price}</div>
-      </div>
-    </div>
-  `).join('');
+    `).join('');
+  } catch (err) {
+    setTimeout(loadProducts, 2000);
+  }
 }
+
