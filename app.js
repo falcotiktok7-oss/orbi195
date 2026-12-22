@@ -412,3 +412,155 @@ async function loadProducts(reset = true) {
     isLoading = false;
   }
 }
+
+// =========================================================================
+// 1. PRODUCT QUICK-VIEW MODAL
+// =========================================================================
+let activeModalItem = null;
+
+function openProductModal(item) {
+  activeModalItem = item;
+  const body = document.getElementById('modal-product-body');
+  body.innerHTML = `
+    <img src="${item.image}" alt="${item.title}" style="width:100%;max-height:290px;object-fit:contain;background:#F4F5F8;border-radius:16px;margin-bottom:14px;" />
+    <div class="pin-origin">${item.origin}</div>
+    <div style="font-size:17px;font-weight:800;color:#0D0E12;margin-bottom:6px;">${item.title}</div>
+    <div style="font-size:20px;font-weight:900;color:#2563EB;margin-bottom:10px;">${item.price}</div>
+    <p style="font-size:12.5px;color:#686B78;line-height:1.45;margin-bottom:16px;">
+      Verified global direct dispatch with end-to-end tracking across 195 nations &amp; buyer protection.
+    </p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <button type="button" class="secondary-cta-btn" onclick="addToCart(activeModalItem); closeProductModal();">Add to Cart</button>
+      <button type="button" class="primary-cta-btn" style="margin-top:0;" onclick="buyNowSingle(activeModalItem)">Buy Now</button>
+    </div>
+  `;
+  document.getElementById('product-modal').classList.add('open');
+}
+
+function closeProductModal() {
+  document.getElementById('product-modal').classList.remove('open');
+}
+
+// =========================================================================
+// 2. EXPRESS CHECKOUT & LIVE ORDER TRACKING
+// =========================================================================
+let checkoutItems = [];
+
+function buyNowSingle(item) {
+  closeProductModal();
+  checkoutItems = [item];
+  openCheckoutModal();
+}
+
+function openCartCheckout() {
+  if (!cart.length) return;
+  checkoutItems = [...cart];
+  openCheckoutModal();
+}
+
+function openCheckoutModal() {
+  document.getElementById('checkout-summary').textContent =
+    `Items: ${checkoutItems.length} • Total: ${checkoutItems.map(i => i.price).join(' + ')}`;
+  document.getElementById('checkout-modal').classList.add('open');
+}
+
+function closeCheckoutModal() {
+  document.getElementById('checkout-modal').classList.remove('open');
+}
+
+document.getElementById('checkout-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const order = {
+    id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
+    name: document.getElementById('cust-name').value.trim(),
+    address: document.getElementById('cust-address').value.trim(),
+    items: checkoutItems,
+    date: new Date().toLocaleDateString(),
+    status: 'Confirmed • Preparing Global Dispatch'
+  };
+
+  const existing = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
+  existing.unshift(order);
+  localStorage.setItem('vexa_orders', JSON.stringify(existing));
+
+  // Clear cart if checked out from cart
+  cart = [];
+  document.getElementById('header-cart-badge').classList.remove('show');
+  renderCart();
+  renderOrders();
+  closeCheckoutModal();
+  switchTab('profile');
+});
+
+function renderOrders() {
+  const listEl = document.getElementById('orders-list');
+  const emptyEl = document.getElementById('orders-empty');
+  if (!listEl) return;
+
+  const orders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
+  if (!orders.length) {
+    listEl.innerHTML = '';
+    if (emptyEl) emptyEl.style.display = 'block';
+    return;
+  }
+  if (emptyEl) emptyEl.style.display = 'none';
+  listEl.innerHTML = orders.map(o => `
+    <div class="cat-card" style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <span class="pin-origin">${o.id}</span>
+        <span style="font-size:10px;font-weight:700;color:#16A34A;">${o.status}</span>
+      </div>
+      <div style="font-size:13px;font-weight:700;color:#0D0E12;margin-bottom:3px;">
+        ${o.items.map(i => i.title).join(', ')}
+      </div>
+      <div style="font-size:11px;color:#686B78;">Deliver to: ${o.name} (${o.address}) • ${o.date}</div>
+    </div>
+  `).join('');
+}
+
+// =========================================================================
+// 3. ALIBABA / HIGH-MARGIN SUPPLIER STUDIO (PRIORITY #1)
+// =========================================================================
+function openSupplierModal() {
+  document.getElementById('supplier-modal').classList.add('open');
+}
+
+function closeSupplierModal() {
+  document.getElementById('supplier-modal').classList.remove('open');
+}
+
+function calcMarginPreview() {
+  const cost = parseFloat(document.getElementById('sup-cost').value) || 0;
+  const sell = parseFloat(document.getElementById('sup-sell').value) || 0;
+  const preview = document.getElementById('margin-preview');
+  if (cost > 0 && sell > 0) {
+    const profitUsd = (sell - cost).toFixed(2);
+    const profitInr = Math.round((sell - cost) * 84);
+    const marginPct = Math.round(((sell - cost) / sell) * 100);
+    preview.textContent = `Net Profit: $${profitUsd} (₹${profitInr}) • Margin: ${marginPct}%`;
+  }
+}
+
+document.getElementById('supplier-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const sellUsd = parseFloat(document.getElementById('sup-sell').value) || 19;
+  const newDrop = {
+    id: 'custom-' + Date.now(),
+    origin: document.getElementById('sup-origin').value.trim().toUpperCase(),
+    category: 'exclusive',
+    title: document.getElementById('sup-title').value.trim(),
+    price: currentCurrency === 'USD' ? `$${sellUsd.toFixed(2)}` : `₹${Math.round(sellUsd * 84).toLocaleString('en-IN')}`,
+    image: document.getElementById('sup-image').value.trim()
+  };
+
+  const customDrops = JSON.parse(localStorage.getItem('vexa_custom_drops') || '[]');
+  customDrops.unshift(newDrop);
+  localStorage.setItem('vexa_custom_drops', JSON.stringify(customDrops));
+
+  closeSupplierModal();
+  switchTab('home');
+  loadProducts(true);
+});
+
+// Initialize orders on page load
+window.addEventListener('DOMContentLoaded', renderOrders);
