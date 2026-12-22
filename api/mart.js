@@ -8,7 +8,9 @@ export default async function handler(req, res) {
   const { category = '', q = '' } = req.query;
 
   try {
-    // 1. PRIORITY #1: Firebase Firestore Warehouse Products
+    // 1. PRIORITY #1: YOUR OWN HIGH-MARGIN WAREHOUSE / ALIBABA-SOURCED INVENTORY (FIREBASE)
+    // Future me jab aap Firebase me saste sourced products + apna profit margin add karenge,
+    // wo yahan se sabse upar (#1) live honge.
     let warehouseProducts = [];
     const projectId = process.env.FIREBASE_PROJECT_ID;
     const apiKey = process.env.FIREBASE_API_KEY;
@@ -24,9 +26,9 @@ export default async function handler(req, res) {
               const f = doc.fields || {};
               return {
                 id: `wh-${idx + 1}`,
-                origin: f.origin?.stringValue || 'ORBI195 WAREHOUSE • INDIA',
+                origin: f.origin?.stringValue || 'ORBI195 DIRECT • GLOBAL',
                 category: (f.category?.stringValue || 'general').toLowerCase(),
-                title: f.title?.stringValue || 'ORBI195 Exclusive Product',
+                title: f.title?.stringValue || 'ORBI195 Exclusive Item',
                 price: f.price?.stringValue || '₹999',
                 image: f.image?.stringValue || ''
               };
@@ -36,7 +38,7 @@ export default async function handler(req, res) {
       } catch (e) {}
     }
 
-    // 2. PRIORITY #2: Real Global Store Products Stream (Live API)
+    // 2. PRIORITY #2: AUTO-LISTED LIVE CATALOG (Complete DummyJSON Endpoint)
     let apiUrl = 'https://dummyjson.com';
     if (q && q.trim() !== '') {
       apiUrl = `https://dummyjson.com{encodeURIComponent(q.trim())}&limit=40`;
@@ -80,8 +82,5 @@ export default async function handler(req, res) {
     });
   } catch (error) {
     return res.status(500).json({ error: 'Failed to stream live products' });
-  }
-}
-00).json({ error: 'Catalog load failed' });
   }
 }
