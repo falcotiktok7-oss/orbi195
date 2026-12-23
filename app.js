@@ -95,7 +95,7 @@ function setupScrollBehavior() {
         if (delta > 6 && currentScrollY > 25) bottomNav.classList.add('nav-hidden');
         else if (delta < -6) bottomNav.classList.remove('nav-hidden');
 
-        const nearBottom = window.innerHeight + currentScrollY >= document.body.offsetHeight - 500;
+        const nearBottom = window.innerHeight + currentScrollY >= document.body.offsetHeight - 900;
         if (nearBottom && !isLoading && hasMore && isHomeActive) {
           currentPage += 1;
           loadProducts(false);
@@ -470,7 +470,7 @@ async function loadProducts(reset = true) {
       return '<div class="pin-card" style="animation-delay:' + Math.min(idx * 35, 350) + 'ms">' +
         '<div class="pin-img-box" style="position:relative;cursor:pointer;" onclick=\'openProductPage(' + safeJson + ')\'>' +
           tagHtml +
-          '<img class="pin-img" src="' + item.image + '" alt="' + item.title + '" loading="lazy" />' +
+          '<img class="pin-img" src="' + item.image + '" alt="' + item.title + '" decoding="async" />' +
         '</div>' +
         '<div class="pin-meta">' +
           '<div class="pin-origin">' + item.origin + '</div>' +
