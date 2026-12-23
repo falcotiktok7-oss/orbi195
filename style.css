@@ -426,12 +426,12 @@ header {
   cursor: pointer;
 }
 
-/* Bright Fresh Mint-Emerald Full-Screen Order Success + Rotating 4-Zone Earth */
+/* Bright Fresh Mint-Emerald Order Success + 4-Zone Rotating Earth */
 .success-overlay {
   position: fixed;
   inset: 0;
   z-index: 1200;
-  background: radial-gradient(circle at top, #6EE7B7 0%, #34D399 38%, #10B981 100%);
+  background: radial-gradient(circle at top, #6EE7B7 0%, #34D399 42%, #10B981 100%) !important;
   color: #FFFFFF;
   display: flex;
   flex-direction: column;
@@ -463,29 +463,30 @@ header {
   margin-bottom: 18px;
 }
 
-/* Fixed Cart Icon Riding on Top of the Rotating Earth */
+/* Fixed Cart Riding Directly on Top Edge of the Circle (12 o'clock) */
 .fixed-top-cart {
   position: absolute;
-  top: 12px;
+  top: 22px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 5;
+  z-index: 10;
   background: #0D0E12;
   padding: 6px 9px;
   border-radius: 999px;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
-  animation: cartBounce 0.9s ease-in-out infinite alternate;
+  animation: cartRide 0.85s ease-in-out infinite alternate;
 }
 
-@keyframes cartBounce {
+@keyframes cartRide {
   from { transform: translateX(-50%) translateY(0); }
-  to { transform: translateX(-50%) translateY(-3px); }
+  to { transform: translateX(-50%) translateY(-2px); }
 }
 
-/* Smoothly Rotating 4-Zone World Circle */
+/* Smoothly Rotating 4-Zone Earth Circle */
 .rotating-earth-world {
   position: absolute;
   inset: 0;
+  z-index: 2;
   animation: spinWorld 9s linear infinite;
 }
 
@@ -493,10 +494,10 @@ header {
   to { transform: rotate(-360deg); }
 }
 
-/* Fixed Center Circle + Fixed ✓ Checkmark */
+/* Fixed Center White Circle + Fixed ✓ Checkmark Inside It */
 .fixed-center-check {
   position: relative;
-  z-index: 4;
+  z-index: 6;
   width: 96px;
   height: 96px;
   border-radius: 50%;
@@ -504,7 +505,7 @@ header {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 14px 34px rgba(6, 78, 59, 0.22);
+  box-shadow: 0 12px 30px rgba(6, 78, 59, 0.18);
 }
 
 .checkmark-path {
@@ -533,7 +534,6 @@ header {
 .success-heading {
   font-size: 27px;
   font-weight: 900;
-  text-shadow: 0 2px 10px rgba(6, 78, 59, 0.16);
   margin-bottom: 6px;
 }
 
