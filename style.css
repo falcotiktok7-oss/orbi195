@@ -467,3 +467,43 @@ header {
 .success-pill { font-size: 10px; font-weight: 800; letter-spacing: 2px; background: rgba(13, 14, 18, 0.16); padding: 6px 14px; border-radius: 999px; margin-bottom: 10px; }
 .success-heading { font-size: 26px; font-weight: 900; margin-bottom: 6px; }
 .success-sub { font-size: 13.5px; color: #FFFFFF; font-weight: 700; }
+
+/* Light Chocolate Outer Backdrop + Pure White Inner Trust Card */
+.choc-trust-outer {
+  margin: 10px 0 14px 0;
+  padding: 10px 12px;
+  background: rgba(92, 29, 22, 0.055);
+  border-top: 1px solid rgba(92, 29, 22, 0.07);
+  border-bottom: 1px solid rgba(92, 29, 22, 0.07);
+}
+
+.white-trust-card {
+  background: #FFFFFF;
+  border-radius: 16px;
+  padding: 12px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 4px 16px rgba(92, 29, 22, 0.05);
+}
+
+.trust-item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.trust-label {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #1F2937;
+}
+
+.trust-divider {
+  width: 1px;
+  height: 26px;
+  background: rgba(17, 17, 17, 0.08);
+}
