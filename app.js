@@ -9,7 +9,7 @@ let allLoadedProducts = [];
 let selectedVariant = 'Standard';
 let checkoutItems = [];
 
-const CART_ICON_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h2.2c.8 0 1.5.5 1.7 1.3L8.2 14c.2.8.9 1.3 1.7 1.3h7.8c.8 0 1.5-.5 1.7-1.3l1.3-5.8H6.8" /><path d="M9.9 15.3c-1.1 0-2 .9-2 2s.9 2 2 2h8.3" /><circle cx="10.2" cy="20.2" r="1.4" /><circle cx="17.2" cy="20.2" r="1.4" /></svg>';
+const CART_ICON_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>';
 
 window.addEventListener('DOMContentLoaded', () => {
   localStorage.removeItem('vexa_custom_drops');
