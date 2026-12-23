@@ -191,6 +191,7 @@ function resetExploreCollections() {
   if (btn) {
     btn.textContent = 'View All';
     btn.style.display = 'inline-flex';
+    btn.style.color = '';
     btn.onclick = () => switchTab('home');
   }
   if (catGrid) catGrid.style.display = 'grid';
@@ -358,6 +359,7 @@ function removeCart(idx) {
   updateCartBadge();
   renderCart();
 }
+
 function showSkeletonGrid() {
   const grid = document.getElementById('product-grid');
   grid.innerHTML = [210, 165, 235, 180, 220, 170].map(h =>
@@ -669,3 +671,30 @@ function handleUserLogout() {
   loadUserProfile();
   switchTab('home');
 }
+
+document.addEventListener('click', (e) => {
+  const catNav = e.target.closest('.nav-item[data-tab="categories"]');
+  if (catNav) {
+    resetExploreCollections();
+    return;
+  }
+
+  const card = e.target.closest('#tab-categories .cat-card');
+  if (!card) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+
+  const titleEl = card.querySelector('.pin-title');
+  const label = titleEl ? titleEl.textContent.trim() : '';
+  const map = {
+    'Smartphones': 'smartphones',
+    'Laptops': 'laptops',
+    'Luxury Watches': 'mens-watches',
+    'Designer Bags': 'womens-bags',
+    'Sneakers & Shoes': 'mens-shoes',
+    'Sunglasses': 'sunglasses',
+    'Fragrances': 'fragrances',
+    'Home Decor': 'home-decoration'
+  };
+  if (map[label]) filterCategory(map[label], label);
+}, true);
