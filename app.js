@@ -719,3 +719,93 @@ document.getElementById('supplier-form').addEventListener('submit', (e) => {
   switchTab('home');
   loadProducts(true);
 });
+
+// =========================================================================
+// PROFILE DETAILS, FULL ORDERS PAGE & #FC8803 LOGOUT
+// =========================================================================
+const PROFILE_KEY = 'vexa_user_profile';
+
+function loadUserProfile() {
+  const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
+  const nameEl = document.getElementById('profile-name');
+  const contactEl = document.getElementById('profile-contact');
+  const addrSubEl = document.getElementById('profile-address-sub');
+  const avatarEl = document.getElementById('profile-avatar');
+
+  if (saved && saved.name) {
+    if (nameEl) nameEl.textContent = saved.name;
+    if (contactEl) contactEl.textContent = `${saved.phone}${saved.email ? ' • ' + saved.email : ''}`;
+    if (addrSubEl) addrSubEl.textContent = saved.address || 'Add default shipping address';
+    if (avatarEl) {
+      avatarEl.textContent = saved.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    }
+    // Auto-fill checkout fields if empty
+    const cName = document.getElementById('cust-name');
+    const cPhone = document.getElementById('cust-phone');
+    const cAddr = document.getElementById('cust-address');
+    if (cName && !cName.value) cName.value = saved.name;
+    if (cPhone && !cPhone.value) cPhone.value = saved.phone || '';
+    if (cAddr && !cAddr.value) cAddr.value = saved.address || '';
+  } else {
+    if (nameEl) nameEl.textContent = 'Guest Shopper';
+    if (contactEl) contactEl.textContent = 'Tap Edit Profile to add phone & email';
+    if (addrSubEl) addrSubEl.textContent = 'Add default shipping address';
+    if (avatarEl) avatarEl.textContent = 'GS';
+  }
+}
+
+function openEditProfileModal() {
+  const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}');
+  document.getElementById('prof-input-name').value = saved.name || '';
+  document.getElementById('prof-input-phone').value = saved.phone || '';
+  document.getElementById('prof-input-email').value = saved.email || '';
+  document.getElementById('prof-input-address').value = saved.address || '';
+  document.getElementById('edit-profile-modal').classList.add('open');
+}
+
+function closeEditProfileModal() {
+  document.getElementById('edit-profile-modal').classList.remove('open');
+}
+
+document.getElementById('edit-profile-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const profileData = {
+    name: document.getElementById('prof-input-name').value.trim(),
+    phone: document.getElementById('prof-input-phone').value.trim(),
+    email: document.getElementById('prof-input-email').value.trim(),
+    address: document.getElementById('prof-input-address').value.trim()
+  };
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(profileData));
+  loadUserProfile();
+  closeEditProfileModal();
+});
+
+function openOrdersPage() {
+  renderOrders();
+  document.getElementById('orders-full-page').classList.add('open');
+}
+
+function closeOrdersPage() {
+  document.getElementById('orders-full-page').classList.remove('open');
+}
+
+function handleUserLogout() {
+  if (!confirm('Are you sure you want to logout?')) return;
+  localStorage.removeItem(PROFILE_KEY);
+  loadUserProfile();
+  switchTab('home');
+}
+
+// Update order count badge inside Profile menu whenever orders render
+const _origRenderOrders = renderOrders;
+renderOrders = function() {
+  _origRenderOrders();
+  const orders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
+  const badge = document.getElementById('profile-order-count');
+  if (badge) badge.textContent = orders.length;
+};
+
+window.addEventListener('DOMContentLoaded', () => {
+  loadUserProfile();
+  renderOrders();
+});
