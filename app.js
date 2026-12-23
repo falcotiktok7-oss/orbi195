@@ -62,20 +62,41 @@ function startSearchPlaceholderAnimation() {
 }
 
 function setupScrollBehavior() {
+  const headerEl = document.querySelector('header');
+  const trustStrip = document.querySelector('.choc-trust-outer');
   const bottomNav = document.getElementById('bottom-nav');
-  let lastScrollY = window.scrollY, ticking = false;
+  let lastScrollY = window.scrollY;
+  let ticking = false;
+
   window.addEventListener('scroll', () => {
     if (!ticking) {
       window.requestAnimationFrame(() => {
         const currentScrollY = window.scrollY;
         const delta = currentScrollY - lastScrollY;
+        const isHomeActive = document.getElementById('tab-home').classList.contains('active');
+
+        if (headerEl && trustStrip && isHomeActive) {
+          const headerH = headerEl.offsetHeight || 60;
+          const stripRect = trustStrip.getBoundingClientRect();
+
+          if (delta > 2 && stripRect.bottom <= headerH) {
+            headerEl.classList.add('header-hidden');
+          } else if (delta < -2 && stripRect.top >= headerH - 4) {
+            headerEl.classList.remove('header-hidden');
+          }
+        } else if (headerEl) {
+          headerEl.classList.remove('header-hidden');
+        }
+
         if (delta > 6 && currentScrollY > 25) bottomNav.classList.add('nav-hidden');
         else if (delta < -6) bottomNav.classList.remove('nav-hidden');
+
         const nearBottom = window.innerHeight + currentScrollY >= document.body.offsetHeight - 500;
-        if (nearBottom && !isLoading && hasMore && document.getElementById('tab-home').classList.contains('active')) {
+        if (nearBottom && !isLoading && hasMore && isHomeActive) {
           currentPage += 1;
           loadProducts(false);
         }
+
         lastScrollY = currentScrollY;
         ticking = false;
       });
