@@ -46,6 +46,11 @@ header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+header.header-hidden {
+  transform: translateY(-105%);
 }
 
 .brand-lockup { display: flex; align-items: center; gap: 10px; cursor: pointer; }
