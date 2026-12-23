@@ -63,7 +63,13 @@
           </svg>
           <input type="search" id="search-input" enterkeyhint="search" placeholder="Search watches, tech, luxury..." />
         </form>
-        <button type="button" id="close-search" class="close-search-btn">Cancel</button>
+       <button type="button" id="close-search" class="close-search-btn" aria-label="Close Search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3E140F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6L6 18" />
+            <path d="M6 6l12 12" />
+            <path d="M21 12a9 9 0 1 1-3-6.7" stroke-opacity="0.35" />
+          </svg>
+        </button>
       </div>
       <div id="search-history-body" class="search-sheet-body"></div>
     </div>
