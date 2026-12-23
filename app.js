@@ -522,7 +522,6 @@ function triggerWorldwideOrderSuccess(orderId) {
   const screen = document.getElementById('order-success-screen');
   if (!screen) return;
 
-  // Inject fresh single-circle ✓ -> Rocket Launch HTML & CSS directly (100% bypasses old CSS/HTML cache)
   screen.innerHTML = `
     <style>
       #order-success-screen {
@@ -530,76 +529,88 @@ function triggerWorldwideOrderSuccess(orderId) {
       }
       .single-launch-stage {
         position: relative;
-        width: 150px;
-        height: 150px;
+        width: 170px;
+        height: 170px;
         display: flex;
         align-items: center;
         justify-content: center;
-        margin-bottom: 12px;
+        margin-bottom: 10px;
       }
-      .single-white-orb {
-        width: 92px;
-        height: 92px;
-        border-radius: 50%;
-        background: #FFFFFF;
-        box-shadow: 0 14px 32px rgba(6, 78, 59, 0.18);
-        animation: orbPopIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      .center-morph-svg {
+        width: 170px;
+        height: 170px;
+        overflow: visible;
+      }
+      /* Phase 1: White Circle + Green ✓ */
+      .phase1-group {
+        transform-origin: 85px 85px;
+        animation:
+          orbPopIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+          phase1MorphOut 0.4s ease-in 0.8s forwards;
       }
       @keyframes orbPopIn {
         0% { transform: scale(0.4); opacity: 0; }
         100% { transform: scale(1); opacity: 1; }
       }
-      .center-morph-svg {
-        position: absolute;
-        inset: 0;
-        width: 150px;
-        height: 150px;
-        overflow: visible;
+      @keyframes phase1MorphOut {
+        0% { transform: scale(1) rotate(0deg); opacity: 1; }
+        100% { transform: scale(0.75) rotate(-18deg); opacity: 0; }
       }
       .tick-stroke {
         stroke-dasharray: 52;
         stroke-dashoffset: 52;
-        transform-origin: 75px 75px;
-        animation:
-          tickDraw 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards,
-          tickShrinkMorph 0.35s ease-in 0.85s forwards;
+        animation: tickDraw 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
       }
       @keyframes tickDraw {
         to { stroke-dashoffset: 0; }
       }
-      @keyframes tickShrinkMorph {
-        0% { opacity: 1; transform: scale(1) rotate(0deg); }
-        100% { opacity: 0; transform: scale(0.2) rotate(-45deg); }
-      }
-      .rocket-blast {
-        transform-origin: 75px 75px;
+
+      /* Phase 2: Exact image_2HfnvX Sculpted White Emblem Morph In */
+      .phase2-emblem {
+        transform-origin: 85px 85px;
         opacity: 0;
-        animation:
-          rocketPop 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0.95s forwards,
-          rocketLaunchOut 0.95s cubic-bezier(0.55, 0.05, 0.68, 0.19) 1.3s forwards;
+        transform: scale(0.75) rotate(12deg);
+        animation: emblemMorphIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.88s forwards;
       }
-      @keyframes rocketPop {
-        0% { opacity: 0; transform: scale(0.3); }
-        100% { opacity: 1; transform: scale(1); }
+      @keyframes emblemMorphIn {
+        0% { opacity: 0; transform: scale(0.75) rotate(12deg); }
+        100% { opacity: 1; transform: scale(1) rotate(0deg); }
       }
-      @keyframes rocketLaunchOut {
+
+      /* Rocket Blasts Off Top-Right After Emblem Forms */
+      .emblem-rocket {
+        transform-origin: 128px 56px;
+        animation: rocketLaunch 0.9s cubic-bezier(0.55, 0.05, 0.68, 0.19) 1.45s forwards;
+      }
+      @keyframes rocketLaunch {
         0% { transform: translate(0, 0) scale(1); opacity: 1; }
-        20% { transform: translate(-4px, 4px) scale(0.95); opacity: 1; }
-        100% { transform: translate(110px, -110px) scale(1.15); opacity: 0; }
+        20% { transform: translate(-2px, 2px) scale(0.95); opacity: 1; }
+        100% { transform: translate(85px, -68px) scale(1.1); opacity: 0; }
       }
     </style>
 
     <div class="single-launch-stage">
-      <div class="single-white-orb"></div>
-      <svg class="center-morph-svg" viewBox="0 0 150 150" fill="none">
-        <!-- Step 1: Green ✓ Inside the White Circle -->
-        <path class="tick-stroke" d="M58 76L69 87L93 62" stroke="#10B981" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
-        <!-- Step 2: ✓ Morphs Into Rocket & Launches Top-Right -->
-        <g class="rocket-blast">
-          <polygon points="56,94 86,62 90,66" fill="#10B981" />
-          <path d="M84 56L104 47L95 67L91 61L84 56Z" fill="#10B981" />
-          <polygon points="83,57 76,56 86,61" fill="#10B981" />
-          <polygon points="94,66 95,73 90,63" fill="#10B981" />
+      <svg class="center-morph-svg" viewBox="0 0 170 170" fill="none">
+        <!-- PHASE 1: Clean White Circle + Green ✓ -->
+        <g class="phase1-group">
+          <circle cx="85" cy="85" r="46" fill="#FFFFFF" />
+          <path class="tick-stroke" d="M67 86L79 98L104 72" stroke="#10B981" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+
+        <!-- PHASE 2: Exact Sculpted White Emblem From Your Reference Image -->
+        <g class="phase2-emblem" fill="#FFFFFF">
+          <!-- Upper Sculpted Rounded Dome -->
+          <path d="M107 52C82 39 51 54 48 77C46 93 61 99 78 89L114 66C112 60 110 55 107 52Z" />
+          <!-- Lower Sculpted Crescent Swoop -->
+          <path d="M119 74L72 103C89 101 102 109 98 123C95 130 88 134 81 136C113 135 132 105 119 74Z" />
+          <!-- Sharp Diagonal Wedge Trail -->
+          <polygon points="36,116 118,61 121,65" />
+          <!-- Top-Right Sleek Rocket -->
+          <g class="emblem-rocket">
+            <path d="M122 54L141 48L131 65L127 59L122 54Z" />
+            <polygon points="121,54 114,52 124,57" />
+            <polygon points="130,64 130,71 126,60" />
+          </g>
         </g>
       </svg>
     </div>
@@ -614,7 +625,7 @@ function triggerWorldwideOrderSuccess(orderId) {
   setTimeout(() => {
     screen.classList.remove('show');
     switchTab('profile');
-  }, 2400);
+  }, 2450);
 }
 
 document.getElementById('checkout-form').addEventListener('submit', (e) => {
