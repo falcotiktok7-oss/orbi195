@@ -180,23 +180,55 @@ function switchTab(tabName) {
 navBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
 function resetExploreCollections() {
-  document.getElementById('explore-heading').textContent = 'Explore Collections';
-  document.getElementById('explore-back-btn').style.display = 'none';
-  document.getElementById('explore-cat-grid').style.display = 'grid';
-  document.getElementById('category-product-grid').style.display = 'none';
-  document.getElementById('category-product-grid').innerHTML = '';
+  const tab = document.getElementById('tab-categories');
+  if (!tab) return;
+  const h2 = tab.querySelector('h2');
+  const btn = tab.querySelector('.section-header button');
+  const catGrid = tab.querySelector('.cat-grid');
+  const prodGrid = document.getElementById('category-product-grid');
+
+  if (h2) h2.textContent = 'Explore Collections';
+  if (btn) {
+    btn.textContent = 'View All';
+    btn.style.display = 'inline-flex';
+    btn.onclick = () => switchTab('home');
+  }
+  if (catGrid) catGrid.style.display = 'grid';
+  if (prodGrid) {
+    prodGrid.style.display = 'none';
+    prodGrid.innerHTML = '';
+  }
 }
 
 async function filterCategory(cat, label) {
   if (!cat) return resetExploreCollections();
 
-  document.getElementById('explore-heading').textContent = label || cat.toUpperCase();
-  document.getElementById('explore-back-btn').style.display = 'inline-flex';
-  document.getElementById('explore-cat-grid').style.display = 'none';
+  const tab = document.getElementById('tab-categories');
+  if (!tab) return;
 
-  const catGrid = document.getElementById('category-product-grid');
-  catGrid.style.display = 'block';
-  catGrid.innerHTML = [210, 165, 220, 180].map(h =>
+  const h2 = tab.querySelector('h2');
+  const btn = tab.querySelector('.section-header button');
+  const catGrid = tab.querySelector('.cat-grid');
+
+  if (h2) h2.textContent = label || cat.replace('-', ' ').toUpperCase();
+  if (btn) {
+    btn.textContent = '← All Collections';
+    btn.style.display = 'inline-flex';
+    btn.style.color = '#2563EB';
+    btn.onclick = resetExploreCollections;
+  }
+  if (catGrid) catGrid.style.display = 'none';
+
+  let prodGrid = document.getElementById('category-product-grid');
+  if (!prodGrid) {
+    prodGrid = document.createElement('div');
+    prodGrid.id = 'category-product-grid';
+    prodGrid.className = 'pinterest-masonry';
+    tab.appendChild(prodGrid);
+  }
+
+  prodGrid.style.display = 'block';
+  prodGrid.innerHTML = [210, 165, 220, 180].map(h =>
     '<div class="skeleton-card"><div class="skeleton-box" style="height:' + h + 'px;width:100%;"></div><div class="sk-meta"><div class="skeleton-box sk-line short"></div><div class="skeleton-box sk-line title"></div><div class="skeleton-box sk-line price"></div></div></div>'
   ).join('');
 
@@ -220,7 +252,7 @@ async function filterCategory(cat, label) {
 
     allLoadedProducts = [...allLoadedProducts, ...mapped];
 
-    catGrid.innerHTML = mapped.map((item, idx) => {
+    prodGrid.innerHTML = mapped.map((item, idx) => {
       const safeJson = JSON.stringify(item).replace(/'/g, "&apos;");
       return '<div class="pin-card" style="animation-delay:' + Math.min(idx * 35, 350) + 'ms">' +
         '<div class="pin-img-box" style="cursor:pointer;" onclick=\'openProductPage(' + safeJson + ')\'>' +
@@ -237,10 +269,9 @@ async function filterCategory(cat, label) {
       '</div>';
     }).join('');
   } catch (e) {
-    catGrid.innerHTML = '<p style="color:#686B78;font-size:13px;">Could not load category.</p>';
+    prodGrid.innerHTML = '<p style="color:#686B78;font-size:13px;">Could not load category.</p>';
   }
 }
-
 
 function addToCart(item, btnEl) {
   const existingIdx = cart.findIndex(c => c.id === item.id && c.title === item.title);
