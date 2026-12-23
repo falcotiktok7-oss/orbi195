@@ -336,7 +336,7 @@ function renderCart() {
       <div style="flex:1;min-width:0;">
         <div class="pin-origin">${i.origin}</div>
         <div style="font-size:13px;font-weight:700;color:#0D0E12;line-height:1.35;margin-bottom:4px;">${i.title}</div>
-        <div style="font-size:11px;color:#686B78;margin-bottom:8px;">195-Nation Verified Direct Dispatch</div>
+        <div style="font-size:11px;color:#686B78;margin-bottom:8px;">Global Verified Direct Dispatch</div>
         <div style="display:flex;align-items:center;justify-content:space-between;">
           <span class="pin-price">${i.price}</span>
           <div style="display:flex;align-items:center;gap:6px;">
@@ -355,7 +355,7 @@ function renderCart() {
   container.innerHTML = itemsHtml + `
     <div class="cat-card" style="margin-top:14px;background:#F8F9FB;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;color:#686B78;">
-        <span>Global Express Shipping (195 Nations)</span>
+        <span>Global Express Shipping</span>
         <span style="color:#16A34A;font-weight:700;">FREE</span>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid rgba(17,17,17,0.08);margin-bottom:12px;">
@@ -478,7 +478,7 @@ function openProductModal(item) {
     <div style="font-size:17px;font-weight:800;color:#0D0E12;margin-bottom:6px;">${item.title}</div>
     <div style="font-size:20px;font-weight:900;color:#2563EB;margin-bottom:10px;">${item.price}</div>
     <p style="font-size:12.5px;color:#686B78;line-height:1.45;margin-bottom:16px;">
-      Verified global direct dispatch with end-to-end tracking across 195 nations &amp; buyer protection.
+      Verified global direct dispatch with worldwide end-to-end tracking &amp; buyer protection.
     </p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
       <button type="button" class="secondary-cta-btn" onclick="addToCart(activeModalItem); closeProductModal();">Add to Cart</button>
