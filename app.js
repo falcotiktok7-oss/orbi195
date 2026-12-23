@@ -272,11 +272,14 @@ function filterCategory(cat) {
 }
 
 function addToCart(item, btnEl) {
-  cart.push(item);
-  const badge = document.getElementById('header-cart-badge');
-  badge.textContent = cart.length;
-  badge.classList.add('show');
+  const existingIdx = cart.findIndex(c => c.id === item.id);
+  if (existingIdx > -1) {
+    cart[existingIdx].qty = (cart[existingIdx].qty || 1) + 1;
+  } else {
+    cart.push({ ...item, qty: 1 });
+  }
 
+  updateCartBadge();
   if (btnEl) {
     btnEl.classList.add('added');
     setTimeout(() => btnEl.classList.remove('added'), 650);
@@ -284,19 +287,36 @@ function addToCart(item, btnEl) {
   renderCart();
 }
 
+function updateCartBadge() {
+  const badge = document.getElementById('header-cart-badge');
+  const totalQty = cart.reduce((sum, i) => sum + (i.qty || 1), 0);
+  badge.textContent = totalQty;
+  if (totalQty > 0) badge.classList.add('show');
+  else badge.classList.remove('show');
+}
+
+function changeCartQty(idx, delta) {
+  if (!cart[idx]) return;
+  const nextQty = (cart[idx].qty || 1) + delta;
+  if (nextQty <= 0) {
+    cart.splice(idx, 1);
+  } else {
+    cart[idx].qty = nextQty;
+  }
+  updateCartBadge();
+  renderCart();
+}
+
 function parsePriceValue(priceStr) {
   if (!priceStr) return 0;
-  const numeric = String(priceStr).replace(/[^0-9.]/g, '');
-  return parseFloat(numeric) || 0;
+  return parseFloat(String(priceStr).replace(/[^0-9.]/g, '')) || 0;
 }
 
 function formatCartTotal(items) {
   if (!items.length) return '₹0';
   const isUsd = String(items[0].price || '').includes('$');
-  const sum = items.reduce((acc, item) => acc + parsePriceValue(item.price), 0);
-  return isUsd
-    ? `$${sum.toFixed(2)}`
-    : `₹${Math.round(sum).toLocaleString('en-IN')}`;
+  const sum = items.reduce((acc, item) => acc + parsePriceValue(item.price) * (item.qty || 1), 0);
+  return isUsd ? `$${sum.toFixed(2)}` : `₹${Math.round(sum).toLocaleString('en-IN')}`;
 }
 
 function renderCart() {
@@ -310,28 +330,37 @@ function renderCart() {
   empty.style.display = 'none';
 
   const itemsHtml = cart.map((i, idx) => `
-    <div class="cat-card" style="display:flex;align-items:center;gap:12px;margin-bottom:10px;padding:12px;">
-      <img src="${i.image}" alt="${i.title}" style="width:54px;height:54px;border-radius:12px;object-fit:cover;background:#F4F5F8;flex-shrink:0;" />
+    <div class="cat-card" style="display:flex;gap:12px;margin-bottom:12px;padding:12px;align-items:flex-start;">
+      <img src="${i.image}" alt="${i.title}" onclick='openProductModal(${JSON.stringify(i).replace(/'/g, "&apos;")})'
+           style="width:74px;height:74px;border-radius:14px;object-fit:cover;background:#F4F5F8;flex-shrink:0;cursor:pointer;" />
       <div style="flex:1;min-width:0;">
         <div class="pin-origin">${i.origin}</div>
-        <div class="pin-title" style="margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${i.title}</div>
-        <div class="pin-price">${i.price}</div>
+        <div style="font-size:13px;font-weight:700;color:#0D0E12;line-height:1.35;margin-bottom:4px;">${i.title}</div>
+        <div style="font-size:11px;color:#686B78;margin-bottom:8px;">195-Nation Verified Direct Dispatch</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span class="pin-price">${i.price}</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button type="button" class="icon-btn" style="width:26px;height:26px;font-weight:800;" onclick="changeCartQty(${idx}, -1)">-</button>
+            <span style="font-size:12px;font-weight:800;min-width:16px;text-align:center;">${i.qty || 1}</span>
+            <button type="button" class="icon-btn" style="width:26px;height:26px;font-weight:800;" onclick="changeCartQty(${idx}, 1)">+</button>
+            <button type="button" class="icon-btn" style="background:#FEE2E2;color:#DC2626;width:auto;height:26px;padding:0 9px;font-size:10px;font-weight:700;margin-left:4px;" onclick="removeCart(${idx})">Remove</button>
+          </div>
+        </div>
       </div>
-      <button class="icon-btn" style="background:#FEE2E2;color:#DC2626;width:auto;padding:0 11px;font-size:11px;font-weight:700;" onclick="removeCart(${idx})">Remove</button>
     </div>
   `).join('');
 
-  const totalFormatted = formatCartTotal(cart);
+  const totalQty = cart.reduce((sum, i) => sum + (i.qty || 1), 0);
 
   container.innerHTML = itemsHtml + `
-    <div class="cat-card" style="margin-top:16px;background:#F8F9FB;">
+    <div class="cat-card" style="margin-top:14px;background:#F8F9FB;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;color:#686B78;">
         <span>Global Express Shipping (195 Nations)</span>
         <span style="color:#16A34A;font-weight:700;">FREE</span>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid rgba(17,17,17,0.08);margin-bottom:12px;">
-        <span style="font-size:14px;font-weight:700;color:#0D0E12;">Total (${cart.length} ${cart.length === 1 ? 'item' : 'items'})</span>
-        <span style="font-size:18px;font-weight:900;color:#2563EB;">${totalFormatted}</span>
+        <span style="font-size:14px;font-weight:700;color:#0D0E12;">Total (${totalQty} ${totalQty === 1 ? 'item' : 'items'})</span>
+        <span style="font-size:18px;font-weight:900;color:#2563EB;">${formatCartTotal(cart)}</span>
       </div>
       <button type="button" class="primary-cta-btn" onclick="openCartCheckout()">Proceed to Checkout</button>
     </div>
@@ -340,9 +369,7 @@ function renderCart() {
 
 function removeCart(idx) {
   cart.splice(idx, 1);
-  const badge = document.getElementById('header-cart-badge');
-  badge.textContent = cart.length;
-  if (!cart.length) badge.classList.remove('show');
+  updateCartBadge();
   renderCart();
 }
 
