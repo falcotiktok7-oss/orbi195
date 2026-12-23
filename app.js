@@ -69,7 +69,7 @@ function setupScrollBehavior() {
   let ticking = false;
 
   if (headerEl) {
-    headerEl.style.transition = 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
+    headerEl.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
   }
 
   window.addEventListener('scroll', () => {
@@ -80,12 +80,14 @@ function setupScrollBehavior() {
         const isHomeActive = document.getElementById('tab-home').classList.contains('active');
 
         if (headerEl && trustStrip && isHomeActive) {
-          const headerH = headerEl.offsetHeight || 60;
-          const stripRect = trustStrip.getBoundingClientRect();
+          const headerH = headerEl.offsetHeight || 61;
+          const stripTop = trustStrip.getBoundingClientRect().top;
 
-          if (delta > 1 && stripRect.bottom <= headerH) {
+          if (delta > 0 && stripTop <= headerH) {
+            // Beech wali horizontal line header ke bottom border se touch hote hi header upar chala jayega
             headerEl.style.transform = 'translateY(-105%)';
-        } else if (delta < -1 && stripRect.top >= 0) {
+          } else if (delta < 0 && stripTop >= headerH) {
+            // Wapas upar scroll karne par jab horizontal line ke upar header jitni jagah khulegi to dono line chipak kar header neeche aa jayega
             headerEl.style.transform = 'translateY(0)';
           }
         } else if (headerEl) {
