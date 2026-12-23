@@ -116,23 +116,31 @@
     </footer>
   </main>
 
-  <!-- TAB 2: EXPLORE -->
+    <!-- TAB 2: EXPLORE & DEDICATED CATEGORY FEED -->
   <section id="tab-categories" class="tab-view">
     <div class="section-header">
-      <h2>Explore Collections</h2>
-      <button class="icon-btn" style="width:auto;padding:0 12px;font-size:11px;font-weight:700;" onclick="filterCategory('')">View All</button>
+      <h2 id="explore-heading">Explore Collections</h2>
+      <button id="explore-back-btn" class="icon-btn" style="display:none;width:auto;padding:0 12px;font-size:11px;font-weight:700;color:#2563EB;" onclick="resetExploreCollections()">
+        ← All Collections
+      </button>
     </div>
-    <div class="cat-grid">
-      <div class="cat-card" onclick="filterCategory('smartphones')"><div class="pin-origin">TECH</div><div class="pin-title" style="margin:0;">Smartphones</div></div>
-      <div class="cat-card" onclick="filterCategory('laptops')"><div class="pin-origin">PRO GEAR</div><div class="pin-title" style="margin:0;">Laptops</div></div>
-      <div class="cat-card" onclick="filterCategory('mens-watches')"><div class="pin-origin">TIMEPIECES</div><div class="pin-title" style="margin:0;">Luxury Watches</div></div>
-      <div class="cat-card" onclick="filterCategory('womens-bags')"><div class="pin-origin">FASHION</div><div class="pin-title" style="margin:0;">Designer Bags</div></div>
-      <div class="cat-card" onclick="filterCategory('mens-shoes')"><div class="pin-origin">FOOTWEAR</div><div class="pin-title" style="margin:0;">Sneakers &amp; Shoes</div></div>
-      <div class="cat-card" onclick="filterCategory('sunglasses')"><div class="pin-origin">EYEWEAR</div><div class="pin-title" style="margin:0;">Sunglasses</div></div>
-      <div class="cat-card" onclick="filterCategory('fragrances')"><div class="pin-origin">ESSENCE</div><div class="pin-title" style="margin:0;">Fragrances</div></div>
-      <div class="cat-card" onclick="filterCategory('home-decoration')"><div class="pin-origin">INTERIOR</div><div class="pin-title" style="margin:0;">Home Decor</div></div>
+
+    <!-- 8 Category Cards Grid -->
+    <div id="explore-cat-grid" class="cat-grid">
+      <div class="cat-card" onclick="filterCategory('smartphones', 'Smartphones')"><div class="pin-origin">TECH</div><div class="pin-title" style="margin:0;">Smartphones</div></div>
+      <div class="cat-card" onclick="filterCategory('laptops', 'Laptops')"><div class="pin-origin">PRO GEAR</div><div class="pin-title" style="margin:0;">Laptops</div></div>
+      <div class="cat-card" onclick="filterCategory('mens-watches', 'Luxury Watches')"><div class="pin-origin">TIMEPIECES</div><div class="pin-title" style="margin:0;">Luxury Watches</div></div>
+      <div class="cat-card" onclick="filterCategory('womens-bags', 'Designer Bags')"><div class="pin-origin">FASHION</div><div class="pin-title" style="margin:0;">Designer Bags</div></div>
+      <div class="cat-card" onclick="filterCategory('mens-shoes', 'Sneakers & Shoes')"><div class="pin-origin">FOOTWEAR</div><div class="pin-title" style="margin:0;">Sneakers &amp; Shoes</div></div>
+      <div class="cat-card" onclick="filterCategory('sunglasses', 'Sunglasses')"><div class="pin-origin">EYEWEAR</div><div class="pin-title" style="margin:0;">Sunglasses</div></div>
+      <div class="cat-card" onclick="filterCategory('fragrances', 'Fragrances')"><div class="pin-origin">ESSENCE</div><div class="pin-title" style="margin:0;">Fragrances</div></div>
+      <div class="cat-card" onclick="filterCategory('home-decoration', 'Home Decor')"><div class="pin-origin">INTERIOR</div><div class="pin-title" style="margin:0;">Home Decor</div></div>
     </div>
+
+    <!-- Dedicated Category Products Grid -->
+    <div id="category-product-grid" class="pinterest-masonry" style="display:none;"></div>
   </section>
+
 
   <!-- TAB 3: CART -->
   <section id="tab-cart" class="tab-view">
