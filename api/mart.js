@@ -10,22 +10,18 @@ export default async function handler(req, res) {
   const limit = 30;
   const skip = (pageNum - 1) * limit;
 
-  // Auto-detect country via Vercel Geo Header (IN -> INR, Rest of 194 Nations -> USD)
   const detectedCountry = (req.headers['x-vercel-ip-country'] || 'IN').toUpperCase();
-  const activeCurrency = currency
-    ? currency.toUpperCase()
-    : (detectedCountry === 'IN' ? 'INR' : 'USD');
+  const activeCurrency = currency ? currency.toUpperCase() : (detectedCountry === 'IN' ? 'INR' : 'USD');
 
   const formatPrice = (usdAmount) => {
     if (activeCurrency === 'INR') {
       const inr = Math.round(usdAmount * 84);
-      return `₹${inr.toLocaleString('en-IN')}`;
+      return '₹' + inr.toLocaleString('en-IN');
     }
-    return `$${Number(usdAmount).toFixed(2)}`;
+    return '$' + Number(usdAmount).toFixed(2);
   };
 
   try {
-    // 1. PRIORITY #1: Firebase Firestore Warehouse Products (Only on Page 1)
     let warehouseProducts = [];
     const projectId = process.env.FIREBASE_PROJECT_ID;
     const apiKey = process.env.FIREBASE_API_KEY;
@@ -33,7 +29,7 @@ export default async function handler(req, res) {
     if (pageNum === 1 && projectId && apiKey) {
       try {
         const fsHost = 'https://' + 'googleapis.com';
-        const fsUrl = `${fsHost}/v1/projects/${projectId}/databases/(default)/documents/products?key=${apiKey}`;
+        const fsUrl = fsHost + '/v1/projects/' + projectId + '/databases/(default)/documents/products?key=' + apiKey;
         const fsRes = await fetch(fsUrl);
         if (fsRes.ok) {
           const fsData = await fsRes.json();
@@ -42,60 +38,45 @@ export default async function handler(req, res) {
               const f = doc.fields || {};
               const usdVal = parseFloat(f.priceUsd?.stringValue || f.priceUsd?.doubleValue || '15');
               return {
-                id: `wh-${idx + 1}`,
+                id: 'wh-' + (idx + 1),
                 origin: f.origin?.stringValue || 'VEXA DIRECT • GLOBAL',
                 category: (f.category?.stringValue || 'general').toLowerCase(),
                 title: f.title?.stringValue || 'VEXA Exclusive Drop',
+                description: f.description?.stringValue || '',
+                rating: 4.9,
                 price: formatPrice(usdVal),
-                image: f.image?.stringValue || ''
+                image: f.image?.stringValue || '',
+                images: f.image?.stringValue ? [f.image.stringValue] : []
               };
             });
           }
         }
       } catch (e) {}
     }
-
-    // 2. PRIORITY #2: Paginated Global Store Catalog (No Groceries or Kitchen Junk)
     const apiHost = 'https://' + 'dummyjson.com';
-    let apiUrl = `${apiHost}/products?limit=${limit}&skip=${skip}`;
-
-    if (q && q.trim() !== '') {
-      apiUrl = `${apiHost}/products/search?q=${encodeURIComponent(q.trim())}&limit=${limit}&skip=${skip}`;
-    } else if (category && category.trim() !== '') {
-      apiUrl = `${apiHost}/products/category/${encodeURIComponent(category.trim())}?limit=${limit}&skip=${skip}`;
-    }
+    let apiUrl = apiHost + '/products?limit=' + limit + '&skip=' + skip;
+    if (q && q.trim() !== '') apiUrl = apiHost + '/products/search?q=' + encodeURIComponent(q.trim()) + '&limit=' + limit + '&skip=' + skip;
+    else if (category && category.trim() !== '') apiUrl = apiHost + '/products/category/' + encodeURIComponent(category.trim()) + '?limit=' + limit + '&skip=' + skip;
 
     const liveRes = await fetch(apiUrl);
-    if (!liveRes.ok) throw new Error('Upstream catalog error');
+    if (!liveRes.ok) throw new Error('Catalog error');
     const liveData = await liveRes.json();
 
-    const blockedCategories = ['groceries', 'kitchen-accessories'];
-    const filteredRaw = (liveData.products || []).filter(
-      (item) => !blockedCategories.includes((item.category || '').toLowerCase())
-    );
+    const blocked = ['groceries', 'kitchen-accessories'];
+    const filtered = (liveData.products || []).filter(item => !blocked.includes((item.category || '').toLowerCase()));
+    const origins = ['INDIA • BENGALURU HUB', 'JAPAN • TOKYO', 'GERMANY • BERLIN', 'USA • NEW YORK', 'SWISS • GENEVA', 'KOREA • SEOUL'];
 
-    const origins = [
-      'INDIA • BENGALURU HUB',
-      'JAPAN • TOKYO STORE',
-      'GERMANY • BERLIN',
-      'USA • NEW YORK',
-      'SWITZERLAND • GENEVA',
-      'SOUTH KOREA • SEOUL',
-      'ITALY • MILAN',
-      'INDIA • MUMBAI DIRECT'
-    ];
-
-    const liveProducts = filteredRaw.map((item, index) => {
-      const brandLabel = item.brand ? item.brand.toUpperCase() : origins[(index + skip) % origins.length];
-      return {
-        id: `live-${item.id}`,
-        origin: `${brandLabel} • ${item.category.toUpperCase()}`,
-        category: item.category.toLowerCase(),
-        title: item.title,
-        price: formatPrice(item.price),
-        image: item.images && item.images.length > 0 ? item.images[0] : item.thumbnail
-      };
-    });
+    const liveProducts = filtered.map((item, idx) => ({
+      id: 'live-' + item.id,
+      origin: (item.brand ? item.brand.toUpperCase() : origins[(idx + skip) % origins.length]) + ' • ' + item.category.toUpperCase(),
+      category: item.category.toLowerCase(),
+      title: item.title,
+      description: item.description || '',
+      rating: item.rating || 4.8,
+      price: formatPrice(item.price),
+      image: item.images && item.images.length > 0 ? item.images[0] : item.thumbnail,
+      images: item.images && item.images.length > 0 ? item.images : [item.thumbnail]
+    }));
 
     const combined = [...warehouseProducts, ...liveProducts];
 
@@ -105,10 +86,9 @@ export default async function handler(req, res) {
       currency: activeCurrency,
       page: pageNum,
       hasMore: (skip + limit) < (liveData.total || 0),
-      total: combined.length,
       products: combined
     });
   } catch (error) {
-    return res.status(500).json({ error: error.message || 'Catalog stream failed' });
+    return res.status(500).json({ error: error.message || 'Catalog failed' });
   }
 }
