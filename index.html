@@ -177,59 +177,71 @@
     </div>
   </div>
 
-    <!-- ROTATING 4-ZONE EARTH + FIXED CART + FIXED ✓ CHECKMARK OVERLAY -->
+   <!-- PURE WHITE 4-ZONE EARTH + WHITE CART + FIXED ✓ CHECKMARK -->
   <div id="order-success-screen" class="success-overlay">
     <div class="earth-stage">
-      <!-- Fixed Cart at Top (12 o'clock) -->
+      <!-- Pure White Cart Icon Directly on Top Edge (No Black Circle) -->
       <div class="fixed-top-cart">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M2.5 3.5h2.2c.8 0 1.5.5 1.7 1.3L8.2 14c.2.8.9 1.3 1.7 1.3h7.8c.8 0 1.5-.5 1.7-1.3l1.3-5.8H6.8" />
-          <circle cx="10.2" cy="20" r="1.5" fill="#FFFFFF" />
-          <circle cx="17.2" cy="20" r="1.5" fill="#FFFFFF" />
+          <circle cx="10.2" cy="20" r="1.6" fill="#FFFFFF" />
+          <circle cx="17.2" cy="20" r="1.6" fill="#FFFFFF" />
         </svg>
       </div>
 
-      <!-- Rotating Earth Ring with 4 Zones (Trees, Village, Local City, Smart City) -->
-      <svg class="rotating-earth-world" width="210" height="210" viewBox="0 0 210 210" fill="none">
-        <!-- Soft Aura Ring -->
-        <circle cx="105" cy="105" r="56" fill="#FFFFFF" />
-        <circle cx="105" cy="105" r="56" stroke="rgba(255,255,255,0.45)" stroke-width="4" />
+      <!-- Rotating Pure White Globe with Full, Dense 4-Zone White Skyline -->
+      <svg class="rotating-earth-world" width="220" height="220" viewBox="0 0 220 220" fill="none">
+        <!-- Main Pure White Earth Circle -->
+        <circle cx="110" cy="110" r="62" fill="#FFFFFF" />
 
-        <!-- 1. TOP (12 o'clock): TREES & NATURE -->
-        <g transform="translate(105, 49)">
-          <polygon points="-14,0 -8,-14 -2,0" fill="#065F46" />
-          <polygon points="-4,0 3,-18 10,0" fill="#047857" />
-          <polygon points="6,0 12,-12 18,0" fill="#065F46" />
+        <!-- ZONE 1 (TOP): FULL DENSE FOREST & TREES (PURE WHITE) -->
+        <g fill="#FFFFFF">
+          <polygon points="78,56 85,40 92,56" />
+          <polygon points="87,54 96,35 105,54" />
+          <polygon points="99,52 110,31 121,52" />
+          <polygon points="115,54 124,36 133,54" />
+          <polygon points="127,57 135,41 143,57" />
         </g>
 
-        <!-- 2. RIGHT (3 o'clock): VILLAGE HUTS -->
-        <g transform="translate(161, 105) rotate(90)">
-          <rect x="-12" y="-9" width="10" height="9" rx="1" fill="#FEF3C7" />
-          <polygon points="-14,-9 -7,-16 0,-9" fill="#B45309" />
-          <rect x="2" y="-7" width="9" height="7" rx="1" fill="#FDE68A" />
-          <polygon points="0,-7 6.5,-13 13,-7" fill="#92400E" />
+        <!-- ZONE 2 (RIGHT): FULL VILLAGE HUTS & HILLS (PURE WHITE) -->
+        <g transform="rotate(90 110 110)" fill="#FFFFFF">
+          <path d="M76 58 Q93 44 110 52 Q127 44 144 58 Z" />
+          <rect x="83" y="42" width="11" height="11" rx="1" />
+          <polygon points="81,42 88.5,34 96,42" />
+          <rect x="98" y="39" width="13" height="13" rx="1" />
+          <polygon points="96,39 104.5,30 113,39" />
+          <rect x="115" y="41" width="12" height="12" rx="1" />
+          <polygon points="113,41 121,33 129,41" />
+          <rect x="130" y="44" width="10" height="10" rx="1" />
+          <polygon points="128,44 135,37 142,44" />
         </g>
 
-        <!-- 3. BOTTOM (6 o'clock): LOCAL CITY -->
-        <g transform="translate(105, 161) rotate(180)">
-          <rect x="-15" y="-13" width="8" height="13" rx="1" fill="#E0F2FE" />
-          <rect x="-5" y="-17" width="9" height="17" rx="1" fill="#BAE6FD" />
-          <rect x="6" y="-11" width="8" height="11" rx="1" fill="#E0F2FE" />
+        <!-- ZONE 3 (BOTTOM): FULL LOCAL CITY BUILDINGS (PURE WHITE) -->
+        <g transform="rotate(180 110 110)" fill="#FFFFFF">
+          <rect x="78" y="42" width="10" height="15" rx="1.5" />
+          <rect x="90" y="36" width="12" height="20" rx="1.5" />
+          <rect x="104" y="33" width="13" height="22" rx="1.5" />
+          <rect x="119" y="37" width="11" height="19" rx="1.5" />
+          <rect x="132" y="43" width="10" height="14" rx="1.5" />
         </g>
 
-        <!-- 4. LEFT (9 o'clock): SMART CITY SKYSCRAPERS -->
-        <g transform="translate(49, 105) rotate(-90)">
-          <rect x="-14" y="-16" width="7" height="16" rx="1" fill="#1E293B" />
-          <rect x="-5" y="-22" width="8" height="22" rx="1" fill="#0F172A" />
-          <line x1="-1" y1="-22" x2="-1" y2="-27" stroke="#FFFFFF" stroke-width="1.5" />
-          <rect x="5" y="-14" width="7" height="14" rx="1" fill="#334155" />
+        <!-- ZONE 4 (LEFT): FULL SMART CITY SKYSCRAPERS & TOWER (PURE WHITE) -->
+        <g transform="rotate(270 110 110)" fill="#FFFFFF">
+          <rect x="77" y="38" width="9" height="19" rx="1" />
+          <rect x="88" y="30" width="10" height="26" rx="1" />
+          <polygon points="88,30 93,23 98,30" />
+          <rect x="100" y="25" width="11" height="30" rx="1" />
+          <line x1="105.5" y1="25" x2="105.5" y2="17" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+          <rect x="113" y="29" width="11" height="26" rx="1" />
+          <rect x="126" y="35" width="9" height="21" rx="1" />
+          <rect x="136" y="41" width="8" height="16" rx="1" />
         </g>
       </svg>
 
-      <!-- Fixed Center White Circle + Fixed ✓ Checkmark -->
+      <!-- Fixed Center ✓ Checkmark on Clean Pure White Circle -->
       <div class="fixed-center-check">
-        <svg width="46" height="46" viewBox="0 0 52 52" fill="none">
-          <path class="checkmark-path" d="M14 27L22 35L38 18" stroke="#10B981" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />
+        <svg width="48" height="48" viewBox="0 0 52 52" fill="none">
+          <path class="checkmark-path" d="M14 27L22 35L38 18" stroke="#10B981" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </div>
     </div>
