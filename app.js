@@ -12,6 +12,7 @@ let checkoutItems = [];
 const CART_ICON_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h2.2c.8 0 1.5.5 1.7 1.3L8.2 14c.2.8.9 1.3 1.7 1.3h7.8c.8 0 1.5-.5 1.7-1.3l1.3-5.8H6.8" /><path d="M9.9 15.3c-1.1 0-2 .9-2 2s.9 2 2 2h8.3" /><circle cx="10.2" cy="20.2" r="1.4" /><circle cx="17.2" cy="20.2" r="1.4" /></svg>';
 
 window.addEventListener('DOMContentLoaded', () => {
+  localStorage.removeItem('vexa_custom_drops');
   setTimeout(() => document.getElementById('splash-screen').classList.add('hidden'), 1200);
   loadProducts(true);
   setupScrollBehavior();
@@ -19,6 +20,15 @@ window.addEventListener('DOMContentLoaded', () => {
   loadUserProfile();
   renderOrders();
 });
+
+function copyPromoCode(code, el) {
+  if (navigator.clipboard) navigator.clipboard.writeText(code);
+  const tag = el.querySelector('.copy-tag');
+  if (tag) {
+    tag.textContent = 'COPIED ✓';
+    setTimeout(() => { tag.textContent = 'COPY'; }, 1500);
+  }
+}
 
 function startSearchPlaceholderAnimation() {
   const input = document.getElementById('search-input');
