@@ -162,7 +162,10 @@ function switchTab(tabName) {
   navBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
   views.forEach(v => v.classList.toggle('active', v.id === 'tab-' + tabName));
   document.getElementById('bottom-nav').classList.remove('nav-hidden');
+  const hCartBtn = document.getElementById('header-cart-btn');
+  if (hCartBtn) hCartBtn.classList.toggle('cart-active', tabName === 'cart');
 
+  
   if (tabName === 'home') {
     const searchInput = document.getElementById('search-input');
     if (searchInput && searchInput.value !== '') searchInput.value = '';
@@ -432,15 +435,19 @@ async function loadProducts(reset = true) {
 
     const html = items.map((item, idx) => {
       const safeJson = JSON.stringify(item).replace(/'/g, "&apos;");
+      const demoTag = item.tag || (reset && idx === 0 ? '20% OFF' : (reset && idx === 1 ? 'BESTSELLER' : ''));
+      const tagHtml = demoTag ? '<span class="pin-offer-tag">' + demoTag + '</span>' : '';
+      const compareHtml = item.comparePrice ? '<span class="pin-compare-price">' + item.comparePrice + '</span>' : '';
       return '<div class="pin-card" style="animation-delay:' + Math.min(idx * 35, 350) + 'ms">' +
         '<div class="pin-img-box" style="cursor:pointer;" onclick=\'openProductPage(' + safeJson + ')\'>' +
+          tagHtml +
           '<img class="pin-img" src="' + item.image + '" alt="' + item.title + '" loading="lazy" />' +
         '</div>' +
         '<div class="pin-meta">' +
           '<div class="pin-origin">' + item.origin + '</div>' +
           '<div class="pin-title">' + item.title + '</div>' +
           '<div class="pin-bottom-row">' +
-            '<span class="pin-price">' + item.price + '</span>' +
+            '<div><span class="pin-price">' + item.price + '</span>' + compareHtml + '</div>' +
             '<button class="cart-icon-btn" aria-label="Add to Cart" onclick=\'addToCart(' + safeJson + ', this)\'>' + CART_ICON_SVG + '</button>' +
           '</div>' +
         '</div>' +
