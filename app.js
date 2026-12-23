@@ -85,7 +85,7 @@ function setupScrollBehavior() {
 
           if (delta > 1 && stripRect.bottom <= headerH) {
             headerEl.style.transform = 'translateY(-105%)';
-          } else if (delta < -1 && stripRect.top >= headerH - 4) {
+        } else if (delta < -1 && stripRect.top >= 0) {
             headerEl.style.transform = 'translateY(0)';
           }
         } else if (headerEl) {
