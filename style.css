@@ -74,7 +74,7 @@ header {
 }
 
 .hero-flip-wrap.flipped .hero-flip-inner {
-  transform: rotateY(180deg);
+  transform: rotateX(180deg);
 }
 
 .hero-face {
@@ -152,12 +152,13 @@ header {
 
 /* BACK: Rich Chocolate + Vibrant Yellow Coupon Card */
 .hero-back {
-  transform: rotateY(180deg);
+  transform: rotateX(180deg);
   background: linear-gradient(135deg, #3E140F 0%, #5C1D16 60%, #78261C 100%);
   border: 1.5px dashed #FACC15;
   color: #FEF08A;
   box-shadow: 0 14px 32px rgba(62, 20, 15, 0.25);
 }
+
 
 .coupon-badge {
   display: inline-block;
