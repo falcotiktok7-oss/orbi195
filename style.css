@@ -455,26 +455,26 @@ header {
 
 .earth-stage {
   position: relative;
-  width: 210px;
-  height: 210px;
+  width: 220px;
+  height: 220px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
-/* Fixed Cart Riding Directly on Top Edge of the Circle (12 o'clock) */
+/* Pure White Cart Icon Directly on Top of Rotating White Globe (Zero Black Circle) */
 .fixed-top-cart {
   position: absolute;
-  top: 22px;
+  top: 6px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 10;
-  background: #0D0E12;
-  padding: 6px 9px;
-  border-radius: 999px;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
-  animation: cartRide 0.85s ease-in-out infinite alternate;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 3px 8px rgba(6, 78, 59, 0.25));
+  animation: cartRide 0.8s ease-in-out infinite alternate;
 }
 
 @keyframes cartRide {
@@ -482,19 +482,20 @@ header {
   to { transform: translateX(-50%) translateY(-2px); }
 }
 
-/* Smoothly Rotating 4-Zone Earth Circle */
+/* Smoothly Rotating Pure White 4-Zone Earth */
 .rotating-earth-world {
   position: absolute;
   inset: 0;
   z-index: 2;
-  animation: spinWorld 9s linear infinite;
+  filter: drop-shadow(0 14px 28px rgba(6, 78, 59, 0.16));
+  animation: spinWorld 10s linear infinite;
 }
 
 @keyframes spinWorld {
   to { transform: rotate(-360deg); }
 }
 
-/* Fixed Center White Circle + Fixed ✓ Checkmark Inside It */
+/* Seamless Pure White Center + Fixed ✓ Checkmark */
 .fixed-center-check {
   position: relative;
   z-index: 6;
@@ -505,8 +506,8 @@ header {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 12px 30px rgba(6, 78, 59, 0.18);
 }
+
 
 .checkmark-path {
   stroke-dasharray: 48;
