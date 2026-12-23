@@ -455,25 +455,24 @@ header {
 
 .earth-stage {
   position: relative;
-  width: 220px;
-  height: 220px;
+  width: 180px !important;
+  height: 180px !important;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 16px;
 }
 
-/* Pure White Cart Icon Directly on Top of Rotating White Globe (Zero Black Circle) */
 .fixed-top-cart {
   position: absolute;
-  top: 6px;
+  top: 2px !important;
   left: 50%;
   transform: translateX(-50%);
   z-index: 10;
-  background: transparent;
-  padding: 0;
-  box-shadow: none;
-  filter: drop-shadow(0 3px 8px rgba(6, 78, 59, 0.25));
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
   animation: cartRide 0.8s ease-in-out infinite alternate;
 }
 
@@ -482,12 +481,10 @@ header {
   to { transform: translateX(-50%) translateY(-2px); }
 }
 
-/* Smoothly Rotating Pure White 4-Zone Earth */
 .rotating-earth-world {
   position: absolute;
   inset: 0;
   z-index: 2;
-  filter: drop-shadow(0 14px 28px rgba(6, 78, 59, 0.16));
   animation: spinWorld 10s linear infinite;
 }
 
@@ -495,19 +492,18 @@ header {
   to { transform: rotate(-360deg); }
 }
 
-/* Seamless Pure White Center + Fixed ✓ Checkmark */
 .fixed-center-check {
   position: relative;
   z-index: 6;
-  width: 96px;
-  height: 96px;
+  width: 84px !important;
+  height: 84px !important;
   border-radius: 50%;
-  background: #FFFFFF;
+  background: #FFFFFF !important;
+  box-shadow: none !important;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-
 
 .checkmark-path {
   stroke-dasharray: 48;
