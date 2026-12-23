@@ -177,30 +177,25 @@
     </div>
   </div>
 
-  <!-- CLEAN COMPACT WHITE 4-ZONE EARTH + WHITE CART + FIXED ✓ -->
-    <!-- ORDER CONFIRMED: CIRCLE + ✓ MORPHS INTO ROCKET LAUNCH ANIMATION -->
+  <!-- SINGLE CIRCLE: ✓ MORPHS INTO ROCKET & LAUNCHES -->
   <div id="order-success-screen" class="success-overlay">
-    <div class="rocket-morph-stage">
-      <!-- Phase 1: White Circle + Green ✓ Checkmark -->
-      <div class="phase-check-circle">
-        <svg width="46" height="46" viewBox="0 0 52 52" fill="none">
-          <path class="checkmark-path" d="M14 27L22 35L38 18" stroke="#10B981" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </div>
+    <div class="unified-launch-box">
+      <svg width="160" height="160" viewBox="0 0 160 160" fill="none">
+        <!-- 1. Pure White Circle Base -->
+        <circle class="launch-base-circle" cx="80" cy="80" r="46" fill="#FFFFFF" />
 
-      <!-- Phase 2: Exact Sculpted Crescent Globe + Rocket Launch (image_3hEgiA style) -->
-      <svg class="phase-rocket-emblem" width="160" height="160" viewBox="0 0 160 160" fill="none">
-        <!-- Upper & Lower Sculpted White Crescent Globe Halves -->
-        <g class="globe-crescents" fill="#FFFFFF">
-          <path d="M98 44C72 34 45 50 43 74C41 91 56 97 71 88L108 64C106 55 103 48 98 44Z" />
-          <path d="M114 73L66 104C83 102 97 110 92 124C89 131 82 135 76 137C106 136 126 105 114 73Z" />
-        </g>
-        <!-- Diagonal Trail + Launching Rocket -->
-        <g class="launching-rocket" fill="#FFFFFF">
-          <polygon points="34,116 112,62 115,67" />
-          <path d="M114 55L134 46L125 66L121 60L114 55Z" />
-          <polygon points="113,56 106,55 116,60" />
-          <polygon points="124,65 125,72 120,62" />
+        <!-- 2. Green ✓ Inside Center (Draws First, Then Morphs) -->
+        <path class="morph-tick" d="M63 81L74 92L98 67" stroke="#10B981" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+
+        <!-- 3. Rocket + Diagonal Cut Trail (Takes Place of ✓ & Blasts Off) -->
+        <g class="morph-rocket-group">
+          <!-- Diagonal Slice Matching Background Green -->
+          <line x1="42" y1="118" x2="118" y2="42" stroke="#22C58B" stroke-width="7" stroke-linecap="round" />
+          <!-- White Rocket Trail & Nose -->
+          <polygon points="44,116 112,56 116,60" fill="#FFFFFF" />
+          <path d="M112 50L132 41L123 61L119 55L112 50Z" fill="#FFFFFF" />
+          <polygon points="111,51 104,50 114,55" fill="#FFFFFF" />
+          <polygon points="122,60 123,67 118,57" fill="#FFFFFF" />
         </g>
       </svg>
     </div>
@@ -209,7 +204,7 @@
     <h2 class="success-heading">Order Confirmed!</h2>
     <p id="success-order-id" class="success-sub">Order ID: ORD-000000</p>
   </div>
-  
+
   <!-- SLIM INSTAGRAM-STYLE 3-ICON FLOATING PILL FOOTER -->
   <nav id="bottom-nav" class="bottom-nav" aria-label="Bottom Navigation">
     <!-- 1. Exact Custom Home Icon (Rounded Roof + Arch Door) -->
