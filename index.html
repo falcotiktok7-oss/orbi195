@@ -34,12 +34,15 @@
       </div>
     </div>
     <div class="header-actions">
+      <button class="icon-btn" id="currency-toggle" style="width:auto;padding:0 11px;font-size:11px;font-weight:800;" aria-label="Currency">
+        INR ₹
+      </button>
       <button class="icon-btn" id="toggle-search" aria-label="Search">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <circle cx="11" cy="11" r="7.5" /><line x1="20.5" y1="20.5" x2="16.35" y2="16.35" />
         </svg>
       </button>
-            <button class="icon-btn" onclick="switchTab('cart')" aria-label="Cart">
+      <button class="icon-btn" onclick="switchTab('cart')" aria-label="Cart">
         <span id="header-cart-badge" class="header-badge">0</span>
          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M5 4h2l1.2 4" />
@@ -52,7 +55,7 @@
       </button>
     </div>
   </header>
-
+  
   <!-- Half-Screen Blur Search Overlay -->
   <div id="search-overlay" class="search-overlay">
     <div class="search-sheet">
