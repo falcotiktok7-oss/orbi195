@@ -452,7 +452,8 @@ async function loadProducts(reset = true) {
 
     if (data.currency) {
       currentCurrency = data.currency;
-      document.getElementById('currency-toggle').textContent = data.currency === 'INR' ? 'INR ₹' : 'USD $';
+            const currLabel = document.getElementById('currency-pill-text');
+      if (currLabel) currLabel.textContent = data.currency === 'INR' ? 'INR ₹' : 'USD $';
     }
     if (data.country) document.getElementById('region-badge').textContent = data.country + ' • LIVE';
 
