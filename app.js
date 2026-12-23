@@ -518,10 +518,23 @@ function closeCheckoutModal() {
   document.getElementById('checkout-modal').classList.remove('open');
 }
 
+function triggerWorldwideOrderSuccess(orderId) {
+  const screen = document.getElementById('order-success-screen');
+  const idLabel = document.getElementById('success-order-id');
+  if (idLabel) idLabel.textContent = `Order ID: ${orderId}`;
+  if (screen) screen.classList.add('show');
+
+  setTimeout(() => {
+    if (screen) screen.classList.remove('show');
+    switchTab('profile');
+  }, 2400);
+}
+
 document.getElementById('checkout-form').addEventListener('submit', (e) => {
   e.preventDefault();
+  const orderId = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
   const order = {
-    id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
+    id: orderId,
     name: document.getElementById('cust-name').value.trim(),
     address: document.getElementById('cust-address').value.trim(),
     items: checkoutItems,
@@ -534,11 +547,11 @@ document.getElementById('checkout-form').addEventListener('submit', (e) => {
   localStorage.setItem('vexa_orders', JSON.stringify(existing));
 
   cart = [];
-  document.getElementById('header-cart-badge').classList.remove('show');
+  updateCartBadge();
   renderCart();
   renderOrders();
   closeCheckoutModal();
-  switchTab('profile');
+  triggerWorldwideOrderSuccess(orderId);
 });
 
 function renderOrders() {
