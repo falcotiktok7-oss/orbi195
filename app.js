@@ -162,26 +162,85 @@ function switchTab(tabName) {
   navBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
   views.forEach(v => v.classList.toggle('active', v.id === 'tab-' + tabName));
   document.getElementById('bottom-nav').classList.remove('nav-hidden');
+
   if (tabName === 'home') {
     const searchInput = document.getElementById('search-input');
     if (searchInput && searchInput.value !== '') searchInput.value = '';
     closeSearchOverlay();
-    if (currentQuery !== '' || currentCategory !== '') { currentQuery = ''; currentCategory = ''; loadProducts(true); }
+    currentQuery = '';
+    currentCategory = '';
+    loadProducts(true);
+  } else if (tabName === 'categories') {
+    resetExploreCollections();
   }
+
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
 navBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
-function filterCategory(cat) {
-  const searchInput = document.getElementById('search-input');
-  if (searchInput) searchInput.value = '';
-  currentQuery = ''; currentCategory = cat;
-  navBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === 'home'));
-  views.forEach(v => v.classList.toggle('active', v.id === 'tab-home'));
-  document.getElementById('bottom-nav').classList.remove('nav-hidden');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-  loadProducts(true);
+function resetExploreCollections() {
+  document.getElementById('explore-heading').textContent = 'Explore Collections';
+  document.getElementById('explore-back-btn').style.display = 'none';
+  document.getElementById('explore-cat-grid').style.display = 'grid';
+  document.getElementById('category-product-grid').style.display = 'none';
+  document.getElementById('category-product-grid').innerHTML = '';
 }
+
+async function filterCategory(cat, label) {
+  if (!cat) return resetExploreCollections();
+
+  document.getElementById('explore-heading').textContent = label || cat.toUpperCase();
+  document.getElementById('explore-back-btn').style.display = 'inline-flex';
+  document.getElementById('explore-cat-grid').style.display = 'none';
+
+  const catGrid = document.getElementById('category-product-grid');
+  catGrid.style.display = 'block';
+  catGrid.innerHTML = [210, 165, 220, 180].map(h =>
+    '<div class="skeleton-card"><div class="skeleton-box" style="height:' + h + 'px;width:100%;"></div><div class="sk-meta"><div class="skeleton-box sk-line short"></div><div class="skeleton-box sk-line title"></div><div class="skeleton-box sk-line price"></div></div></div>'
+  ).join('');
+
+  try {
+    const activeCurr = currentCurrency || 'INR';
+    const apiHost = 'https://' + 'dummyjson.com';
+    const res = await fetch(apiHost + '/products/category/' + encodeURIComponent(cat) + '?limit=30');
+    const raw = await res.json();
+
+    const mapped = (raw.products || []).map(item => ({
+      id: 'live-' + item.id,
+      origin: (item.brand ? item.brand.toUpperCase() : 'VEXA DIRECT') + ' • ' + item.category.toUpperCase(),
+      category: item.category.toLowerCase(),
+      title: item.title,
+      description: item.description || '',
+      rating: item.rating || 4.8,
+      price: activeCurr === 'USD' ? '$' + Number(item.price).toFixed(2) : '₹' + Math.round(item.price * 84).toLocaleString('en-IN'),
+      image: item.images && item.images.length > 0 ? item.images[0] : item.thumbnail,
+      images: item.images && item.images.length > 0 ? item.images : [item.thumbnail]
+    }));
+
+    allLoadedProducts = [...allLoadedProducts, ...mapped];
+
+    catGrid.innerHTML = mapped.map((item, idx) => {
+      const safeJson = JSON.stringify(item).replace(/'/g, "&apos;");
+      return '<div class="pin-card" style="animation-delay:' + Math.min(idx * 35, 350) + 'ms">' +
+        '<div class="pin-img-box" style="cursor:pointer;" onclick=\'openProductPage(' + safeJson + ')\'>' +
+          '<img class="pin-img" src="' + item.image + '" alt="' + item.title + '" loading="lazy" />' +
+        '</div>' +
+        '<div class="pin-meta">' +
+          '<div class="pin-origin">' + item.origin + '</div>' +
+          '<div class="pin-title">' + item.title + '</div>' +
+          '<div class="pin-bottom-row">' +
+            '<span class="pin-price">' + item.price + '</span>' +
+            '<button class="cart-icon-btn" aria-label="Add to Cart" onclick=\'addToCart(' + safeJson + ', this)\'>' + CART_ICON_SVG + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  } catch (e) {
+    catGrid.innerHTML = '<p style="color:#686B78;font-size:13px;">Could not load category.</p>';
+  }
+}
+
 
 function addToCart(item, btnEl) {
   const existingIdx = cart.findIndex(c => c.id === item.id && c.title === item.title);
