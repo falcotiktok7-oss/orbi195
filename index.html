@@ -34,17 +34,14 @@
       </div>
     </div>
     <div class="header-actions">
-      <button class="icon-btn" id="currency-toggle" style="width:auto;padding:0 11px;font-size:11px;font-weight:800;" aria-label="Currency">
-        INR ₹
-      </button>
       <button class="icon-btn" id="toggle-search" aria-label="Search">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <circle cx="11" cy="11" r="7.5" /><line x1="20.5" y1="20.5" x2="16.35" y2="16.35" />
         </svg>
       </button>
-      <button class="icon-btn" onclick="switchTab('cart')" aria-label="Cart">
+      <button class="icon-btn" id="header-cart-btn" onclick="switchTab('cart')" aria-label="Cart">
         <span id="header-cart-badge" class="header-badge">0</span>
-         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M5 4h2l1.2 4" />
           <path d="M4.5 8h16.5l-1.7 7a2.5 2.5 0 0 1-2.4 1.9H9.5a2 2 0 0 0 0 4h10.5" />
           <line x1="6.5" y1="11" x2="11.5" y2="11" />
@@ -281,6 +278,25 @@
       </div>
     </div>
 
+      <!-- Currency Preference Switcher -->
+      <div class="profile-menu-row" id="currency-toggle">
+        <div class="menu-row-left">
+          <div class="menu-row-box menu-icon-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="2" y1="12" x2="22" y2="12"/>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="menu-row-title">Store Currency</div>
+            <div class="menu-row-sub">Tap to switch INR ₹ / USD $</div>
+          </div>
+        </div>
+        <span id="currency-pill-text" class="badge-live">INR ₹</span>
+      </div>
+    
+    
     <button type="button" class="logout-orange-btn" onclick="handleUserLogout()">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
