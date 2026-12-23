@@ -436,7 +436,7 @@ async function loadProducts(reset = true) {
     const html = items.map((item, idx) => {
       const safeJson = JSON.stringify(item).replace(/'/g, "&apos;");
       const demoTag = item.tag || (reset && idx === 0 ? '20% OFF' : (reset && idx === 1 ? 'BESTSELLER' : ''));
-      const tagHtml = demoTag ? '<span class="pin-offer-tag">' + demoTag + '</span>' : '';
+      const tagHtml = demoTag ? '<span style="position:absolute;top:8px;right:8px;z-index:5;padding:3px 8px;border-radius:999px;background:linear-gradient(135deg,#3E140F 0%,#6E231A 100%);color:#FDE047;font-size:9px;font-weight:800;letter-spacing:0.5px;box-shadow:0 4px 10px rgba(62,20,15,0.22);">' + demoTag + '</span>' : '';
       const compareHtml = item.comparePrice ? '<span class="pin-compare-price">' + item.comparePrice + '</span>' : '';
       return '<div class="pin-card" style="animation-delay:' + Math.min(idx * 35, 350) + 'ms">' +
         '<div class="pin-img-box" style="cursor:pointer;" onclick=\'openProductPage(' + safeJson + ')\'>' +
