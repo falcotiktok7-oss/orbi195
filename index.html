@@ -8,12 +8,11 @@
   <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="/style.css" />
   <link rel="stylesheet" href="/responsive.css" />
-  
 </head>
 <body>
 
   <!-- 1.2s Kinetic Splash Screen -->
-   <div id="splash-screen">
+  <div id="splash-screen">
     <svg class="splash-ring" width="76" height="76" viewBox="0 0 100 100" fill="none">
       <path d="M18 22L50 82L82 22H65L50 53L35 22H18Z" fill="#FFFFFF" />
     </svg>
@@ -23,7 +22,7 @@
     </div>
   </div>
 
-  <!-- Minimal Luxury Header -->
+  <!-- Top Header -->
   <header>
     <div class="brand-lockup" onclick="switchTab('home')">
       <svg width="26" height="26" viewBox="0 0 100 100" fill="none">
@@ -43,7 +42,6 @@
           <circle cx="11" cy="11" r="7.5" /><line x1="20.5" y1="20.5" x2="16.35" y2="16.35" />
         </svg>
       </button>
-      <!-- Exact Custom Cart Icon in Header -->
       <button class="icon-btn" onclick="switchTab('cart')" aria-label="Cart">
         <span id="header-cart-badge" class="header-badge">0</span>
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -56,7 +54,7 @@
     </div>
   </header>
 
-  <!-- Full-Screen Blur Backdrop + Half-Screen Search Overlay -->
+  <!-- Half-Screen Blur Search Overlay -->
   <div id="search-overlay" class="search-overlay">
     <div class="search-sheet">
       <div class="search-sheet-top">
@@ -85,10 +83,10 @@
       <span class="badge-live" id="region-badge">LIVE</span>
     </div>
     <div id="product-grid" class="pinterest-masonry"></div>
-    <div id="scroll-loader" style="text-align:center;padding:18px;color:#686B78;font-size:12px;"></div>
-   <footer class="mini-copyright">
-    © 2026 VEXA • 195 Nations One Store. All rights reserved.
-   </footer>
+    <div id="scroll-loader"></div>
+    <footer class="mini-copyright">
+      © 2026 VEXA • Global Direct Store. All rights reserved.
+    </footer>
   </main>
 
   <!-- TAB 2: EXPLORE -->
@@ -116,14 +114,13 @@
     <div id="cart-empty" class="empty-state"><p>Your cart is empty.</p></div>
   </section>
 
-      <!-- TAB 4: USER PROFILE + ICON MENU + #FC8803 LOGOUT -->
+  <!-- TAB 4: PROFILE + ICON MENU + #FC8803 LOGOUT -->
   <section id="tab-profile" class="tab-view">
     <div class="section-header">
       <h2>My Profile</h2>
       <button type="button" class="icon-btn" style="width:auto;padding:0 12px;font-size:11px;font-weight:700;color:#2563EB;" onclick="openEditProfileModal()">Edit Profile</button>
     </div>
 
-    <!-- User Profile Details Card -->
     <div class="cat-card" style="display:flex;align-items:center;gap:14px;margin-bottom:16px;padding:16px;">
       <div id="profile-avatar" style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#0D0E12,#2563EB);color:#FFFFFF;font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
         GS
@@ -135,9 +132,7 @@
       </div>
     </div>
 
-    <!-- Icon-Listed Account Menu -->
     <div class="profile-menu-list">
-      <!-- 1. My Orders (Opens Full Orders Page) -->
       <div class="profile-menu-row" onclick="openOrdersPage()">
         <div class="menu-row-left">
           <div class="menu-icon-box">
@@ -158,7 +153,6 @@
         </div>
       </div>
 
-      <!-- 2. Delivery Address -->
       <div class="profile-menu-row" onclick="openEditProfileModal()">
         <div class="menu-row-left">
           <div class="menu-icon-box">
@@ -175,7 +169,6 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
       </div>
 
-      <!-- 3. Shopping Cart Shortcut -->
       <div class="profile-menu-row" onclick="switchTab('cart')">
         <div class="menu-row-left">
           <div class="menu-icon-box">
@@ -192,7 +185,6 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
       </div>
 
-      <!-- 4. Help & Buyer Protection -->
       <div class="profile-menu-row" onclick="alert('24/7 Global Support: support@vexastore.com')">
         <div class="menu-row-left">
           <div class="menu-icon-box">
@@ -211,7 +203,6 @@
       </div>
     </div>
 
-    <!-- Bottom Logout Button (#fc8803) -->
     <button type="button" class="logout-orange-btn" onclick="handleUserLogout()">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
@@ -222,15 +213,7 @@
     </button>
   </section>
 
-    <!-- 1. PRODUCT QUICK-VIEW BOTTOM SHEET -->
-  <div id="product-modal" class="modal-backdrop" onclick="if(event.target===this) closeProductModal()">
-    <div class="bottom-sheet">
-      <div class="sheet-handle"></div>
-      <div id="modal-product-body"></div>
-    </div>
-  </div>
-
-  <!-- 2. CHECKOUT & PLACE ORDER SHEET -->
+  <!-- CHECKOUT & PLACE ORDER SHEET -->
   <div id="checkout-modal" class="modal-backdrop" onclick="if(event.target===this) closeCheckoutModal()">
     <div class="bottom-sheet">
       <div class="sheet-handle"></div>
@@ -245,85 +228,25 @@
     </div>
   </div>
 
-  <!-- 3. SUPPLIER / ALIBABA HIGH-MARGIN STUDIO -->
-  <div id="supplier-modal" class="modal-backdrop" onclick="if(event.target===this) closeSupplierModal()">
+  <!-- EDIT PROFILE DETAILS SHEET -->
+  <div id="edit-profile-modal" class="modal-backdrop" onclick="if(event.target===this) closeEditProfileModal()">
     <div class="bottom-sheet">
       <div class="sheet-handle"></div>
-      <h3 style="font-size:17px;font-weight:800;margin-bottom:4px;">High-Margin Product Studio</h3>
-      <p style="font-size:11.5px;color:#686B78;margin-bottom:12px;">Add Alibaba / Wholesale sourced items at Priority #1 with auto-profit calculation.</p>
-      <form id="supplier-form" class="sheet-form">
-        <input type="text" id="sup-title" required placeholder="Product Title (e.g. Titanium Chrono Watch)" />
-        <input type="text" id="sup-origin" required placeholder="Origin / Hub (e.g. SHENZHEN • DIRECT)" />
-        <input type="url" id="sup-image" required placeholder="Product Image URL (https://...)" />
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <input type="number" id="sup-cost" step="0.01" required placeholder="Supplier Cost ($ USD)" oninput="calcMarginPreview()" />
-          <input type="number" id="sup-sell" step="0.01" required placeholder="Your Selling ($ USD)" oninput="calcMarginPreview()" />
-        </div>
-        <div id="margin-preview" style="font-size:12px;font-weight:700;color:#2563EB;padding:8px 10px;background:rgba(37,99,235,0.08);border-radius:10px;">
-          Enter cost &amp; selling price to view net profit
-        </div>
-        <button type="submit" class="primary-cta-btn">Publish to Store (Priority #1)</button>
+      <h3 style="font-size:17px;font-weight:800;margin-bottom:12px;">Edit Profile Details</h3>
+      <form id="edit-profile-form" class="sheet-form">
+        <input type="text" id="prof-input-name" required placeholder="Full Name" />
+        <input type="tel" id="prof-input-phone" required placeholder="Phone Number" />
+        <input type="email" id="prof-input-email" placeholder="Email Address" />
+        <input type="text" id="prof-input-address" required placeholder="Default Delivery Address & City" />
+        <button type="submit" class="primary-cta-btn">Save Profile</button>
       </form>
     </div>
   </div>
 
-  <!-- SINGLE CIRCLE: ✓ MORPHS INTO ROCKET & LAUNCHES -->
-  <div id="order-success-screen" class="success-overlay">
-    <div class="unified-launch-box">
-      <svg width="160" height="160" viewBox="0 0 160 160" fill="none">
-        <!-- 1. Pure White Circle Base -->
-        <circle class="launch-base-circle" cx="80" cy="80" r="46" fill="#FFFFFF" />
+  <!-- ORDER SUCCESS OVERLAY -->
+  <div id="order-success-screen" class="success-overlay"></div>
 
-        <!-- 2. Green ✓ Inside Center (Draws First, Then Morphs) -->
-        <path class="morph-tick" d="M63 81L74 92L98 67" stroke="#10B981" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
-
-        <!-- 3. Rocket + Diagonal Cut Trail (Takes Place of ✓ & Blasts Off) -->
-        <g class="morph-rocket-group">
-          <!-- Diagonal Slice Matching Background Green -->
-          <line x1="42" y1="118" x2="118" y2="42" stroke="#22C58B" stroke-width="7" stroke-linecap="round" />
-          <!-- White Rocket Trail & Nose -->
-          <polygon points="44,116 112,56 116,60" fill="#FFFFFF" />
-          <path d="M112 50L132 41L123 61L119 55L112 50Z" fill="#FFFFFF" />
-          <polygon points="111,51 104,50 114,55" fill="#FFFFFF" />
-          <polygon points="122,60 123,67 118,57" fill="#FFFFFF" />
-        </g>
-      </svg>
-    </div>
-
-    <div class="success-pill">EXPRESS WORLDWIDE DISPATCH</div>
-    <h2 class="success-heading">Order Confirmed!</h2>
-    <p id="success-order-id" class="success-sub">Order ID: ORD-000000</p>
-  </div>
-
-  <!-- SLIM INSTAGRAM-STYLE 3-ICON FLOATING PILL FOOTER -->
-  <nav id="bottom-nav" class="bottom-nav" aria-label="Bottom Navigation">
-    <!-- 1. Exact Custom Home Icon (Rounded Roof + Arch Door) -->
-    <button class="nav-item active" data-tab="home" aria-label="Home">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M4 10.5c0-.9.4-1.7 1.1-2.3l5-4.1c1.1-.9 2.7-.9 3.8 0l5 4.1c.7.6 1.1 1.4 1.1 2.3V18c0 1.7-1.3 3-3 3h-2v-5c0-1.7-1.3-3-3-3s-3 1.3-3 3v5H7c-1.7 0-3-1.3-3-3v-7.5z" />
-      </svg>
-    </button>
-
-    <!-- 2. Exact Custom Explore Icon (4 Soft Squircle Boxes) -->
-    <button class="nav-item" data-tab="categories" aria-label="Explore">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3.5" y="3.5" width="7" height="7" rx="2.4" />
-        <rect x="13.5" y="3.5" width="7" height="7" rx="2.4" />
-        <rect x="3.5" y="13.5" width="7" height="7" rx="2.4" />
-        <rect x="13.5" y="13.5" width="7" height="7" rx="2.4" />
-      </svg>
-    </button>
-
-    <!-- 3. Exact Custom Profile Icon (Circle Head + Rounded Shoulders) -->
-    <button class="nav-item" data-tab="profile" aria-label="Profile">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="7.5" r="4" />
-        <path d="M5 18.5c0-3.2 2.1-5.2 4.3-5.2.8 1.1 1.7 1.7 2.7 1.7s1.9-.6 2.7-1.7c2.2 0 4.3 2 4.3 5.2 0 1.4-1.1 2.5-2.5 2.5h-9c-1.4 0-2.5-1.1-2.5-2.5z" />
-      </svg>
-    </button>
-  </nav>
-
-  <!-- 1. FULL-SCREEN NATIVE PRODUCT DETAIL PAGE -->
+  <!-- FULL-SCREEN NATIVE PRODUCT DETAIL PAGE -->
   <div id="product-detail-page" class="pdp-screen">
     <div class="pdp-topbar">
       <button type="button" class="icon-btn" onclick="closeProductPage()" aria-label="Back">
@@ -337,16 +260,14 @@
         </svg>
       </button>
     </div>
-
     <div id="pdp-scroll-body" class="pdp-body"></div>
-
     <div class="pdp-sticky-bar">
       <button type="button" class="secondary-cta-btn" id="pdp-add-cart-btn">Add to Cart</button>
       <button type="button" class="primary-cta-btn" style="margin-top:0;" id="pdp-buy-now-btn">Buy Now</button>
     </div>
   </div>
 
-  <!-- 2. FULL-SCREEN ORDERS PAGE (My Orders Icon se khulega) -->
+  <!-- FULL-SCREEN ORDERS PAGE -->
   <div id="orders-full-page" class="pdp-screen">
     <div class="pdp-topbar">
       <button type="button" class="icon-btn" onclick="closeOrdersPage()" aria-label="Back">
@@ -363,22 +284,29 @@
     </div>
   </div>
 
-  <!-- 3. EDIT PROFILE DETAILS SHEET -->
-  <div id="edit-profile-modal" class="modal-backdrop" onclick="if(event.target===this) closeEditProfileModal()">
-    <div class="bottom-sheet">
-      <div class="sheet-handle"></div>
-      <h3 style="font-size:17px;font-weight:800;margin-bottom:12px;">Edit Profile Details</h3>
-      <form id="edit-profile-form" class="sheet-form">
-        <input type="text" id="prof-input-name" required placeholder="Full Name" />
-        <input type="tel" id="prof-input-phone" required placeholder="Phone Number" />
-        <input type="email" id="prof-input-email" placeholder="Email Address" />
-        <input type="text" id="prof-input-address" required placeholder="Default Delivery Address & City" />
-        <button type="submit" class="primary-cta-btn">Save Profile</button>
-      </form>
-    </div>
-  </div>
-  
-  
-    <script src="/app.js?v=3"></script>
+  <!-- SLIM 3-ICON FLOATING PILL FOOTER -->
+  <nav id="bottom-nav" class="bottom-nav" aria-label="Bottom Navigation">
+    <button class="nav-item active" data-tab="home" aria-label="Home">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 10.5c0-.9.4-1.7 1.1-2.3l5-4.1c1.1-.9 2.7-.9 3.8 0l5 4.1c.7.6 1.1 1.4 1.1 2.3V18c0 1.7-1.3 3-3 3h-2v-5c0-1.7-1.3-3-3-3s-3 1.3-3 3v5H7c-1.7 0-3-1.3-3-3v-7.5z" />
+      </svg>
+    </button>
+    <button class="nav-item" data-tab="categories" aria-label="Explore">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.5" y="3.5" width="7" height="7" rx="2.4" />
+        <rect x="13.5" y="3.5" width="7" height="7" rx="2.4" />
+        <rect x="3.5" y="13.5" width="7" height="7" rx="2.4" />
+        <rect x="13.5" y="13.5" width="7" height="7" rx="2.4" />
+      </svg>
+    </button>
+    <button class="nav-item" data-tab="profile" aria-label="Profile">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="7.5" r="4" />
+        <path d="M5 18.5c0-3.2 2.1-5.2 4.3-5.2.8 1.1 1.7 1.7 2.7 1.7s1.9-.6 2.7-1.7c2.2 0 4.3 2 4.3 5.2 0 1.4-1.1 2.5-2.5 2.5h-9c-1.4 0-2.5-1.1-2.5-2.5z" />
+      </svg>
+    </button>
+  </nav>
+
+  <script src="/app.js"></script>
 </body>
 </html>
