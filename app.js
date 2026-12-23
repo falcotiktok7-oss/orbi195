@@ -187,10 +187,13 @@ function switchTab(tabName) {
   navBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
   views.forEach(v => v.classList.toggle('active', v.id === 'tab-' + tabName));
   document.getElementById('bottom-nav').classList.remove('nav-hidden');
+
+  const headerEl = document.querySelector('header');
+  if (headerEl) headerEl.style.transform = 'translateY(0)';
+
   const hCartBtn = document.getElementById('header-cart-btn');
   if (hCartBtn) hCartBtn.classList.toggle('cart-active', tabName === 'cart');
 
-  
   if (tabName === 'home') {
     const searchInput = document.getElementById('search-input');
     if (searchInput && searchInput.value !== '') searchInput.value = '';
@@ -284,7 +287,7 @@ async function filterCategory(cat, label) {
     prodGrid.innerHTML = mapped.map((item, idx) => {
       const safeJson = JSON.stringify(item).replace(/'/g, "&apos;");
       return '<div class="pin-card" style="animation-delay:' + Math.min(idx * 35, 350) + 'ms">' +
-        '<div class="pin-img-box" style="cursor:pointer;" onclick=\'openProductPage(' + safeJson + ')\'>' +
+        '<div class="pin-img-box" style="position:relative;cursor:pointer;" onclick=\'openProductPage(' + safeJson + ')\'>' +
           '<img class="pin-img" src="' + item.image + '" alt="' + item.title + '" loading="lazy" />' +
         '</div>' +
         '<div class="pin-meta">' +
@@ -463,8 +466,9 @@ async function loadProducts(reset = true) {
       const demoTag = item.tag || (reset && idx === 0 ? '20% OFF' : (reset && idx === 1 ? 'BESTSELLER' : ''));
       const tagHtml = demoTag ? '<span style="position:absolute;top:8px;right:8px;z-index:5;padding:3px 8px;border-radius:999px;background:linear-gradient(135deg,#3E140F 0%,#6E231A 100%);color:#FDE047;font-size:9px;font-weight:800;letter-spacing:0.5px;box-shadow:0 4px 10px rgba(62,20,15,0.22);">' + demoTag + '</span>' : '';
       const compareHtml = item.comparePrice ? '<span class="pin-compare-price">' + item.comparePrice + '</span>' : '';
+
       return '<div class="pin-card" style="animation-delay:' + Math.min(idx * 35, 350) + 'ms">' +
-        '<div class="pin-img-box" style="cursor:pointer;" onclick=\'openProductPage(' + safeJson + ')\'>' +
+        '<div class="pin-img-box" style="position:relative;cursor:pointer;" onclick=\'openProductPage(' + safeJson + ')\'>' +
           tagHtml +
           '<img class="pin-img" src="' + item.image + '" alt="' + item.title + '" loading="lazy" />' +
         '</div>' +
