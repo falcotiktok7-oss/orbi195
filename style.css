@@ -86,8 +86,31 @@ header.header-hidden {
 }
 .header-badge.show { display: flex; }
 
-.search-input-wrap { display: flex; align-items: center; background: var(--surface-muted); border-radius: 999px; padding: 10px 16px; }
-.search-input-wrap input { width: 100%; border: none; background: transparent; outline: none; font-size: 14px; color: var(--text-primary); caret-color: #2563EB; }
+.search-input-wrap {
+  display: flex;
+  align-items: center;
+  background: rgba(92, 29, 22, 0.055);
+  border: 1px solid rgba(92, 29, 22, 0.14);
+  border-radius: 999px;
+  padding: 10px 16px;
+}
+
+.search-input-wrap input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: #3E140F;
+  caret-color: #5C1D16;
+}
+
+.search-input-wrap input::placeholder {
+  color: #6E231A;
+  opacity: 0.85;
+  font-weight: 600;
+}
 
 /* 3D Horizontal Center Flip Glass Banner & Chocolate-Yellow Coupon */
 .hero-flip-wrap {
@@ -441,7 +464,25 @@ header.header-hidden {
 }
 .search-overlay.open .search-sheet { transform: translateY(0); }
 .search-sheet-top { display: flex; align-items: center; gap: 10px; }
-.close-search-btn { background: none; border: none; color: #2563EB; font-size: 13px; font-weight: 700; cursor: pointer; padding: 6px 4px; }
+.close-search-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(253, 246, 227, 0.75) 100%);
+  border: 1px solid rgba(92, 29, 22, 0.16);
+  box-shadow: 0 3px 10px rgba(62, 20, 15, 0.08), inset 0 1px 0 #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.close-search-btn:active {
+  transform: scale(0.9);
+}
+
 .search-sheet-body { margin-top: 16px; }
 .sheet-label { display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #686B78; text-transform: uppercase; margin-bottom: 10px; }
 .clear-all-btn { background: none; border: none; color: #2563EB; font-size: 10px; font-weight: 700; cursor: pointer; }
@@ -449,7 +490,24 @@ header.header-hidden {
 .recent-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 10px; border-radius: 12px; background: #F5F6FA; cursor: pointer; }
 .recent-left { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: #111111; }
 .trending-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
-.trend-tag { display: inline-flex; align-items: center; gap: 5px; padding: 7px 13px; border-radius: 999px; background: rgba(37, 99, 235, 0.08); border: 1px solid rgba(37, 99, 235, 0.2); color: #2563EB; font-size: 12px; font-weight: 600; cursor: pointer; }
+.trend-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(92, 29, 22, 0.07) 0%, rgba(253, 230, 138, 0.25) 100%);
+  border: 1px solid rgba(92, 29, 22, 0.18);
+  color: #3E140F;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.trend-tag:active {
+  transform: scale(0.94);
+}
 
 .modal-backdrop {
   position: fixed; inset: 0; z-index: 950; background: rgba(13, 14, 18, 0.45);
