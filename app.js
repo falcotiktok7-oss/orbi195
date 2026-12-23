@@ -68,6 +68,10 @@ function setupScrollBehavior() {
   let lastScrollY = window.scrollY;
   let ticking = false;
 
+  if (headerEl) {
+    headerEl.style.transition = 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
+  }
+
   window.addEventListener('scroll', () => {
     if (!ticking) {
       window.requestAnimationFrame(() => {
@@ -79,13 +83,13 @@ function setupScrollBehavior() {
           const headerH = headerEl.offsetHeight || 60;
           const stripRect = trustStrip.getBoundingClientRect();
 
-          if (delta > 2 && stripRect.bottom <= headerH) {
-            headerEl.classList.add('header-hidden');
-          } else if (delta < -2 && stripRect.top >= headerH - 4) {
-            headerEl.classList.remove('header-hidden');
+          if (delta > 1 && stripRect.bottom <= headerH) {
+            headerEl.style.transform = 'translateY(-105%)';
+          } else if (delta < -1 && stripRect.top >= headerH - 4) {
+            headerEl.style.transform = 'translateY(0)';
           }
         } else if (headerEl) {
-          headerEl.classList.remove('header-hidden');
+          headerEl.style.transform = 'translateY(0)';
         }
 
         if (delta > 6 && currentScrollY > 25) bottomNav.classList.add('nav-hidden');
