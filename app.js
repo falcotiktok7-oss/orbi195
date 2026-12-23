@@ -735,9 +735,13 @@ document.addEventListener('click', (e) => {
   if (map[label]) filterCategory(map[label], label);
 }, true);
 
-document.addEventListener('click', (e) => {
-  const trendingHeader = e.target.closest('#tab-home .section-header h2, #region-badge');
-  if (!trendingHeader) return;
-  trendingHeader.style.cursor = 'pointer';
-  switchTab('home');
-});
+// Direct Click Refresh on "Trending Worldwide" Section Header & "IN • LIVE" Badge
+const homeSecHeader = document.querySelector('#tab-home .section-header');
+if (homeSecHeader) {
+  homeSecHeader.style.cursor = 'pointer';
+  homeSecHeader.addEventListener('click', () => {
+    currentQuery = '';
+    currentCategory = '';
+    loadProducts(true);
+  });
+}
