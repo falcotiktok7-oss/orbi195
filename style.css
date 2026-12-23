@@ -426,7 +426,7 @@ header {
   cursor: pointer;
 }
 
-/* Order Confirmed: Circle + ✓ Morphs Into Rocket Launch */
+/* Unified Circle: ✓ Morphs Into Rocket & Launches */
 .success-overlay {
   position: fixed;
   inset: 0;
@@ -451,84 +451,72 @@ header {
   pointer-events: auto;
 }
 
-.rocket-morph-stage {
-  position: relative;
+.unified-launch-box {
   width: 160px;
   height: 160px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
-/* Phase 1: White Circle + Green ✓ Checkmark */
-.phase-check-circle {
-  position: absolute;
-  width: 92px;
-  height: 92px;
-  border-radius: 50%;
-  background: #FFFFFF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 14px 32px rgba(6, 78, 59, 0.18);
+.launch-base-circle {
+  transform-origin: 80px 80px;
+  transform: scale(0.4);
+  opacity: 0;
+}
+
+.success-overlay.show .launch-base-circle {
+  animation: circlePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes circlePop {
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Step 1: Green ✓ Draws Inside Circle, Then Morphs Out */
+.morph-tick {
+  transform-origin: 80px 80px;
+  stroke-dasharray: 52;
+  stroke-dashoffset: 52;
+}
+
+.success-overlay.show .morph-tick {
+  animation:
+    drawCheckFirst 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards,
+    tickToRocketMorph 0.4s ease-in 0.85s forwards;
+}
+
+@keyframes drawCheckFirst {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes tickToRocketMorph {
+  0% { opacity: 1; transform: scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: scale(0.3) rotate(-45deg); }
+}
+
+/* Step 2: Rocket Emerges From ✓ & Launches Top-Right */
+.morph-rocket-group {
+  transform-origin: 80px 80px;
   opacity: 0;
   transform: scale(0.4);
 }
 
-.success-overlay.show .phase-check-circle {
-  animation: checkToMorph 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.success-overlay.show .morph-rocket-group {
+  animation:
+    rocketAppear 0.35s cubic-bezier(0.16, 1, 0.3, 1) 0.95s forwards,
+    rocketFlyAway 0.95s cubic-bezier(0.55, 0.05, 0.68, 0.19) 1.35s forwards;
 }
 
-.checkmark-path {
-  stroke-dasharray: 48;
-  stroke-dashoffset: 48;
+@keyframes rocketAppear {
+  to { opacity: 1; transform: scale(1); }
 }
 
-.success-overlay.show .checkmark-path {
-  animation: drawTick 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
-}
-
-@keyframes drawTick {
-  to { stroke-dashoffset: 0; }
-}
-
-@keyframes checkToMorph {
-  0% { opacity: 0; transform: scale(0.4); }
-  25% { opacity: 1; transform: scale(1.05); }
-  45% { opacity: 1; transform: scale(1); }
-  75% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(0.75) rotate(-15deg); }
-}
-
-/* Phase 2: Sculpted White Globe + Rocket Swoop Launch */
-.phase-rocket-emblem {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transform: scale(0.75);
-}
-
-.success-overlay.show .phase-rocket-emblem {
-  animation: emblemReveal 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.85s forwards;
-}
-
-@keyframes emblemReveal {
-  0% { opacity: 0; transform: scale(0.75); }
-  22% { opacity: 1; transform: scale(1.04); }
-  38% { opacity: 1; transform: scale(1); }
-  85% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(0.95); }
-}
-
-.success-overlay.show .launching-rocket {
-  animation: rocketBlastOff 1.1s cubic-bezier(0.55, 0.05, 0.68, 0.19) 1.25s forwards;
-}
-
-@keyframes rocketBlastOff {
+@keyframes rocketFlyAway {
   0% { transform: translate(0, 0) scale(1); opacity: 1; }
-  25% { transform: translate(-4px, 4px) scale(0.98); opacity: 1; }
-  100% { transform: translate(95px, -95px) scale(1.12); opacity: 0; }
+  20% { transform: translate(-4px, 4px) scale(0.96); opacity: 1; }
+  100% { transform: translate(95px, -95px) scale(1.1); opacity: 0; }
 }
 
 .success-pill {
