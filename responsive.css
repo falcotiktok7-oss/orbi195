@@ -1,65 +1,20 @@
-/* 1. MOBILE PHONES (0px se 640px tak -> Full Screen 2 Columns) */
 @media only screen and (max-width: 640px) {
-  .tab-view {
-    width: 100% !important;
-    max-width: 100% !important;
-    padding: 12px !important;
-  }
-
-  .pinterest-masonry {
-    column-count: 2 !important;
-    column-gap: 12px !important;
-  }
-
-  .hero-title {
-    font-size: 20px !important;
-  }
+  .tab-view { width: 100% !important; max-width: 100% !important; padding: 12px !important; }
+  .pinterest-masonry { column-count: 2 !important; column-gap: 12px !important; }
+  .hero-title { font-size: 20px !important; }
 }
 
-/* 2. TABLETS & SMALL LAPTOPS (641px se 1024px tak -> Full Screen 3 Columns) */
 @media only screen and (min-width: 641px) and (max-width: 1024px) {
-  .tab-view {
-    width: 100% !important;
-    max-width: 100% !important;
-    padding: 16px 20px !important;
-  }
-
-  .pinterest-masonry {
-    column-count: 3 !important;
-    column-gap: 16px !important;
-  }
-
-  .hero-title {
-    font-size: 26px !important;
-  }
+  .tab-view { width: 100% !important; max-width: 100% !important; padding: 16px 20px !important; }
+  .pinterest-masonry { column-count: 3 !important; column-gap: 16px !important; }
+  .hero-title { font-size: 26px !important; }
 }
 
-/* 3. DESKTOP & BIG SCREENS (1025px se upar -> Full Screen 3 Columns Edge-to-Edge) */
 @media only screen and (min-width: 1025px) {
-  .tab-view {
-    width: 100% !important;
-    max-width: 100% !important;
-    padding: 20px 28px !important;
-  }
-
-  .pinterest-masonry {
-    column-count: 3 !important;
-    column-gap: 20px !important;
-  }
-
-  header {
-    padding: 14px 28px !important;
-  }
-
-  .hero-banner {
-    padding: 36px 32px !important;
-  }
-
-  .hero-title {
-    font-size: 32px !important;
-  }
-
-  .cat-grid {
-    grid-template-columns: repeat(4, 1fr) !important;
-  }
+  .tab-view { width: 100% !important; max-width: 100% !important; padding: 20px 28px !important; }
+  .pinterest-masonry { column-count: 3 !important; column-gap: 20px !important; }
+  header { padding: 14px 28px !important; }
+  .hero-banner { padding: 36px 32px !important; }
+  .hero-title { font-size: 32px !important; }
+  .cat-grid { grid-template-columns: repeat(4, 1fr) !important; }
 }
