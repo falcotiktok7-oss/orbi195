@@ -167,7 +167,7 @@ async function renderSearchHistory() {
       }).join('');
       html += '</div>';
     }
-    html += '<div class="sheet-label"><span>Google Trends • Live E-Commerce</span></div><div class="trending-wrap">';
+    html += '<div class="sheet-label"><span>Trending Now</span></div><div class="trending-wrap">';
     html += trendList.map(t => '<div class="trend-tag" onclick="runHistorySearch(\'' + t.replace(/'/g, "\\'") + '\')">' + trendSvg + '<span>' + t + '</span></div>').join('');
     html += '</div>';
     body.innerHTML = html;
