@@ -535,7 +535,8 @@ function selectPdpVariant(el, val) {
 
 function openProductPage(item) {
   selectedVariant = 'Standard';
-  const galleryImgs = (item.images && item.images.length > 0) ? item.images : [item.image];
+  const rawImgs = (item.images && item.images.length > 0) ? item.images : [item.image];
+  const galleryImgs = rawImgs.slice(0, 5); // Maximum 5 images
   const similar = allLoadedProducts.filter(p => p.id !== item.id && p.category === item.category).slice(0, 4);
   const body = document.getElementById('pdp-scroll-body');
   const sheet = document.getElementById('pdp-sheet');
@@ -554,11 +555,22 @@ function openProductPage(item) {
       }).join('') + '</div>';
   }
 
+  const dotsHtml = galleryImgs.length > 1
+    ? '<div class="pdp-dots-row">' + galleryImgs.map((_, i) => '<span class="pdp-dot' + (i === 0 ? ' active' : '') + '"></span>').join('') + '</div>'
+    : '';
+
+  const counterHtml = galleryImgs.length > 1
+    ? '<div id="pdp-img-counter" class="pdp-counter-pill">1 / ' + galleryImgs.length + '</div>'
+    : '';
+
   body.innerHTML =
-    '<div class="pdp-gallery">' +
-      galleryImgs.map(src => '<div class="pdp-slide"><img src="' + src + '" alt="' + item.title + '" /></div>').join('') +
+    '<div class="pdp-gallery-wrap">' +
+      counterHtml +
+      '<div id="pdp-gallery-track" class="pdp-gallery">' +
+        galleryImgs.map((src, i) => '<div class="pdp-slide' + (i === 0 ? ' active-slide' : '') + '"><img src="' + src + '" alt="' + item.title + '" /></div>').join('') +
+      '</div>' +
+      dotsHtml +
     '</div>' +
-    (galleryImgs.length > 1 ? '<div style="text-align:center;font-size:10px;color:#686B78;padding-top:6px;">Swipe left/right for ' + galleryImgs.length + ' views</div>' : '') +
     '<div class="pdp-info-box">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
         '<span class="pin-origin" style="margin:0;">' + item.origin + '</span>' +
@@ -580,6 +592,44 @@ function openProductPage(item) {
       '</div>' +
       simHtml +
     '</div>';
+
+  // Wire Smooth Zoom Animation, Active Dots & Infinite Loop Wrap-Around
+  const track = document.getElementById('pdp-gallery-track');
+  if (track && galleryImgs.length > 1) {
+    const slides = track.querySelectorAll('.pdp-slide');
+    const dots = body.querySelectorAll('.pdp-dot');
+    const counter = document.getElementById('pdp-img-counter');
+    let activeIndex = 0;
+    let swipeStartX = 0;
+
+    track.addEventListener('scroll', () => {
+      const w = track.clientWidth || 1;
+      const idx = Math.round(track.scrollLeft / w);
+      if (idx !== activeIndex && idx >= 0 && idx < galleryImgs.length) {
+        activeIndex = idx;
+        slides.forEach((s, i) => s.classList.toggle('active-slide', i === idx));
+        dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+        if (counter) counter.textContent = (idx + 1) + ' / ' + galleryImgs.length;
+      }
+    }, { passive: true });
+
+    track.addEventListener('touchstart', (e) => {
+      swipeStartX = e.touches[0].clientX;
+    }, { passive: true });
+
+    track.addEventListener('touchend', (e) => {
+      const diffX = swipeStartX - e.changedTouches[0].clientX;
+      const w = track.clientWidth || 1;
+      // Last image par aakar phir se right-to-left swipe karne par wapas 1st image par loop
+      if (diffX > 45 && activeIndex === galleryImgs.length - 1) {
+        track.scrollTo({ left: 0, behavior: 'smooth' });
+      }
+      // 1st image par left-to-right swipe karne par last image par loop
+      else if (diffX < -45 && activeIndex === 0) {
+        track.scrollTo({ left: w * (galleryImgs.length - 1), behavior: 'smooth' });
+      }
+    }, { passive: true });
+  }
 
   body.scrollTop = 0;
   document.getElementById('pdp-add-cart-btn').onclick = () => {
