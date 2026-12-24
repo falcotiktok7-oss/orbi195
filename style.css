@@ -794,25 +794,50 @@ header.header-hidden {
   z-index: 5;
 }
 
-.pdp-dots-row {
-  display: flex;
-  justify-content: center;
+/* Futuristic Floating Glass Filmstrip Dock (Replaces Plain Swipe Text) */
+.pdp-filmstrip-dock {
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 0 10px 0;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 10px;
+  margin: -18px auto 10px auto;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(92, 29, 22, 0.16);
+  box-shadow: 0 8px 22px rgba(62, 20, 15, 0.1), inset 0 1px 0 #FFFFFF;
+  position: relative;
+  z-index: 6;
 }
 
-.pdp-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: rgba(92, 29, 22, 0.22);
+.pdp-thumb-node {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  padding: 3px;
+  background: #FFFFFF;
+  border: 1.5px solid rgba(92, 29, 22, 0.14);
+  cursor: pointer;
+  overflow: hidden;
+  opacity: 0.62;
+  transform: scale(0.92);
   transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.pdp-dot.active {
-  width: 20px;
-  background: linear-gradient(90deg, #3E140F 0%, #B45309 100%);
+.pdp-thumb-node img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
+.pdp-thumb-node.active {
+  opacity: 1;
+  transform: scale(1.12) translateY(-2px);
+  border: 2px solid #5C1D16;
+  box-shadow: 0 4px 12px rgba(92, 29, 22, 0.22), 0 0 0 2px rgba(253, 224, 71, 0.55);
 }
 
 .pdp-info-box { padding: 16px; }
