@@ -11,28 +11,91 @@
 </head>
 <body>
 
-  <!-- 1.2s Kinetic Splash Screen -->
+  <!-- ANIMATED LIQUID-GLASS SPLASH SCREEN (BLUE + CHOCOLATE + YELLOW-GOLD) -->
   <div id="splash-screen">
-    <svg class="splash-ring" width="76" height="76" viewBox="0 0 100 100" fill="none">
-      <path d="M18 22L50 82L82 22H65L50 53L35 22H18Z" fill="#FFFFFF" />
-    </svg>
-    <div class="splash-wordmark">VEXA</div>
-    <div class="splash-tagline">
-      <span>WORLDWIDE DIRECT</span>
+    <div class="splash-orb orb-blue"></div>
+    <div class="splash-orb orb-gold"></div>
+
+    <div class="splash-glass-card">
+      <div class="splash-glass-sheen"></div>
+
+      <!-- Animated ZEXAQ Luxury Crest SVG (Zero "Shop" Text) -->
+      <svg class="splash-crest-svg" width="84" height="84" viewBox="0 0 100 100" fill="none">
+        <defs>
+          <linearGradient id="goldCrestGrad" x1="15" y1="15" x2="85" y2="85" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FEF08A" />
+            <stop offset="50%" stop-color="#F59E0B" />
+            <stop offset="100%" stop-color="#D97706" />
+          </linearGradient>
+          <linearGradient id="blueOrbitGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.95" />
+            <stop offset="50%" stop-color="#FDE047" stop-opacity="0.8" />
+            <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.1" />
+          </linearGradient>
+        </defs>
+
+        <!-- Rotating Global Orbit Ring -->
+        <circle class="crest-orbit" cx="50" cy="50" r="42" stroke="url(#blueOrbitGrad)" stroke-width="1.8" stroke-dasharray="180 65" stroke-linecap="round" />
+
+        <!-- Inner Frosted Chocolate-Gold Medallion -->
+        <circle cx="50" cy="50" r="33" fill="rgba(62, 20, 15, 0.58)" stroke="rgba(253, 224, 71, 0.38)" stroke-width="1.2" />
+
+        <!-- Luxury Crest Crown Arch -->
+        <path class="crest-arch" d="M38 32C38 25.5 43.4 21 50 21C56.6 21 62 25.5 62 32" stroke="url(#goldCrestGrad)" stroke-width="2.4" stroke-linecap="round" />
+
+        <!-- Signature Sharp Gold Z Monogram -->
+        <path class="crest-v" d="M34 38H66L34 66H66" stroke="url(#goldCrestGrad)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />
+        <circle class="crest-spark" cx="66" cy="38" r="3.2" fill="#FEF08A" />
+      </svg>
+
+      <div class="splash-wordmark">ZEXAQ</div>
+      <div class="splash-tagline">WORLDWIDE DIRECT</div>
+
+      <div class="splash-loader-track">
+        <div class="splash-loader-fill"></div>
+      </div>
     </div>
   </div>
 
-  <!-- Top Header -->
+  <!-- FROSTED GLASS HEADER WITH LIVE ANIMATED ZEXAQ LOGO -->
   <header>
     <div class="brand-lockup" onclick="switchTab('home')">
-      <svg width="26" height="26" viewBox="0 0 100 100" fill="none">
-        <path d="M16 20L50 84L84 20H66L50 53L34 20H16Z" fill="#0D0E12" />
+      <svg class="header-live-logo" width="34" height="34" viewBox="0 0 100 100" fill="none">
+        <defs>
+          <linearGradient id="hdrGoldGrad" x1="15" y1="15" x2="85" y2="85" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FEF08A" />
+            <stop offset="50%" stop-color="#F59E0B" />
+            <stop offset="100%" stop-color="#B45309" />
+          </linearGradient>
+          <linearGradient id="hdrOrbitGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#2563EB" />
+            <stop offset="50%" stop-color="#F59E0B" />
+            <stop offset="100%" stop-color="#60A5FA" stop-opacity="0.15" />
+          </linearGradient>
+        </defs>
+
+        <!-- Continuous Rotating Blue-Gold Orbit Ring -->
+        <circle class="hdr-orbit-ring" cx="50" cy="50" r="44" stroke="url(#hdrOrbitGrad)" stroke-width="3.5" stroke-dasharray="190 75" stroke-linecap="round" />
+
+        <!-- Dark Chocolate Inner Medallion -->
+        <circle cx="50" cy="50" r="35" fill="#3E140F" stroke="rgba(253, 224, 71, 0.45)" stroke-width="1.5" />
+
+        <!-- Luxury Crest Arch -->
+        <path d="M38 31C38 24.8 43.4 20.5 50 20.5C56.6 20.5 62 24.8 62 31" stroke="url(#hdrGoldGrad)" stroke-width="3" stroke-linecap="round" />
+
+        <!-- Sharp Gold Z Monogram -->
+        <path d="M34 38H66L34 66H66" stroke="url(#hdrGoldGrad)" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round" />
+
+        <!-- Live Breathing Gold Spark -->
+        <circle class="hdr-live-spark" cx="66" cy="38" r="4" fill="#FEF08A" />
       </svg>
+
       <div>
-        <span class="brand-wordmark">VEXA</span>
-        <span class="brand-sub">GLOBAL STORE</span>
+        <span class="brand-wordmark">ZEXAQ</span>
+        <span class="brand-sub">WORLDWIDE DIRECT</span>
       </div>
     </div>
+
     <div class="header-actions">
       <button class="icon-btn" id="toggle-search" aria-label="Search">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
