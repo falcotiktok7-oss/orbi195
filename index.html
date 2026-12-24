@@ -60,35 +60,20 @@
   <!-- FROSTED GLASS HEADER WITH LIVE ANIMATED ZEXAQ LOGO -->
   <header>
     <div class="brand-lockup" onclick="switchTab('home')">
-      <svg class="header-live-logo" width="34" height="34" viewBox="0 0 100 100" fill="none">
-        <defs>
-          <linearGradient id="hdrGoldGrad" x1="15" y1="15" x2="85" y2="85" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#FEF08A" />
-            <stop offset="50%" stop-color="#F59E0B" />
-            <stop offset="100%" stop-color="#B45309" />
-          </linearGradient>
-          <linearGradient id="hdrOrbitGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#2563EB" />
-            <stop offset="50%" stop-color="#F59E0B" />
-            <stop offset="100%" stop-color="#60A5FA" stop-opacity="0.15" />
-          </linearGradient>
-        </defs>
-
-        <!-- Continuous Rotating Blue-Gold Orbit Ring -->
-        <circle class="hdr-orbit-ring" cx="50" cy="50" r="44" stroke="url(#hdrOrbitGrad)" stroke-width="3.5" stroke-dasharray="190 75" stroke-linecap="round" />
-
-        <!-- Dark Chocolate Inner Medallion -->
-        <circle cx="50" cy="50" r="35" fill="#3E140F" stroke="rgba(253, 224, 71, 0.45)" stroke-width="1.5" />
-
-        <!-- Luxury Crest Arch -->
-        <path d="M38 31C38 24.8 43.4 20.5 50 20.5C56.6 20.5 62 24.8 62 31" stroke="url(#hdrGoldGrad)" stroke-width="3" stroke-linecap="round" />
-
-        <!-- Sharp Gold Z Monogram -->
-        <path d="M34 38H66L34 66H66" stroke="url(#hdrGoldGrad)" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round" />
-
-        <!-- Live Breathing Gold Spark -->
-        <circle class="hdr-live-spark" cx="66" cy="38" r="4" fill="#FEF08A" />
-      </svg>
+      <div class="hdr-crest-shell">
+        <svg width="20" height="20" viewBox="0 0 100 100" fill="none">
+          <defs>
+            <linearGradient id="hdrGoldGrad" x1="15" y1="15" x2="85" y2="85" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FEF08A" />
+              <stop offset="50%" stop-color="#F59E0B" />
+              <stop offset="100%" stop-color="#D97706" />
+            </linearGradient>
+          </defs>
+          <path d="M36 28C36 21 42 16 50 16C58 16 64 21 64 28" stroke="url(#hdrGoldGrad)" stroke-width="4" stroke-linecap="round" />
+          <path d="M30 36H70L30 74H70" stroke="url(#hdrGoldGrad)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" />
+          <circle class="hdr-live-spark" cx="70" cy="36" r="5" fill="#FEF08A" />
+        </svg>
+      </div>
 
       <div>
         <span class="brand-wordmark">ZEXAQ</span>
