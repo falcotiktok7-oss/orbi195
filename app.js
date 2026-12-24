@@ -592,10 +592,20 @@ function closeProductPage() {
 // Interactive Touch Swipe Gestures for Half-Sheet (68vh) <-> Full-Screen (100vh)
 (function initPdpDrawerGestures() {
   let startY = 0;
+  let startedInHandle = false;
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#pdp-handle-zone')) {
+      const sheet = document.getElementById('pdp-sheet');
+      if (sheet) sheet.classList.add('expanded');
+    }
+  });
+
   document.addEventListener('touchstart', (e) => {
     const sheet = document.getElementById('pdp-sheet');
     if (!sheet || !document.getElementById('product-detail-page').classList.contains('open')) return;
     startY = e.touches[0].clientY;
+    startedInHandle = Boolean(e.target.closest('#pdp-handle-zone'));
   }, { passive: true });
 
   document.addEventListener('touchend', (e) => {
@@ -604,13 +614,11 @@ function closeProductPage() {
     if (!sheet || !document.getElementById('product-detail-page').classList.contains('open')) return;
 
     const endY = e.changedTouches[0].clientY;
-    const diffY = startY - endY; // Positive = Swipe Up, Negative = Swipe Down
+    const diffY = startY - endY;
 
-    if (diffY > 45 && !sheet.classList.contains('expanded')) {
-      // Swipe Up -> Expand to Full-Screen (100vh) & Reveal Down-Arrow Header
+    if (diffY > 35 && !sheet.classList.contains('expanded')) {
       sheet.classList.add('expanded');
-    } else if (diffY < -65 && body && body.scrollTop <= 5) {
-      // Swipe Down at Top -> Collapse or Close
+    } else if (diffY < -65 && (startedInHandle || (body && body.scrollTop <= 2))) {
       if (sheet.classList.contains('expanded')) {
         sheet.classList.remove('expanded');
       } else {
@@ -619,7 +627,6 @@ function closeProductPage() {
     }
   }, { passive: true });
 })();
-
 
 function openCartCheckout() { if (!cart.length) return; checkoutItems = [...cart]; openCheckoutModal(); }
 function openCheckoutModal() {
