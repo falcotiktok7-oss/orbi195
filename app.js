@@ -605,7 +605,6 @@ function openProductPage(item) {
     const totalReal = galleryImgs.length;
     let settleTimer = null;
 
-    // Start on real Slide 1 (index 1 in loopSlides) without animation
     requestAnimationFrame(() => {
       track.style.scrollBehavior = 'auto';
       track.scrollLeft = track.clientWidth;
@@ -818,8 +817,80 @@ function closeEditProfileModal() { document.getElementById('edit-profile-modal')
 
 document.getElementById('edit-profile-form').addEventListener('submit', (e) => {
   e.preventDefault();
-  localStorage.setItem(PROFILE_KEY, JSON.stringify({
+    localStorage.setItem(PROFILE_KEY, JSON.stringify({
     name: document.getElementById('prof-input-name').value.trim(),
     phone: document.getElementById('prof-input-phone').value.trim(),
     email: document.getElementById('prof-input-email').value.trim(),
-    address: document.getElementById('prof-input-add
+    address: document.getElementById('prof-input-address').value.trim()
+  }));
+  loadUserProfile();
+  closeEditProfileModal();
+});
+
+function renderOrders() {
+  const listEl = document.getElementById('orders-list');
+  const emptyEl = document.getElementById('orders-empty');
+  const badge = document.getElementById('profile-order-count');
+  const orders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
+  if (badge) badge.textContent = orders.length;
+  if (!listEl) return;
+  if (!orders.length) { listEl.innerHTML = ''; if (emptyEl) emptyEl.style.display = 'block'; return; }
+  if (emptyEl) emptyEl.style.display = 'none';
+  listEl.innerHTML = orders.map(o =>
+    '<div class="cat-card" style="margin-bottom:10px;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
+        '<span class="pin-origin">' + o.id + '</span>' +
+        '<span style="font-size:10px;font-weight:700;color:#16A34A;">' + o.status + '</span>' +
+      '</div>' +
+      '<div style="font-size:13px;font-weight:700;color:#0D0E12;margin-bottom:3px;">' + o.items.map(i => i.title).join(', ') + '</div>' +
+      '<div style="font-size:11px;color:#686B78;">Deliver to: ' + o.name + ' (' + o.address + ') • ' + o.date + '</div>' +
+    '</div>'
+  ).join('');
+}
+
+function openOrdersPage() { renderOrders(); document.getElementById('orders-full-page').classList.add('open'); }
+function closeOrdersPage() { document.getElementById('orders-full-page').classList.remove('open'); }
+
+function handleUserLogout() {
+  if (!confirm('Are you sure you want to logout?')) return;
+  localStorage.removeItem(PROFILE_KEY);
+  loadUserProfile();
+  switchTab('home');
+}
+
+document.addEventListener('click', (e) => {
+  const catNav = e.target.closest('.nav-item[data-tab="categories"]');
+  if (catNav) {
+    resetExploreCollections();
+    return;
+  }
+
+  const card = e.target.closest('#tab-categories .cat-card');
+  if (!card) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+
+  const titleEl = card.querySelector('.pin-title');
+  const label = titleEl ? titleEl.textContent.trim() : '';
+  const map = {
+    'Smartphones': 'smartphones',
+    'Laptops': 'laptops',
+    'Luxury Watches': 'mens-watches',
+    'Designer Bags': 'womens-bags',
+    'Sneakers & Shoes': 'mens-shoes',
+    'Sunglasses': 'sunglasses',
+    'Fragrances': 'fragrances',
+    'Home Decor': 'home-decoration'
+  };
+  if (map[label]) filterCategory(map[label], label);
+}, true);
+
+const homeSecHeader = document.querySelector('#tab-home .section-header');
+if (homeSecHeader) {
+  homeSecHeader.style.cursor = 'pointer';
+  homeSecHeader.addEventListener('click', () => {
+    currentQuery = '';
+    currentCategory = '';
+    loadProducts(true);
+  });
+}
