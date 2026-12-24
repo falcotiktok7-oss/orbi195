@@ -62,9 +62,9 @@ header.header-hidden {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: linear-gradient(135deg, rgba(254, 249, 195, 0.85) 0%, rgba(254, 240, 138, 0.55) 100%) !important;
-  border: 1px solid rgba(234, 179, 8, 0.32) !important;
-  box-shadow: 0 3px 10px rgba(62, 20, 15, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(253, 246, 227, 0.75) 100%) !important;
+  border: 1px solid rgba(92, 29, 22, 0.16) !important;
+  box-shadow: 0 3px 10px rgba(62, 20, 15, 0.08), inset 0 1px 0 #FFFFFF !important;
   color: #3E140F !important;
   display: flex;
   align-items: center;
