@@ -526,6 +526,9 @@ function openProductPage(item) {
   const galleryImgs = (item.images && item.images.length > 0) ? item.images : [item.image];
   const similar = allLoadedProducts.filter(p => p.id !== item.id && p.category === item.category).slice(0, 4);
   const body = document.getElementById('pdp-scroll-body');
+  const sheet = document.getElementById('pdp-sheet');
+
+  if (sheet) sheet.classList.remove('expanded');
 
   let simHtml = '';
   if (similar.length > 0) {
@@ -550,7 +553,7 @@ function openProductPage(item) {
         '<span class="pdp-rating-pill">' + (item.rating || '4.8') + ' ★ Verified</span>' +
       '</div>' +
       '<h1 style="font-size:19px;font-weight:800;color:#0D0E12;line-height:1.3;margin-bottom:8px;">' + item.title + '</h1>' +
-      '<div style="font-size:24px;font-weight:900;color:#2563EB;margin-bottom:14px;">' + item.price + '</div>' +
+      '<div style="font-size:24px;font-weight:900;color:#3E140F;margin-bottom:14px;">' + item.price + '</div>' +
       '<div style="margin-bottom:16px;">' +
         '<div style="font-size:11px;font-weight:800;color:#686B78;letter-spacing:0.8px;text-transform:uppercase;">Select Edition / Option</div>' +
         '<div class="pdp-variant-row">' +
@@ -559,8 +562,8 @@ function openProductPage(item) {
           '<button type="button" class="pdp-variant-chip" onclick="selectPdpVariant(this, \'Limited Black\')">Limited Black</button>' +
         '</div>' +
       '</div>' +
-      '<div style="padding:12px;background:#F8F9FB;border-radius:14px;margin-bottom:16px;">' +
-        '<div style="font-size:12px;font-weight:700;color:#0D0E12;margin-bottom:4px;">Product Highlights</div>' +
+      '<div style="padding:12px;background:rgba(92,29,22,0.045);border:1px solid rgba(92,29,22,0.08);border-radius:16px;margin-bottom:16px;">' +
+        '<div style="font-size:12px;font-weight:700;color:#3E140F;margin-bottom:4px;">Product Highlights</div>' +
         '<p style="font-size:12.5px;color:#4B5563;line-height:1.5;">' + (item.description || 'Verified global direct dispatch with worldwide end-to-end tracking & buyer protection.') + '</p>' +
       '</div>' +
       simHtml +
@@ -579,7 +582,44 @@ function openProductPage(item) {
   document.getElementById('product-detail-page').classList.add('open');
 }
 
-function closeProductPage() { document.getElementById('product-detail-page').classList.remove('open'); }
+function closeProductPage() {
+  const page = document.getElementById('product-detail-page');
+  const sheet = document.getElementById('pdp-sheet');
+  if (page) page.classList.remove('open');
+  if (sheet) setTimeout(() => sheet.classList.remove('expanded'), 360);
+}
+
+// Interactive Touch Swipe Gestures for Half-Sheet (68vh) <-> Full-Screen (100vh)
+(function initPdpDrawerGestures() {
+  let startY = 0;
+  document.addEventListener('touchstart', (e) => {
+    const sheet = document.getElementById('pdp-sheet');
+    if (!sheet || !document.getElementById('product-detail-page').classList.contains('open')) return;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+
+  document.addEventListener('touchend', (e) => {
+    const sheet = document.getElementById('pdp-sheet');
+    const body = document.getElementById('pdp-scroll-body');
+    if (!sheet || !document.getElementById('product-detail-page').classList.contains('open')) return;
+
+    const endY = e.changedTouches[0].clientY;
+    const diffY = startY - endY; // Positive = Swipe Up, Negative = Swipe Down
+
+    if (diffY > 45 && !sheet.classList.contains('expanded')) {
+      // Swipe Up -> Expand to Full-Screen (100vh) & Reveal Down-Arrow Header
+      sheet.classList.add('expanded');
+    } else if (diffY < -65 && body && body.scrollTop <= 5) {
+      // Swipe Down at Top -> Collapse or Close
+      if (sheet.classList.contains('expanded')) {
+        sheet.classList.remove('expanded');
+      } else {
+        closeProductPage();
+      }
+    }
+  }, { passive: true });
+})();
+
 
 function openCartCheckout() { if (!cart.length) return; checkoutItems = [...cart]; openCheckoutModal(); }
 function openCheckoutModal() {
