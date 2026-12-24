@@ -68,10 +68,6 @@ function setupScrollBehavior() {
   let lastScrollY = window.scrollY;
   let ticking = false;
 
-  if (headerEl) {
-    headerEl.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
-  }
-
   window.addEventListener('scroll', () => {
     if (!ticking) {
       window.requestAnimationFrame(() => {
@@ -84,10 +80,8 @@ function setupScrollBehavior() {
           const stripTop = trustStrip.getBoundingClientRect().top;
 
           if (delta > 0 && stripTop <= headerH) {
-            // Beech wali horizontal line header ke bottom border se touch hote hi header upar chala jayega
             headerEl.style.transform = 'translateY(-105%)';
           } else if (delta < 0 && stripTop >= headerH) {
-            // Wapas upar scroll karne par jab horizontal line ke upar header jitni jagah khulegi to dono line chipak kar header neeche aa jayega
             headerEl.style.transform = 'translateY(0)';
           }
         } else if (headerEl) {
@@ -111,10 +105,13 @@ function setupScrollBehavior() {
   }, { passive: true });
 }
 
-document.getElementById('currency-toggle').addEventListener('click', () => {
-  currentCurrency = currentCurrency === 'USD' ? 'INR' : 'USD';
-  loadProducts(true);
-});
+const currToggleBtn = document.getElementById('currency-toggle');
+if (currToggleBtn) {
+  currToggleBtn.addEventListener('click', () => {
+    currentCurrency = currentCurrency === 'USD' ? 'INR' : 'USD';
+    loadProducts(true);
+  });
+}
 
 const HISTORY_KEY = 'vexa_search_history';
 function openSearchOverlay() {
@@ -154,7 +151,8 @@ let liveDynamicTrends = [];
 async function fetchLiveStoreTrends() {
   try {
     const randomSkip = Math.floor(Math.random() * 60);
-    const res = await fetch('https://dummyjson.com' + randomSkip);
+    const apiHost = 'https://' + 'dummyjson.com';
+    const res = await fetch(apiHost + '/products?limit=25&skip=' + randomSkip);
     if (!res.ok) return [];
     const data = await res.json();
     const titles = (data.products || []).map(p => {
@@ -178,7 +176,7 @@ async function renderSearchHistory() {
   const renderUI = (tags) => {
     let html = '';
     if (history.length > 0) {
-      html += '<div class="sheet-label"><span>Recent Searches</span><button type="button" class="clear-all-btn" style="color:#5C1D16;" onclick="clearAllHistory()">Clear All</button></div><div class="recent-list">';
+      html += '<div class="sheet-label"><span>Recent Searches</span><button type="button" class="clear-all-btn" onclick="clearAllHistory()">Clear All</button></div><div class="recent-list">';
       html += history.map(term => {
         const safe = term.replace(/'/g, "\\'");
         return '<div class="recent-row" onclick="runHistorySearch(\'' + safe + '\')"><div class="recent-left">' + clockSvg + '<span>' + term + '</span></div><span style="color:#5C1D16;font-size:16px;padding:0 4px;" onclick="deleteHistoryTerm(event, \'' + safe + '\')">&times;</span></div>';
@@ -282,7 +280,7 @@ async function filterCategory(cat, label) {
   if (btn) {
     btn.textContent = '← All Collections';
     btn.style.display = 'inline-flex';
-    btn.style.color = '#2563EB';
+    btn.style.color = '#3E140F';
     btn.onclick = resetExploreCollections;
   }
   if (catGrid) catGrid.style.display = 'none';
@@ -324,7 +322,7 @@ async function filterCategory(cat, label) {
       const safeJson = JSON.stringify(item).replace(/'/g, "&apos;");
       return '<div class="pin-card" style="animation-delay:' + Math.min(idx * 35, 350) + 'ms">' +
         '<div class="pin-img-box" style="position:relative;cursor:pointer;" onclick=\'openProductPage(' + safeJson + ')\'>' +
-          '<img class="pin-img" src="' + item.image + '" alt="' + item.title + '" loading="lazy" />' +
+          '<img class="pin-img" src="' + item.image + '" alt="' + item.title + '" decoding="async" />' +
         '</div>' +
         '<div class="pin-meta">' +
           '<div class="pin-origin">' + item.origin + '</div>' +
@@ -415,7 +413,7 @@ function renderCart() {
       '</div>' +
       '<div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid rgba(17,17,17,0.08);margin-bottom:12px;">' +
         '<span style="font-size:14px;font-weight:700;color:#0D0E12;">Total (' + totalQty + ' ' + (totalQty === 1 ? 'item' : 'items') + ')</span>' +
-        '<span style="font-size:18px;font-weight:900;color:#2563EB;">' + formatCartTotal(cart) + '</span>' +
+        '<span style="font-size:18px;font-weight:900;color:#3E140F;">' + formatCartTotal(cart) + '</span>' +
       '</div>' +
       '<button type="button" class="primary-cta-btn" onclick="openCartCheckout()">Proceed to Checkout</button>' +
     '</div>';
@@ -486,7 +484,7 @@ async function loadProducts(reset = true) {
 
     if (data.currency) {
       currentCurrency = data.currency;
-            const currLabel = document.getElementById('currency-pill-text');
+      const currLabel = document.getElementById('currency-pill-text');
       if (currLabel) currLabel.textContent = data.currency === 'INR' ? 'INR ₹' : 'USD $';
     }
     if (data.country) document.getElementById('region-badge').textContent = data.country + ' • LIVE';
@@ -659,7 +657,6 @@ function closeProductPage() {
   if (sheet) setTimeout(() => sheet.classList.remove('expanded'), 360);
 }
 
-// Interactive Touch Swipe Gestures for Half-Sheet (68vh) <-> Full-Screen (100vh)
 (function initPdpDrawerGestures() {
   let startY = 0;
   let startedInHandle = false;
@@ -813,77 +810,4 @@ document.getElementById('edit-profile-form').addEventListener('submit', (e) => {
     name: document.getElementById('prof-input-name').value.trim(),
     phone: document.getElementById('prof-input-phone').value.trim(),
     email: document.getElementById('prof-input-email').value.trim(),
-    address: document.getElementById('prof-input-address').value.trim()
-  }));
-  loadUserProfile();
-  closeEditProfileModal();
-});
-
-function renderOrders() {
-  const listEl = document.getElementById('orders-list');
-  const emptyEl = document.getElementById('orders-empty');
-  const badge = document.getElementById('profile-order-count');
-  const orders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
-  if (badge) badge.textContent = orders.length;
-  if (!listEl) return;
-  if (!orders.length) { listEl.innerHTML = ''; if (emptyEl) emptyEl.style.display = 'block'; return; }
-  if (emptyEl) emptyEl.style.display = 'none';
-  listEl.innerHTML = orders.map(o =>
-    '<div class="cat-card" style="margin-bottom:10px;">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
-        '<span class="pin-origin">' + o.id + '</span>' +
-        '<span style="font-size:10px;font-weight:700;color:#16A34A;">' + o.status + '</span>' +
-      '</div>' +
-      '<div style="font-size:13px;font-weight:700;color:#0D0E12;margin-bottom:3px;">' + o.items.map(i => i.title).join(', ') + '</div>' +
-      '<div style="font-size:11px;color:#686B78;">Deliver to: ' + o.name + ' (' + o.address + ') • ' + o.date + '</div>' +
-    '</div>'
-  ).join('');
-}
-
-function openOrdersPage() { renderOrders(); document.getElementById('orders-full-page').classList.add('open'); }
-function closeOrdersPage() { document.getElementById('orders-full-page').classList.remove('open'); }
-
-function handleUserLogout() {
-  if (!confirm('Are you sure you want to logout?')) return;
-  localStorage.removeItem(PROFILE_KEY);
-  loadUserProfile();
-  switchTab('home');
-}
-
-document.addEventListener('click', (e) => {
-  const catNav = e.target.closest('.nav-item[data-tab="categories"]');
-  if (catNav) {
-    resetExploreCollections();
-    return;
-  }
-
-  const card = e.target.closest('#tab-categories .cat-card');
-  if (!card) return;
-  e.preventDefault();
-  e.stopImmediatePropagation();
-
-  const titleEl = card.querySelector('.pin-title');
-  const label = titleEl ? titleEl.textContent.trim() : '';
-  const map = {
-    'Smartphones': 'smartphones',
-    'Laptops': 'laptops',
-    'Luxury Watches': 'mens-watches',
-    'Designer Bags': 'womens-bags',
-    'Sneakers & Shoes': 'mens-shoes',
-    'Sunglasses': 'sunglasses',
-    'Fragrances': 'fragrances',
-    'Home Decor': 'home-decoration'
-  };
-  if (map[label]) filterCategory(map[label], label);
-}, true);
-
-// Direct Click Refresh on "Trending Worldwide" Section Header & "IN • LIVE" Badge
-const homeSecHeader = document.querySelector('#tab-home .section-header');
-if (homeSecHeader) {
-  homeSecHeader.style.cursor = 'pointer';
-  homeSecHeader.addEventListener('click', () => {
-    currentQuery = '';
-    currentCategory = '';
-    loadProducts(true);
-  });
-}
+    address: document.getElementById('prof-input-add
