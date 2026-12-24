@@ -496,8 +496,9 @@ header.header-hidden {
   gap: 6px;
   padding: 7px 13px;
   border-radius: 999px;
-  background: linear-gradient(135deg, rgba(92, 29, 22, 0.07) 0%, rgba(253, 230, 138, 0.25) 100%);
-  border: 1px solid rgba(92, 29, 22, 0.18);
+  background: #FFFFFF !important;
+  border: 1px solid rgba(92, 29, 22, 0.16);
+  box-shadow: 0 2px 8px rgba(62, 20, 15, 0.04);
   color: #3E140F;
   font-size: 12px;
   font-weight: 700;
