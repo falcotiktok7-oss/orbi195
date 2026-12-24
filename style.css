@@ -540,29 +540,196 @@ header.header-hidden {
   border-radius: 14px; background: #F2F3F7; color: #0D0E12; font-size: 14px; font-weight: 700; cursor: pointer;
 }
 
-.pdp-screen {
-  position: fixed; inset: 0; z-index: 960; background: #FFFFFF;
-  display: flex; flex-direction: column; transform: translateX(100%);
-  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none;
+/* =========================================================================
+   BOTTOM-TO-TOP LIQUID-GLASS PRODUCT DRAWER (68vh -> 100vh EXPANDABLE)
+   ========================================================================= */
+.pdp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 350;
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0.36s ease;
 }
-.pdp-screen.open { transform: translateX(0); pointer-events: auto; }
-.pdp-topbar {
-  display: flex; align-items: center; justify-content: space-between; padding: 12px 16px;
-  background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(17, 17, 17, 0.08); flex-shrink: 0;
+
+.pdp-overlay.open {
+  pointer-events: auto;
+  visibility: visible;
 }
-.pdp-top-title { font-size: 14px; font-weight: 800; color: #0D0E12; }
-.pdp-body { flex: 1; overflow-y: auto; padding-bottom: 24px; }
-.pdp-gallery { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; background: #F4F5F8; scrollbar-width: none; }
+
+.pdp-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(13, 14, 18, 0.42);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.34s ease;
+}
+
+.pdp-overlay.open .pdp-backdrop {
+  opacity: 1;
+}
+
+.pdp-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 68vh;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border-top: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -14px 40px rgba(13, 14, 18, 0.22), inset 0 1px 0 #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  transform: translateY(105%);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), height 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.32s ease;
+  overflow: hidden;
+}
+
+.pdp-overlay.open .pdp-sheet {
+  transform: translateY(0);
+}
+
+/* Full-Screen Expanded State (100vh) */
+.pdp-sheet.expanded {
+  height: 100vh;
+  border-radius: 0;
+}
+
+/* Top Drag Handle Pill (Half-Sheet Mode) */
+.pdp-handle-zone {
+  padding: 12px 0 8px 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: grab;
+  flex-shrink: 0;
+  touch-action: none;
+}
+
+.pdp-drag-pill {
+  width: 44px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(92, 29, 22, 0.28);
+}
+
+.pdp-sheet.expanded .pdp-handle-zone {
+  display: none;
+}
+
+/* Full-Screen Top Header (Hidden Until Expanded) */
+.pdp-header {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(22px);
+  border-bottom: 1px solid rgba(92, 29, 22, 0.08);
+  flex-shrink: 0;
+}
+
+.pdp-sheet.expanded .pdp-header {
+  display: flex;
+}
+
+.pdp-scroll-body {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 18px;
+}
+
+/* Chocolate-Gold Rating & Variant Chips */
+.pdp-rating-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(92, 29, 22, 0.08) 0%, rgba(253, 230, 138, 0.35) 100%);
+  border: 1px solid rgba(92, 29, 22, 0.16);
+  color: #5C1D16 !important;
+}
+
+.pdp-variant-chip {
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(13, 14, 18, 0.12);
+  font-size: 12px;
+  font-weight: 700;
+  color: #374151;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.pdp-variant-chip.active {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(253, 246, 227, 0.85) 100%) !important;
+  border: 1.5px solid #5C1D16 !important;
+  color: #3E140F !important;
+  box-shadow: 0 4px 12px rgba(92, 29, 22, 0.1);
+}
+
+/* Sticky Liquid-Glass Bottom Bar & Fully Rounded Pill Buttons */
+.pdp-bottom-bar {
+  display: flex;
+  gap: 10px;
+  padding: 12px 16px calc(14px + env(safe-area-inset-bottom)) 16px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-top: 1px solid rgba(92, 29, 22, 0.08);
+  flex-shrink: 0;
+}
+
+.pdp-btn-cart {
+  flex: 1;
+  height: 48px;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(253, 246, 227, 0.85) 100%) !important;
+  backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(92, 29, 22, 0.25) !important;
+  box-shadow: 0 6px 18px rgba(62, 20, 15, 0.08), inset 0 1px 0 #FFFFFF;
+  color: #3E140F !important;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.pdp-btn-cart:active {
+  transform: scale(0.96);
+}
+
+.pdp-btn-buy {
+  flex: 1.15;
+  height: 48px;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #0D0E12 0%, #2B1310 60%, #4A1912 100%) !important;
+  border: 1px solid rgba(251, 191, 36, 0.42) !important;
+  box-shadow: 0 10px 24px rgba(62, 20, 15, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  color: #FDE047 !important;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.pdp-btn-buy:active {
+  transform: scale(0.96);
+}
+
+.pdp-gallery { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; background: radial-gradient(circle at center, #FFFFFF 0%, #F4F6FA 100%); }
 .pdp-gallery::-webkit-scrollbar { display: none; }
-.pdp-slide { flex: 0 0 100%; scroll-snap-align: center; height: 340px; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.pdp-slide { flex: 0 0 100%; scroll-snap-align: center; height: 290px; display: flex; align-items: center; justify-content: center; padding: 16px; }
 .pdp-slide img { max-width: 100%; max-height: 100%; object-fit: contain; }
-.pdp-info-box { padding: 18px 16px; }
-.pdp-rating-pill { display: inline-flex; align-items: center; gap: 5px; background: rgba(37, 99, 235, 0.09); color: #2563EB; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+.pdp-info-box { padding: 16px; }
 .pdp-variant-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.pdp-variant-chip { padding: 7px 14px; border-radius: 10px; border: 1.5px solid rgba(17, 17, 17, 0.12); background: #FFFFFF; font-size: 12px; font-weight: 700; color: #0D0E12; cursor: pointer; }
-.pdp-variant-chip.active { border-color: #2563EB; background: rgba(37, 99, 235, 0.08); color: #2563EB; }
-.pdp-sticky-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 16px 18px 16px; background: #FFFFFF; border-top: 1px solid rgba(17, 17, 17, 0.08); flex-shrink: 0; }
 
 .profile-menu-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
 .profile-menu-row { background: #FFFFFF; border: 1px solid rgba(17, 17, 17, 0.08); border-radius: 16px; padding: 13px 14px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
