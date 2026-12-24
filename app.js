@@ -558,7 +558,7 @@ function openProductPage(item) {
   const filmstripHtml = galleryImgs.length > 1
     ? '<div style="display:flex;justify-content:center;"><div class="pdp-filmstrip-dock">' +
         galleryImgs.map((src, i) =>
-          '<button type="button" class="pdp-thumb-node' + (i === 0 ? ' active' : '') + '" data-slide-idx="' + i + '"><img src="' + src + '" alt="View ' + (i + 1) + '" /></button>'
+          '<button type="button" class="pdp-thumb-node' + (i === 0 ? ' active' : '') + '" data-slide-idx="' + i + '"><img src="' + src + '" alt="" /></button>'
         ).join('') +
       '</div></div>'
     : '';
