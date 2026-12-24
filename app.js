@@ -1,3 +1,5 @@
+alert("Live Update Test");
+
 let currentCurrency = '';
 let currentCategory = '';
 let currentQuery = '';
