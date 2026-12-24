@@ -555,12 +555,12 @@ function openProductPage(item) {
       }).join('') + '</div>';
   }
 
-  const filmstripHtml = galleryImgs.length > 1
-    ? '<div style="display:flex;justify-content:center;"><div class="pdp-filmstrip-dock">' +
-        galleryImgs.map((src, i) =>
-          '<button type="button" class="pdp-thumb-node' + (i === 0 ? ' active' : '') + '" data-slide-idx="' + i + '"><img src="' + src + '" alt="" /></button>'
+  const dotsHtml = galleryImgs.length > 1
+    ? '<div class="pdp-dots-row">' +
+        galleryImgs.map((_, i) =>
+          '<button type="button" class="pdp-dot' + (i === 0 ? ' active' : '') + '" data-slide-idx="' + i + '" aria-label="Slide ' + (i + 1) + '"></button>'
         ).join('') +
-      '</div></div>'
+      '</div>'
     : '';
 
   body.innerHTML =
@@ -568,8 +568,8 @@ function openProductPage(item) {
       '<div id="pdp-gallery-track" class="pdp-gallery">' +
         galleryImgs.map((src, i) => '<div class="pdp-slide' + (i === 0 ? ' active-slide' : '') + '"><img src="' + src + '" alt="' + item.title + '" /></div>').join('') +
       '</div>' +
+      dotsHtml +
     '</div>' +
-    filmstripHtml +
     '<div class="pdp-info-box">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
         '<span class="pin-origin" style="margin:0;">' + item.origin + '</span>' +
@@ -595,17 +595,17 @@ function openProductPage(item) {
   const track = document.getElementById('pdp-gallery-track');
   if (track && galleryImgs.length > 1) {
     const slides = track.querySelectorAll('.pdp-slide');
-    const thumbs = body.querySelectorAll('.pdp-thumb-node');
+    const dots = body.querySelectorAll('.pdp-dot');
     let activeIndex = 0;
     let swipeStartX = 0;
 
     const syncActiveSlide = (idx) => {
       activeIndex = idx;
       slides.forEach((s, i) => s.classList.toggle('active-slide', i === idx));
-      thumbs.forEach((t, i) => t.classList.toggle('active', i === idx));
+      dots.forEach((d, i) => d.classList.toggle('active', i === idx));
     };
 
-    thumbs.forEach(btn => {
+    dots.forEach(btn => {
       btn.addEventListener('click', () => {
         const idx = Number(btn.dataset.slideIdx);
         const w = track.clientWidth || 1;
@@ -629,10 +629,12 @@ function openProductPage(item) {
     track.addEventListener('touchend', (e) => {
       const diffX = swipeStartX - e.changedTouches[0].clientX;
       const w = track.clientWidth || 1;
-      if (diffX > 45 && activeIndex === galleryImgs.length - 1) {
+      if (diffX > 40 && activeIndex === galleryImgs.length - 1) {
         track.scrollTo({ left: 0, behavior: 'smooth' });
-      } else if (diffX < -45 && activeIndex === 0) {
+        syncActiveSlide(0);
+      } else if (diffX < -40 && activeIndex === 0) {
         track.scrollTo({ left: w * (galleryImgs.length - 1), behavior: 'smooth' });
+        syncActiveSlide(galleryImgs.length - 1);
       }
     }, { passive: true });
   }
