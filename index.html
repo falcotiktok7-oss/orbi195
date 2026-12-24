@@ -345,28 +345,44 @@
   <!-- ORDER SUCCESS OVERLAY -->
   <div id="order-success-screen" class="success-overlay"></div>
 
-  <!-- FULL-SCREEN NATIVE PRODUCT DETAIL PAGE -->
-  <div id="product-detail-page" class="pdp-screen">
-    <div class="pdp-topbar">
-      <button type="button" class="icon-btn" onclick="closeProductPage()" aria-label="Back">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-      </button>
-      <span class="pdp-top-title">Product Details</span>
-     <button type="button" class="icon-btn" onclick="switchTab('cart'); closeProductPage();" aria-label="Cart">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M5 4h2l1.2 4" />
-          <path d="M4.5 8h16.5l-1.7 7a2.5 2.5 0 0 1-2.4 1.9H9.5a2 2 0 0 0 0 4h10.5" />
-          <line x1="6.5" y1="11" x2="11.5" y2="11" />
-          <line x1="4.5" y1="14" x2="9.5" y2="14" />
-          <circle cx="9.8" cy="21" r="1.6" />
-          <circle cx="17.8" cy="21" r="1.6" />
-        </svg>
-      </button>
-    </div>
-    <div id="pdp-scroll-body" class="pdp-body"></div>
-    <div class="pdp-sticky-bar">
-      <button type="button" class="secondary-cta-btn" id="pdp-add-cart-btn">Add to Cart</button>
-      <button type="button" class="primary-cta-btn" style="margin-top:0;" id="pdp-buy-now-btn">Buy Now</button>
+  <!-- INTERACTIVE BOTTOM-TO-TOP PRODUCT SHEET (68vh HALF -> SWIPE UP 100vh FULL) -->
+  <div id="product-detail-page" class="pdp-overlay">
+    <div class="pdp-backdrop" onclick="closeProductPage()"></div>
+    <div id="pdp-sheet" class="pdp-sheet">
+      <!-- Top Drag Handle Pill (Visible in Half-Sheet Mode) -->
+      <div id="pdp-handle-zone" class="pdp-handle-zone">
+        <div class="pdp-drag-pill"></div>
+      </div>
+
+      <!-- Full-Screen Header (Appears Automatically When Expanded to 100vh) -->
+      <div id="pdp-full-header" class="pdp-header">
+        <button type="button" class="icon-btn" onclick="closeProductPage()" aria-label="Close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v13" />
+            <path d="M6 12l6 6 6-6" />
+          </svg>
+        </button>
+        <span style="font-size:13px;font-weight:800;letter-spacing:0.3px;color:#3E140F;">Product Details</span>
+        <button type="button" class="icon-btn" onclick="switchTab('cart'); closeProductPage();" aria-label="Cart">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 4h2l1.2 4" />
+            <path d="M4.5 8h16.5l-1.7 7a2.5 2.5 0 0 1-2.4 1.9H9.5a2 2 0 0 0 0 4h10.5" />
+            <line x1="6.5" y1="11" x2="11.5" y2="11" />
+            <line x1="4.5" y1="14" x2="9.5" y2="14" />
+            <circle cx="9.8" cy="21" r="1.6" />
+            <circle cx="17.8" cy="21" r="1.6" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Scrollable Product Content -->
+      <div id="pdp-scroll-body" class="pdp-scroll-body"></div>
+
+      <!-- Sticky Liquid-Glass Bottom Action Bar -->
+      <div class="pdp-bottom-bar">
+        <button type="button" id="pdp-add-cart-btn" class="pdp-btn-cart">Add to Cart</button>
+        <button type="button" id="pdp-buy-now-btn" class="pdp-btn-buy">Buy Now</button>
+      </div>
     </div>
   </div>
 
