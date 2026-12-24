@@ -148,43 +148,60 @@ function runHistorySearch(term) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
   loadProducts(true);
 }
-let dynamicTrendPool = [
-  'iPhone 16 Pro', 'Smart Watch', 'Wireless Earbuds', 'Sports Sneakers',
-  'Luxury Perfume', 'MacBook Pro', 'Aviator Sunglasses', 'Designer Handbag',
-  'Running Shoes', 'Mechanical Watch', 'Gaming Laptop', 'Wireless Speaker',
-  'Leather Wallet', 'Face Serum', 'Chronograph Watch', 'Minimalist Lamp'
-];
+
+let liveDynamicTrends = [];
+
+async function fetchLiveStoreTrends() {
+  try {
+    const randomSkip = Math.floor(Math.random() * 60);
+    const res = await fetch('https://dummyjson.com' + randomSkip);
+    if (!res.ok) return [];
+    const data = await res.json();
+    const titles = (data.products || []).map(p => {
+      const words = (p.title || '').split(' ');
+      return words.length > 2 ? words.slice(0, 2).join(' ') : p.title;
+    }).filter(t => t && t.length >= 4 && t.length <= 18);
+    return Array.from(new Set(titles));
+  } catch (e) {
+    return [];
+  }
+}
 
 async function renderSearchHistory() {
   const body = document.getElementById('search-history-body');
   if (!body) return;
   const history = getSearchHistory();
+  const badgeText = (document.getElementById('region-badge')?.textContent || 'IN').split('•')[0].trim().toUpperCase();
   const clockSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5C1D16" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>';
   const trendSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>';
 
-  const pickLiveTrends = () => {
-    const liveTitles = (allLoadedProducts || [])
-      .map(p => p.title.split(' ').slice(0, 2).join(' '))
-      .filter(t => t.length >= 4 && t.length <= 18);
-    const combined = Array.from(new Set([...liveTitles, ...dynamicTrendPool]));
-    return combined.sort(() => Math.random() - 0.5).slice(0, 7);
+  const renderUI = (tags) => {
+    let html = '';
+    if (history.length > 0) {
+      html += '<div class="sheet-label"><span>Recent Searches</span><button type="button" class="clear-all-btn" style="color:#5C1D16;" onclick="clearAllHistory()">Clear All</button></div><div class="recent-list">';
+      html += history.map(term => {
+        const safe = term.replace(/'/g, "\\'");
+        return '<div class="recent-row" onclick="runHistorySearch(\'' + safe + '\')"><div class="recent-left">' + clockSvg + '<span>' + term + '</span></div><span style="color:#5C1D16;font-size:16px;padding:0 4px;" onclick="deleteHistoryTerm(event, \'' + safe + '\')">&times;</span></div>';
+      }).join('');
+      html += '</div>';
+    }
+    if (tags.length > 0) {
+      html += '<div class="sheet-label"><span>Trending in ' + badgeText + '</span></div><div class="trending-wrap">';
+      html += tags.slice(0, 7).map(t => '<div class="trend-tag" onclick="runHistorySearch(\'' + t.replace(/'/g, "\\'") + '\')">' + trendSvg + '<span>' + t + '</span></div>').join('');
+      html += '</div>';
+    }
+    body.innerHTML = html;
   };
 
-  let html = '';
-  if (history.length > 0) {
-    html += '<div class="sheet-label"><span>Recent Searches</span><button type="button" class="clear-all-btn" style="color:#5C1D16;" onclick="clearAllHistory()">Clear All</button></div><div class="recent-list">';
-    html += history.map(term => {
-      const safe = term.replace(/'/g, "\\'");
-      return '<div class="recent-row" onclick="runHistorySearch(\'' + safe + '\')"><div class="recent-left">' + clockSvg + '<span>' + term + '</span></div><span style="color:#5C1D16;font-size:16px;padding:0 4px;" onclick="deleteHistoryTerm(event, \'' + safe + '\')">&times;</span></div>';
-    }).join('');
-    html += '</div>';
+  if (liveDynamicTrends.length > 0) {
+    renderUI([...liveDynamicTrends].sort(() => Math.random() - 0.5));
   }
 
-  const freshTrends = pickLiveTrends();
-  html += '<div class="sheet-label"><span>Trending Now</span></div><div class="trending-wrap">';
-  html += freshTrends.map(t => '<div class="trend-tag" onclick="runHistorySearch(\'' + t.replace(/'/g, "\\'") + '\')">' + trendSvg + '<span>' + t + '</span></div>').join('');
-  html += '</div>';
-  body.innerHTML = html;
+  const fresh = await fetchLiveStoreTrends();
+  if (fresh.length > 0) {
+    liveDynamicTrends = fresh;
+    renderUI([...liveDynamicTrends].sort(() => Math.random() - 0.5));
+  }
 }
 
 document.getElementById('toggle-search').addEventListener('click', openSearchOverlay);
