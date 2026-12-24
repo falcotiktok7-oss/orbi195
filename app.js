@@ -536,11 +536,61 @@ function selectPdpVariant(el, val) {
   el.classList.add('active');
 }
 
+function getCategoryVariants(category, title) {
+  const cat = (category || '').toLowerCase();
+  const t = (title || '').toLowerCase();
+  if (cat.includes('shoe') || t.includes('sneaker')) return ['UK 7', 'UK 8', 'UK 9', 'UK 10'];
+  if (cat.includes('smartphone') || cat.includes('laptop')) return ['128GB', '256GB', '512GB'];
+  if (cat.includes('watch')) return ['40mm Classic', '44mm Chrono', 'Midnight Strap'];
+  if (cat.includes('fragrance') || t.includes('perfume')) return ['50ml EDP', '100ml Intense'];
+  if (cat.includes('sunglass')) return ['Polarized Black', 'Tortoise Gold'];
+  if (cat.includes('bag')) return ['Obsidian Black', 'Champagne Tan'];
+  if (cat.includes('mobile-accessories') || t.includes('charger') || t.includes('cable')) return ['USB-C Fast (20W)', 'Lightning Standard'];
+  return ['Classic Edition', 'Deluxe Pack'];
+}
+
+function getProductReviews(productId) {
+  const all = JSON.parse(localStorage.getItem('vexa_product_reviews') || '{}');
+  return all[productId] || [
+    { name: 'Aarav M.', rating: 5, text: 'Original factory-sealed quality, arrived safely with live global tracking.', photo: '' },
+    { name: 'Sophia K.', rating: 5, text: 'Premium finish and super fast dispatch. Totally worth it!', photo: '' }
+  ];
+}
+
+function submitProductReview(e, productId) {
+  e.preventDefault();
+  const name = document.getElementById('rev-user-name').value.trim() || 'Verified Buyer';
+  const text = document.getElementById('rev-user-text').value.trim();
+  const rating = Number(document.getElementById('rev-user-rating').value || 5);
+  const fileInput = document.getElementById('rev-user-photo');
+  if (!text) return;
+
+  const saveReview = (photoDataUrl) => {
+    const all = JSON.parse(localStorage.getItem('vexa_product_reviews') || '{}');
+    const list = getProductReviews(productId);
+    list.unshift({ name, rating, text, photo: photoDataUrl || '' });
+    all[productId] = list;
+    localStorage.setItem('vexa_product_reviews', JSON.stringify(all));
+    const currentItem = allLoadedProducts.find(p => p.id === productId);
+    if (currentItem) openProductPage(currentItem);
+  };
+
+  if (fileInput && fileInput.files && fileInput.files[0]) {
+    const reader = new FileReader();
+    reader.onload = (ev) => saveReview(ev.target.result);
+    reader.readAsDataURL(fileInput.files[0]);
+  } else {
+    saveReview('');
+  }
+}
+
 function openProductPage(item) {
-  selectedVariant = 'Standard';
+  const variants = getCategoryVariants(item.category, item.title);
+  selectedVariant = variants[0];
   const rawImgs = (item.images && item.images.length > 0) ? item.images : [item.image];
   const galleryImgs = rawImgs.slice(0, 5);
   const similar = allLoadedProducts.filter(p => p.id !== item.id && p.category === item.category).slice(0, 4);
+  const reviews = getProductReviews(item.id);
   const body = document.getElementById('pdp-scroll-body');
   const sheet = document.getElementById('pdp-sheet');
 
@@ -559,46 +609,66 @@ function openProductPage(item) {
   }
 
   const isLoop = galleryImgs.length > 1;
-  const loopSlides = isLoop
-    ? [galleryImgs[galleryImgs.length - 1], ...galleryImgs, galleryImgs[0]]
-    : galleryImgs;
-
+  const loopSlides = isLoop ? [galleryImgs[galleryImgs.length - 1], ...galleryImgs, galleryImgs[0]] : galleryImgs;
   const dotsHtml = isLoop
-    ? '<div class="pdp-dots-row">' +
-        galleryImgs.map((_, i) =>
-          '<button type="button" class="pdp-dot' + (i === 0 ? ' active' : '') + '" data-slide-idx="' + i + '" aria-label="Slide ' + (i + 1) + '"></button>'
-        ).join('') +
-      '</div>'
+    ? '<div class="pdp-dots-row">' + galleryImgs.map((_, i) => '<button type="button" class="pdp-dot' + (i === 0 ? ' active' : '') + '" data-slide-idx="' + i + '"></button>').join('') + '</div>'
     : '';
+
+  const variantsHtml = variants.map((v, i) =>
+    '<button type="button" class="pdp-variant-chip' + (i === 0 ? ' active' : '') + '" onclick="selectPdpVariant(this, \'' + v.replace(/'/g, "\\'") + '\')">' + v + '</button>'
+  ).join('');
+
+  const reviewsHtml = reviews.map(r =>
+    '<div class="review-card">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+        '<span style="font-size:12px;font-weight:800;color:#0D0E12;">' + r.name + ' <span style="font-size:10px;color:#16A34A;font-weight:700;">✓ Verified</span></span>' +
+        '<span class="gold-star">' + '★'.repeat(r.rating || 5) + '</span>' +
+      '</div>' +
+      '<p style="font-size:12px;color:#4B5563;margin-top:4px;line-height:1.45;">' + r.text + '</p>' +
+      (r.photo ? '<img src="' + r.photo + '" class="review-photo-thumb" alt="Buyer Photo" />' : '') +
+    '</div>'
+  ).join('');
 
   body.innerHTML =
     '<div class="pdp-gallery-wrap">' +
       '<div id="pdp-gallery-track" class="pdp-gallery">' +
-        loopSlides.map((src, i) => {
-          const isInitialActive = isLoop ? i === 1 : i === 0;
-          return '<div class="pdp-slide' + (isInitialActive ? ' active-slide' : '') + '"><img src="' + src + '" alt="' + item.title + '" /></div>';
-        }).join('') +
+        loopSlides.map((src, i) => '<div class="pdp-slide' + ((isLoop ? i === 1 : i === 0) ? ' active-slide' : '') + '"><img src="' + src + '" alt="' + item.title + '" /></div>').join('') +
       '</div>' +
       dotsHtml +
     '</div>' +
     '<div class="pdp-info-box">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
         '<span class="pin-origin" style="margin:0;">' + item.origin + '</span>' +
-        '<span class="pdp-rating-pill">' + (item.rating || '4.8') + ' ★ Verified</span>' +
+        '<span class="pdp-rating-pill">' + (item.rating || '4.8') + ' <span class="gold-star">★</span> Verified</span>' +
       '</div>' +
       '<h1 style="font-size:19px;font-weight:800;color:#0D0E12;line-height:1.3;margin-bottom:8px;">' + item.title + '</h1>' +
       '<div style="font-size:24px;font-weight:900;color:#3E140F;margin-bottom:14px;">' + item.price + '</div>' +
       '<div style="margin-bottom:16px;">' +
-        '<div style="font-size:11px;font-weight:800;color:#686B78;letter-spacing:0.8px;text-transform:uppercase;">Select Edition / Option</div>' +
-        '<div class="pdp-variant-row">' +
-          '<button type="button" class="pdp-variant-chip active" onclick="selectPdpVariant(this, \'Standard\')">Standard</button>' +
-          '<button type="button" class="pdp-variant-chip" onclick="selectPdpVariant(this, \'Pro Edition\')">Pro Edition</button>' +
-          '<button type="button" class="pdp-variant-chip" onclick="selectPdpVariant(this, \'Limited Black\')">Limited Black</button>' +
-        '</div>' +
+        '<div style="font-size:11px;font-weight:800;color:#686B78;letter-spacing:0.8px;text-transform:uppercase;">Select Option</div>' +
+        '<div class="pdp-variant-row">' + variantsHtml + '</div>' +
       '</div>' +
-      '<div style="padding:12px;background:rgba(92,29,22,0.045);border:1px solid rgba(92,29,22,0.08);border-radius:16px;margin-bottom:16px;">' +
+      '<div style="padding:12px;background:rgba(92,29,22,0.045);border:1px solid rgba(92,29,22,0.08);border-radius:16px;margin-bottom:14px;">' +
         '<div style="font-size:12px;font-weight:700;color:#3E140F;margin-bottom:4px;">Product Highlights</div>' +
         '<p style="font-size:12.5px;color:#4B5563;line-height:1.5;">' + (item.description || 'Verified global direct dispatch with worldwide end-to-end tracking & buyer protection.') + '</p>' +
+      '</div>' +
+      '<div class="pdp-reviews-box">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+          '<span style="font-size:13px;font-weight:800;color:#3E140F;">Verified Reviews (' + reviews.length + ')</span>' +
+          '<span class="gold-star">★★★★★</span>' +
+        '</div>' +
+        reviewsHtml +
+        '<form class="review-form-box" onsubmit="submitProductReview(event, \'' + item.id + '\')">' +
+          '<div style="font-size:11px;font-weight:800;color:#3E140F;">Write a Review & Upload Photo</div>' +
+          '<div style="display:flex;gap:8px;">' +
+            '<input id="rev-user-name" class="review-input" type="text" placeholder="Your Name" style="flex:1;" />' +
+            '<select id="rev-user-rating" class="review-input" style="width:92px;"><option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option></select>' +
+          '</div>' +
+          '<input id="rev-user-text" class="review-input" type="text" placeholder="Share your product experience..." required />' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+            '<label class="review-photo-label">📷 Add Photo<input id="rev-user-photo" type="file" accept="image/*" style="display:none;" /></label>' +
+            '<button type="submit" style="padding:8px 16px;border-radius:999px;border:none;background:#3E140F;color:#FDE047;font-size:11.5px;font-weight:800;cursor:pointer;">Post Review</button>' +
+          '</div>' +
+        '</form>' +
       '</div>' +
       simHtml +
     '</div>';
