@@ -250,46 +250,32 @@ header {
 
 .white-trust-card {
   position: relative;
-  border-radius: 18px;
-  padding: 13px 9px;
   background: #FFFFFF;
+  border-radius: 16px;
+  padding: 12px 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  box-shadow: 0 6px 20px rgba(92, 29, 22, 0.07);
-  overflow: hidden;
-  z-index: 1;
+  border: 1px solid rgba(92, 29, 22, 0.08);
+  box-shadow: 0 4px 16px rgba(92, 29, 22, 0.05);
 }
 
-.white-trust-card::before {
-  content: '';
+.trust-perimeter-svg {
   position: absolute;
-  top: -180%;
-  left: -25%;
-  width: 150%;
-  height: 460%;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg,
-    rgba(37, 99, 235, 0.18) 35deg,
-    #2563EB 95deg,
-    #38BDF8 145deg,
-    #FDE047 210deg,
-    #F59E0B 265deg,
-    rgba(245, 158, 11, 0.18) 310deg,
-    transparent 350deg
-  );
-  animation: orbitSpin 3.6s linear infinite;
-  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
 }
 
-.white-trust-card::after {
-  content: '';
-  position: absolute;
-  inset: 2.5px;
-  border-radius: 15.5px;
-  background: #FFFFFF;
-  z-index: -1;
+.trust-beam-path {
+  animation: perimeterLineRun 3.8s linear infinite;
+}
+
+@keyframes perimeterLineRun {
+  0% { stroke-dashoffset: 100; }
+  100% { stroke-dashoffset: 0; }
 }
 
 .trust-item { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; }
