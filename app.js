@@ -679,18 +679,29 @@ function openProductPage(item) {
     const dots = body.querySelectorAll('.pdp-dot');
     const totalReal = galleryImgs.length;
     let settleTimer = null;
-
-    requestAnimationFrame(() => {
-      track.style.scrollBehavior = 'auto';
-      track.scrollLeft = track.clientWidth;
-      track.style.scrollBehavior = 'smooth';
-    });
+    let isJumping = false;
 
     const updateVisualState = (domIdx) => {
       const realIdx = (domIdx - 1 + totalReal) % totalReal;
       slides.forEach((s, i) => s.classList.toggle('active-slide', i === domIdx));
       dots.forEach((d, i) => d.classList.toggle('active', i === realIdx));
     };
+
+    const silentJumpTo = (domIdx) => {
+      isJumping = true;
+      const w = track.clientWidth || 1;
+      track.style.scrollSnapType = 'none';
+      track.style.scrollBehavior = 'auto';
+      track.scrollLeft = w * domIdx;
+      updateVisualState(domIdx);
+      requestAnimationFrame(() => {
+        track.style.scrollSnapType = 'x mandatory';
+        track.style.scrollBehavior = 'smooth';
+        isJumping = false;
+      });
+    };
+
+    requestAnimationFrame(() => silentJumpTo(1));
 
     dots.forEach(btn => {
       btn.addEventListener('click', () => {
@@ -701,27 +712,28 @@ function openProductPage(item) {
       });
     });
 
+    const handleLoopBoundary = () => {
+      if (isJumping) return;
+      const w = track.clientWidth || 1;
+      const domIdx = Math.round(track.scrollLeft / w);
+      if (domIdx === 0) silentJumpTo(totalReal);
+      else if (domIdx === totalReal + 1) silentJumpTo(1);
+    };
+
     track.addEventListener('scroll', () => {
+      if (isJumping) return;
       const w = track.clientWidth || 1;
       const domIdx = Math.round(track.scrollLeft / w);
       updateVisualState(domIdx);
-
       clearTimeout(settleTimer);
-      settleTimer = setTimeout(() => {
-        if (domIdx === 0) {
-          track.style.scrollBehavior = 'auto';
-          track.scrollLeft = w * totalReal;
-          updateVisualState(totalReal);
-          track.style.scrollBehavior = 'smooth';
-        } else if (domIdx === totalReal + 1) {
-          track.style.scrollBehavior = 'auto';
-          track.scrollLeft = w;
-          updateVisualState(1);
-          track.style.scrollBehavior = 'smooth';
-        }
-      }, 110);
+      settleTimer = setTimeout(handleLoopBoundary, 85);
     }, { passive: true });
+
+    if ('onscrollend' in window) {
+      track.addEventListener('scrollend', handleLoopBoundary, { passive: true });
+    }
   }
+
 
   body.scrollTop = 0;
   document.getElementById('pdp-add-cart-btn').onclick = () => {
@@ -745,7 +757,6 @@ function closeProductPage() {
 
 (function initPdpDrawerGestures() {
   let startY = 0;
-  let startedInHandle = false;
 
   document.addEventListener('click', (e) => {
     if (e.target.closest('#pdp-handle-zone')) {
@@ -758,28 +769,18 @@ function closeProductPage() {
     const sheet = document.getElementById('pdp-sheet');
     if (!sheet || !document.getElementById('product-detail-page').classList.contains('open')) return;
     startY = e.touches[0].clientY;
-    startedInHandle = Boolean(e.target.closest('#pdp-handle-zone'));
   }, { passive: true });
 
   document.addEventListener('touchend', (e) => {
     const sheet = document.getElementById('pdp-sheet');
-    const body = document.getElementById('pdp-scroll-body');
     if (!sheet || !document.getElementById('product-detail-page').classList.contains('open')) return;
-
-    const endY = e.changedTouches[0].clientY;
-    const diffY = startY - endY;
-
+    const diffY = startY - e.changedTouches[0].clientY;
     if (diffY > 35 && !sheet.classList.contains('expanded')) {
       sheet.classList.add('expanded');
-    } else if (diffY < -65 && (startedInHandle || (body && body.scrollTop <= 2))) {
-      if (sheet.classList.contains('expanded')) {
-        sheet.classList.remove('expanded');
-      } else {
-        closeProductPage();
-      }
     }
   }, { passive: true });
 })();
+
 
 function openCartCheckout() { if (!cart.length) return; checkoutItems = [...cart]; openCheckoutModal(); }
 function openCheckoutModal() {
