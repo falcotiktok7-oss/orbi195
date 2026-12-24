@@ -18,7 +18,7 @@ window.addEventListener('DOMContentLoaded', () => {
       splash.classList.add('hidden');
       setTimeout(() => { splash.style.display = 'none'; }, 500);
     }
-  }, 1200);
+  }, 2500);
   try { loadProducts(true); } catch (e) {}
   try { setupScrollBehavior(); } catch (e) {}
   try { startSearchPlaceholderAnimation(); } catch (e) {}
