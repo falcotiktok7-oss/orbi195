@@ -44,11 +44,55 @@ body {
 }
 @keyframes cardPopReveal { 0% { opacity: 0; transform: scale(0.84) translateY(16px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
 
-.splash-glass-sheen {
-  position: absolute; top: 0; left: -120%; width: 80%; height: 100%;
-  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.22) 50%, transparent 80%);
-  transform: skewX(-20deg); animation: glassSheenSweep 1.6s ease-in-out 0.2s forwards; pointer-events: none;
+.splash-glass-card {
+  position: relative;
+  width: 250px;
+  padding: 32px 24px 26px 24px;
+  border-radius: 32px;
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.78) 0%, rgba(62, 20, 15, 0.85) 100%);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  overflow: hidden;
 }
+
+/* Rotating Start & End Faded Border Stripe Around Card */
+.splash-glass-card::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(59, 130, 246, 0.1) 40deg,
+    #3B82F6 105deg,
+    #FDE047 180deg,
+    #F59E0B 245deg,
+    rgba(245, 158, 11, 0.1) 300deg,
+    transparent 360deg
+  );
+  animation: orbitSpin 3.5s linear infinite;
+  z-index: 0;
+}
+
+.splash-glass-card::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 30px;
+  background: linear-gradient(145deg, #101A30 0%, #3E140F 100%);
+  z-index: 1;
+}
+
+.splash-glass-card > * {
+  position: relative;
+  z-index: 2;
+}
+
 @keyframes glassSheenSweep { 100% { left: 160%; } }
 
 .crest-orbit { transform-origin: 50px 50px; animation: orbitSpin 4s linear infinite; }
