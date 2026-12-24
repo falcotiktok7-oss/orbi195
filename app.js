@@ -553,7 +553,12 @@ function openProductPage(item) {
       }).join('') + '</div>';
   }
 
-  const dotsHtml = galleryImgs.length > 1
+  const isLoop = galleryImgs.length > 1;
+  const loopSlides = isLoop
+    ? [galleryImgs[galleryImgs.length - 1], ...galleryImgs, galleryImgs[0]]
+    : galleryImgs;
+
+  const dotsHtml = isLoop
     ? '<div class="pdp-dots-row">' +
         galleryImgs.map((_, i) =>
           '<button type="button" class="pdp-dot' + (i === 0 ? ' active' : '') + '" data-slide-idx="' + i + '" aria-label="Slide ' + (i + 1) + '"></button>'
@@ -564,7 +569,10 @@ function openProductPage(item) {
   body.innerHTML =
     '<div class="pdp-gallery-wrap">' +
       '<div id="pdp-gallery-track" class="pdp-gallery">' +
-        galleryImgs.map((src, i) => '<div class="pdp-slide' + (i === 0 ? ' active-slide' : '') + '"><img src="' + src + '" alt="' + item.title + '" /></div>').join('') +
+        loopSlides.map((src, i) => {
+          const isInitialActive = isLoop ? i === 1 : i === 0;
+          return '<div class="pdp-slide' + (isInitialActive ? ' active-slide' : '') + '"><img src="' + src + '" alt="' + item.title + '" /></div>';
+        }).join('') +
       '</div>' +
       dotsHtml +
     '</div>' +
@@ -591,49 +599,53 @@ function openProductPage(item) {
     '</div>';
 
   const track = document.getElementById('pdp-gallery-track');
-  if (track && galleryImgs.length > 1) {
+  if (track && isLoop) {
     const slides = track.querySelectorAll('.pdp-slide');
     const dots = body.querySelectorAll('.pdp-dot');
-    let activeIndex = 0;
-    let swipeStartX = 0;
+    const totalReal = galleryImgs.length;
+    let settleTimer = null;
 
-    const syncActiveSlide = (idx) => {
-      activeIndex = idx;
-      slides.forEach((s, i) => s.classList.toggle('active-slide', i === idx));
-      dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+    // Start on real Slide 1 (index 1 in loopSlides) without animation
+    requestAnimationFrame(() => {
+      track.style.scrollBehavior = 'auto';
+      track.scrollLeft = track.clientWidth;
+      track.style.scrollBehavior = 'smooth';
+    });
+
+    const updateVisualState = (domIdx) => {
+      const realIdx = (domIdx - 1 + totalReal) % totalReal;
+      slides.forEach((s, i) => s.classList.toggle('active-slide', i === domIdx));
+      dots.forEach((d, i) => d.classList.toggle('active', i === realIdx));
     };
 
     dots.forEach(btn => {
       btn.addEventListener('click', () => {
-        const idx = Number(btn.dataset.slideIdx);
+        const targetDomIdx = Number(btn.dataset.slideIdx) + 1;
         const w = track.clientWidth || 1;
-        track.scrollTo({ left: w * idx, behavior: 'smooth' });
-        syncActiveSlide(idx);
+        track.scrollTo({ left: w * targetDomIdx, behavior: 'smooth' });
+        updateVisualState(targetDomIdx);
       });
     });
 
     track.addEventListener('scroll', () => {
       const w = track.clientWidth || 1;
-      const idx = Math.round(track.scrollLeft / w);
-      if (idx !== activeIndex && idx >= 0 && idx < galleryImgs.length) {
-        syncActiveSlide(idx);
-      }
-    }, { passive: true });
+      const domIdx = Math.round(track.scrollLeft / w);
+      updateVisualState(domIdx);
 
-    track.addEventListener('touchstart', (e) => {
-      swipeStartX = e.touches[0].clientX;
-    }, { passive: true });
-
-    track.addEventListener('touchend', (e) => {
-      const diffX = swipeStartX - e.changedTouches[0].clientX;
-      const w = track.clientWidth || 1;
-      if (diffX > 40 && activeIndex === galleryImgs.length - 1) {
-        track.scrollTo({ left: 0, behavior: 'smooth' });
-        syncActiveSlide(0);
-      } else if (diffX < -40 && activeIndex === 0) {
-        track.scrollTo({ left: w * (galleryImgs.length - 1), behavior: 'smooth' });
-        syncActiveSlide(galleryImgs.length - 1);
-      }
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => {
+        if (domIdx === 0) {
+          track.style.scrollBehavior = 'auto';
+          track.scrollLeft = w * totalReal;
+          updateVisualState(totalReal);
+          track.style.scrollBehavior = 'smooth';
+        } else if (domIdx === totalReal + 1) {
+          track.style.scrollBehavior = 'auto';
+          track.scrollLeft = w;
+          updateVisualState(1);
+          track.style.scrollBehavior = 'smooth';
+        }
+      }, 110);
     }, { passive: true });
   }
 
