@@ -148,7 +148,12 @@ function runHistorySearch(term) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
   loadProducts(true);
 }
-let cachedGoogleTrends = null;
+let dynamicTrendPool = [
+  'iPhone 16 Pro', 'Smart Watch', 'Wireless Earbuds', 'Sports Sneakers',
+  'Luxury Perfume', 'MacBook Pro', 'Aviator Sunglasses', 'Designer Handbag',
+  'Running Shoes', 'Mechanical Watch', 'Gaming Laptop', 'Wireless Speaker',
+  'Leather Wallet', 'Face Serum', 'Chronograph Watch', 'Minimalist Lamp'
+];
 
 async function renderSearchHistory() {
   const body = document.getElementById('search-history-body');
@@ -157,39 +162,29 @@ async function renderSearchHistory() {
   const clockSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5C1D16" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>';
   const trendSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>';
 
-  const drawSheet = (trendList) => {
-    let html = '';
-    if (history.length > 0) {
-      html += '<div class="sheet-label"><span>Recent Searches</span><button type="button" class="clear-all-btn" style="color:#5C1D16;" onclick="clearAllHistory()">Clear All</button></div><div class="recent-list">';
-      html += history.map(term => {
-        const safe = term.replace(/'/g, "\\'");
-        return '<div class="recent-row" onclick="runHistorySearch(\'' + safe + '\')"><div class="recent-left">' + clockSvg + '<span>' + term + '</span></div><span style="color:#5C1D16;font-size:16px;padding:0 4px;" onclick="deleteHistoryTerm(event, \'' + safe + '\')">&times;</span></div>';
-      }).join('');
-      html += '</div>';
-    }
-    html += '<div class="sheet-label"><span>Trending Now</span></div><div class="trending-wrap">';
-    html += trendList.map(t => '<div class="trend-tag" onclick="runHistorySearch(\'' + t.replace(/'/g, "\\'") + '\')">' + trendSvg + '<span>' + t + '</span></div>').join('');
-    html += '</div>';
-    body.innerHTML = html;
+  const pickLiveTrends = () => {
+    const liveTitles = (allLoadedProducts || [])
+      .map(p => p.title.split(' ').slice(0, 2).join(' '))
+      .filter(t => t.length >= 4 && t.length <= 18);
+    const combined = Array.from(new Set([...liveTitles, ...dynamicTrendPool]));
+    return combined.sort(() => Math.random() - 0.5).slice(0, 7);
   };
 
-  if (cachedGoogleTrends) {
-    drawSheet(cachedGoogleTrends);
-    return;
+  let html = '';
+  if (history.length > 0) {
+    html += '<div class="sheet-label"><span>Recent Searches</span><button type="button" class="clear-all-btn" style="color:#5C1D16;" onclick="clearAllHistory()">Clear All</button></div><div class="recent-list">';
+    html += history.map(term => {
+      const safe = term.replace(/'/g, "\\'");
+      return '<div class="recent-row" onclick="runHistorySearch(\'' + safe + '\')"><div class="recent-left">' + clockSvg + '<span>' + term + '</span></div><span style="color:#5C1D16;font-size:16px;padding:0 4px;" onclick="deleteHistoryTerm(event, \'' + safe + '\')">&times;</span></div>';
+    }).join('');
+    html += '</div>';
   }
 
-  drawSheet(['Watches', 'iPhone', 'Laptops', 'Sneakers', 'Perfumes', 'Bags']);
-
-  try {
-    const res = await fetch('/api/trends');
-    if (res.ok) {
-      const data = await res.json();
-      if (data.trends && data.trends.length) {
-        cachedGoogleTrends = data.trends;
-        drawSheet(cachedGoogleTrends);
-      }
-    }
-  } catch (e) {}
+  const freshTrends = pickLiveTrends();
+  html += '<div class="sheet-label"><span>Trending Now</span></div><div class="trending-wrap">';
+  html += freshTrends.map(t => '<div class="trend-tag" onclick="runHistorySearch(\'' + t.replace(/'/g, "\\'") + '\')">' + trendSvg + '<span>' + t + '</span></div>').join('');
+  html += '</div>';
+  body.innerHTML = html;
 }
 
 document.getElementById('toggle-search').addEventListener('click', openSearchOverlay);
