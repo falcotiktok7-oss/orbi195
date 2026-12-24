@@ -249,10 +249,9 @@ header {
 }
 
 .white-trust-card {
-  position: relative;
   background: #FFFFFF;
   border-radius: 16px;
-  padding: 12px 8px;
+  padding: 12px 6px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -260,14 +259,28 @@ header {
   box-shadow: 0 4px 16px rgba(92, 29, 22, 0.05);
 }
 
-@keyframes constantPerimeterRun {
-  0% { stroke-dashoffset: 100; }
-  100% { stroke-dashoffset: 0; }
+.trust-item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 4px;
 }
 
-.trust-item { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; }
-.trust-label { font-size: 11px; font-weight: 700; line-height: 1.25; color: #1F2937; }
-.trust-divider { width: 1px; height: 26px; background: rgba(17, 17, 17, 0.08); }
+.trust-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #1F2937;
+}
+
+.trust-divider {
+  width: 1px;
+  height: 26px;
+  background: rgba(92, 29, 22, 0.12);
+  flex-shrink: 0;
+}
 
 .tab-view { display: none; padding: 12px; max-width: 1200px; margin: 0 auto; }
 .tab-view.active { display: block; }
