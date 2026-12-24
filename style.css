@@ -572,12 +572,13 @@ header.header-hidden {
 }
 
 .pdp-sheet {
-  position: absolute;
+  position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   height: 68vh;
-  background: rgba(255, 255, 255, 0.94);
+  max-height: 100dvh;
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(28px) saturate(180%);
   -webkit-backdrop-filter: blur(28px) saturate(180%);
   border-top: 1px solid rgba(255, 255, 255, 0.95);
@@ -586,7 +587,8 @@ header.header-hidden {
   display: flex;
   flex-direction: column;
   transform: translateY(105%);
-  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), height 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.32s ease;
+  will-change: transform, height;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), height 0.34s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.28s ease;
   overflow: hidden;
 }
 
@@ -594,43 +596,48 @@ header.header-hidden {
   transform: translateY(0);
 }
 
-/* Full-Screen Expanded State (100vh) */
 .pdp-sheet.expanded {
-  height: 100vh;
+  height: 100dvh;
   border-radius: 0;
 }
 
-/* Top Drag Handle Pill (Half-Sheet Mode) */
 .pdp-handle-zone {
-  padding: 12px 0 8px 0;
+  padding: 14px 0 10px 0;
   display: flex;
   justify-content: center;
   align-items: center;
-  cursor: grab;
+  cursor: pointer;
   flex-shrink: 0;
   touch-action: none;
 }
 
 .pdp-drag-pill {
-  width: 44px;
+  width: 48px;
   height: 5px;
   border-radius: 999px;
-  background: rgba(92, 29, 22, 0.28);
+  background: rgba(92, 29, 22, 0.32);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.pdp-handle-zone:active .pdp-drag-pill {
+  transform: scaleX(1.18);
+  background: #5C1D16;
 }
 
 .pdp-sheet.expanded .pdp-handle-zone {
   display: none;
 }
 
-/* Full-Screen Top Header (Hidden Until Expanded) */
 .pdp-header {
   display: none;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 16px;
-  background: rgba(255, 255, 255, 0.82);
+  padding: calc(12px + env(safe-area-inset-top)) 16px 12px 16px;
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(22px);
   border-bottom: 1px solid rgba(92, 29, 22, 0.08);
+  position: relative;
+  z-index: 15;
   flex-shrink: 0;
 }
 
@@ -640,8 +647,11 @@ header.header-hidden {
 
 .pdp-scroll-body {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  padding-bottom: 18px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-bottom: 24px;
 }
 
 /* Chocolate-Gold Rating & Variant Chips */
