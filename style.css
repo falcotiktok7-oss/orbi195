@@ -195,21 +195,34 @@ header {
 
 .pinterest-masonry { column-count: 2; column-gap: 12px; }
 .pin-card {
-  break-inside: avoid; margin-bottom: 14px; background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%);
-  border-radius: 20px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.95);
-  box-shadow: 0 10px 28px rgba(13, 14, 18, 0.05), 0 2px 6px rgba(13, 14, 18, 0.02), inset 0 1px 0 rgba(255, 255, 255, 1);
-  opacity: 0; transform: translateY(14px); animation: cardReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  break-inside: avoid;
+  margin-bottom: 14px;
+  background: #FFFFFF;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(13, 14, 18, 0.06);
+  box-shadow: 0 8px 20px rgba(13, 14, 18, 0.045);
+  contain: layout style;
 }
-@keyframes cardReveal { to { opacity: 1; transform: translateY(0); } }
 
 .pin-img-box {
-  position: relative; width: 100%;
+  position: relative;
+  width: 100%;
+  min-height: 150px;
   background: radial-gradient(circle at center, #FFFFFF 0%, #F1F4F9 100%);
-  border-bottom: 1px solid rgba(13, 14, 18, 0.04); overflow: hidden;
+  border-bottom: 1px solid rgba(13, 14, 18, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
 
-.pin-img { width: 100%; height: auto; display: block; }
+.pin-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
 .pin-meta { padding: 10px 11px 11px 11px; }
 .pin-origin {
   font-size: 9px; font-weight: 800; letter-spacing: 0.9px;
