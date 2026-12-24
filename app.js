@@ -494,12 +494,22 @@ async function loadProducts(reset = true) {
     }
     if (data.country) document.getElementById('region-badge').textContent = data.country + ' • LIVE';
 
-    hasMore = Boolean(data.hasMore);
     const items = data.products || [];
+    const isBrowsingAll = !currentQuery && !currentCategory;
+    hasMore = isBrowsingAll ? true : Boolean(data.hasMore);
+
     if (reset) allLoadedProducts = [...items];
     else allLoadedProducts = [...allLoadedProducts, ...items];
 
-    if (items.length === 0 && hasMore) { isLoading = false; currentPage += 1; return loadProducts(false); }
+    if (items.length === 0) {
+      isLoading = false;
+      if (isBrowsingAll) {
+        currentPage = 1;
+        return loadProducts(false);
+      }
+      loader.textContent = 'No more items in this filter.';
+      return;
+    }
 
     const html = items.map((item, idx) => {
       const safeJson = JSON.stringify(item).replace(/'/g, "&apos;");
@@ -507,10 +517,10 @@ async function loadProducts(reset = true) {
       const tagHtml = demoTag ? '<span style="position:absolute;top:8px;right:8px;z-index:5;padding:3px 8px;border-radius:999px;background:linear-gradient(135deg,#3E140F 0%,#6E231A 100%);color:#FDE047;font-size:9px;font-weight:800;letter-spacing:0.5px;box-shadow:0 4px 10px rgba(62,20,15,0.22);">' + demoTag + '</span>' : '';
       const compareHtml = item.comparePrice ? '<span class="pin-compare-price">' + item.comparePrice + '</span>' : '';
 
-      return '<div class="pin-card" style="animation-delay:' + Math.min(idx * 35, 350) + 'ms">' +
+      return '<div class="pin-card">' +
         '<div class="pin-img-box" style="position:relative;cursor:pointer;" onclick=\'openProductPage(' + safeJson + ')\'>' +
           tagHtml +
-          '<img class="pin-img" src="' + item.image + '" alt="' + item.title + '" decoding="async" />' +
+          '<img class="pin-img" src="' + item.image + '" alt="' + item.title + '" decoding="async" onerror="this.onerror=null;this.src=\'https://placehold.co\'" />' +
         '</div>' +
         '<div class="pin-meta">' +
           '<div class="pin-origin">' + item.origin + '</div>' +
