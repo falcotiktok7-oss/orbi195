@@ -799,7 +799,34 @@ function openCheckoutModal() {
 }
 function closeCheckoutModal() { document.getElementById('checkout-modal').classList.remove('open'); }
 
+function playOrderSuccessSound() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    if (ctx.state === 'suspended') ctx.resume();
+
+    const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 -> E5 -> G5 -> C6 Luxury Chime
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.09);
+
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.09);
+      gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + idx * 0.09 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.09 + 0.42);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + idx * 0.09);
+      osc.stop(ctx.currentTime + idx * 0.09 + 0.45);
+    });
+  } catch (e) {}
+}
+
 function triggerWorldwideOrderSuccess(orderId) {
+  playOrderSuccessSound();
   const screen = document.getElementById('order-success-screen');
   if (!screen) return;
   screen.innerHTML =
