@@ -578,15 +578,27 @@ header {
   z-index: 2;
 }
 
-/* Mobile-Proof Header ZEXAQ Morph (Plays Once on Home Entry & Locks Until Refresh) */
-.hdr-zexaq-morph { display: block; margin-bottom: 1px; }
-.hdr-zexaq-morph .morph-z-stroke { stroke-dasharray: 100; stroke-dashoffset: 100; animation: drawStrokeLine 0.5s ease-out 1.4s forwards; }
-.hdr-zexaq-morph .morph-left-arc,
-.hdr-zexaq-morph .morph-right-arc { stroke-dasharray: 100; stroke-dashoffset: 100; animation: drawStrokeLine 0.55s ease-out 1.85s forwards; }
-.hdr-zexaq-morph .morph-q-tail { opacity: 0; animation: showTailPop 0.25s ease-out 2.3s forwards; }
-.hdr-zexaq-morph .morph-right-cap { transform: translateX(0px); animation: slideRightCap 0.75s cubic-bezier(0.22, 1, 0.36, 1) 2.55s forwards; }
-.hdr-zexaq-morph .morph-horiz-rail { stroke-dasharray: 100; stroke-dashoffset: 100; animation: drawStrokeLine 0.75s cubic-bezier(0.22, 1, 0.36, 1) 2.55s forwards; }
-.hdr-zexaq-morph .morph-exaq-letters { opacity: 1; clip-path: inset(0 100% 0 0); animation: wipeRevealExaq 0.75s cubic-bezier(0.22, 1, 0.36, 1) 2.55s forwards; }
+        <!-- Mobile-Proof 3-Phase Z -> Search Lens -> ZEXAQ Capsule SVG -->
+        <svg class="hdr-zexaq-morph" width="132" height="28" viewBox="0 0 340 86" fill="none" aria-label="ZEXAQ">
+          <!-- Left Cap of Capsule (Draws around Z) -->
+          <path class="morph-left-arc" d="M44 10H34C19.6 10 8 21.6 8 36V46C8 60.4 19.6 72 34 72H44" stroke="#3E140F" stroke-width="5.2" stroke-linecap="round" pathLength="100" />
+          <!-- Expanding Top & Bottom Horizontal Rails -->
+          <line class="morph-horiz-rail" x1="44" y1="10" x2="294" y2="10" stroke="#3E140F" stroke-width="5.2" pathLength="100" />
+          <line class="morph-horiz-rail" x1="44" y1="72" x2="294" y2="72" stroke="#3E140F" stroke-width="5.2" pathLength="100" />
+          <!-- Right Cap + Q Search Handle (Starts at Left to form Circle around Z, Slides Right to Complete Pill!) -->
+          <g class="morph-right-cap">
+            <path class="morph-right-arc" d="M44 10H50C64.4 10 76 21.6 76 36V46C76 60.4 64.4 72 50 72H44" stroke="#3E140F" stroke-width="5.2" stroke-linecap="round" pathLength="100" />
+            <path class="morph-q-tail" d="M66 62L82 76" stroke="#2563EB" stroke-width="5.6" stroke-linecap="round" />
+          </g>
+          <!-- Phase 1: Custom Geometric Z -->
+          <path class="morph-z-stroke" d="M26 26H58C60 26 60.8 28.5 59.2 29.6L28 52.4C26.4 53.5 27.2 56 29.2 56H61" stroke="#0D0E12" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" pathLength="100" />
+          <!-- Phase 3: Custom Geometric E X A Q Revealed as Capsule Expands -->
+          <g class="morph-exaq-letters">
+            <path d="M84 26H116M84 41H114M84 41V56H117" stroke="#0D0E12" stroke-width="5.4" stroke-linecap="square" />
+            <path d="M138 26L170 56M170 26L138 56" stroke="#0D0E12" stroke-width="5.4" stroke-linecap="square" />
+            <path d="M190 56L206 28C207.5 25.8 210.5 25.8 212 28L228 56" stroke="#0D0E12" stroke-width="5.4" stroke-linecap="square" stroke-linejoin="round" />
+            <path d="M268 56H259C252 56 248 52 248 44V38C248 30 252 26 259 26H271C278 26 282 30 282 38V44C282 49 280 52 277 54" stroke="#0D0E12" stroke-width="5.4" stroke-linecap="square" />
+            <path d="M264 44L282 59" stroke="#3E140F" stroke-width="5.5" stroke-linecap="square" />
+          </g>
+        </svg>
 
-@keyframes slideRightCap { to { transform: translateX(250px); } }
-@keyframes wipeRevealExaq { to { clip-path: inset(0 0% 0 0); } }
