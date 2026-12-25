@@ -809,57 +809,90 @@ function triggerWorldwideOrderSuccess(orderId) {
       '}' +
       '.single-launch-stage { position: relative; width: 170px; height: 170px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }' +
       '.center-morph-svg { width: 170px; height: 170px; overflow: visible; }' +
-      '.single-orb-root { transform-origin: 85px 85px; animation: orbPopIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }' +
-      '@keyframes orbPopIn { 0% { transform: scale(0.45); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }' +
-      '.tick-stroke { stroke-dasharray: 52; stroke-dashoffset: 52; animation: tickDraw 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards, tickFadeSoft 0.35s ease-out 0.85s forwards; }' +
+      '.orb-drop-in { transform-origin: 85px 85px; animation: orbDropImpact 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }' +
+      '@keyframes orbDropImpact {' +
+        '0% { transform: scale(0.35, 0.35); opacity: 0; }' +
+        '65% { transform: scale(1.08, 0.92); opacity: 1; }' +
+        '100% { transform: scale(1, 1); opacity: 1; }' +
+      '}' +
+      '.tick-stroke { stroke-dasharray: 52; stroke-dashoffset: 52; animation: tickDraw 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards, tickHide 0.25s ease-out 0.78s forwards; }' +
       '@keyframes tickDraw { to { stroke-dashoffset: 0; } }' +
-      '@keyframes tickFadeSoft { to { opacity: 0; } }' +
-      '.swoosh-carve-mask {' +
-        'stroke-dasharray: 160; stroke-dashoffset: 160;' +
-        'animation: carveSwooshSlow 0.85s cubic-bezier(0.25, 0.8, 0.25, 1) 0.82s forwards;' +
+      '@keyframes tickHide { to { opacity: 0; } }' +
+      '.liquid-splash-core {' +
+        'transform-origin: 85px 85px;' +
+        'animation: liquidCircleSquash 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.8s forwards;' +
       '}' +
-      '@keyframes carveSwooshSlow { to { stroke-dashoffset: 0; } }' +
-      '.rocket-with-attached-trail {' +
-        'opacity: 0;' +
-        'animation: rocketCarvePath 0.9s cubic-bezier(0.25, 0.8, 0.25, 1) 0.8s forwards, rocketFinalFly 0.65s cubic-bezier(0.55, 0.05, 0.68, 0.19) 1.78s forwards;' +
+      '@keyframes liquidCircleSquash {' +
+        '0% { transform: scale(1, 1); opacity: 1; }' +
+        '40% { transform: scale(1.22, 0.78) rotate(-18deg); opacity: 0.95; }' +
+        '100% { transform: scale(0.15, 0.15); opacity: 0; }' +
       '}' +
-      '@keyframes rocketCarvePath {' +
-        '0% { opacity: 0; transform: translate(-72px, 50px) scale(0.6); }' +
-        '15% { opacity: 1; transform: translate(-60px, 42px) scale(0.95); }' +
-        '100% { opacity: 1; transform: translate(0px, 0px) scale(1); }' +
+      '.liquid-wave-top {' +
+        'transform-origin: 85px 85px; opacity: 0;' +
+        'animation: liquidSpreadTop 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.82s forwards;' +
       '}' +
-      '@keyframes rocketFinalFly {' +
-        '0% { transform: translate(0px, 0px) scale(1); opacity: 1; }' +
-        '100% { transform: translate(75px, -58px) scale(1.08); opacity: 0; }' +
+      '@keyframes liquidSpreadTop {' +
+        '0% { opacity: 0; transform: translate(12px, 16px) scale(0.55); }' +
+        '50% { opacity: 1; transform: translate(-4px, -4px) scale(1.06); }' +
+        '100% { opacity: 1; transform: translate(0, 0) scale(1); }' +
+      '}' +
+      '.liquid-wave-bottom {' +
+        'transform-origin: 85px 85px; opacity: 0;' +
+        'animation: liquidSpreadBottom 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.82s forwards;' +
+      '}' +
+      '@keyframes liquidSpreadBottom {' +
+        '0% { opacity: 0; transform: translate(-12px, -16px) scale(0.55); }' +
+        '50% { opacity: 1; transform: translate(4px, 5px) scale(1.06); }' +
+        '100% { opacity: 1; transform: translate(0, 0) scale(1); }' +
+      '}' +
+      '.liquid-trail-streak {' +
+        'transform-origin: 85px 85px; opacity: 0;' +
+        'animation: liquidStreakShoot 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.86s forwards;' +
+      '}' +
+      '@keyframes liquidStreakShoot {' +
+        '0% { opacity: 0; transform: scale(0.2); }' +
+        '100% { opacity: 1; transform: scale(1); }' +
+      '}' +
+      '.liquid-rocket-tip {' +
+        'transform-origin: 128px 56px; opacity: 0;' +
+        'animation: rocketSplashForm 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.95s forwards, rocketFinalTakeoff 0.7s cubic-bezier(0.55, 0.05, 0.68, 0.19) 1.65s forwards;' +
+      '}' +
+      '@keyframes rocketSplashForm {' +
+        '0% { opacity: 0; transform: translate(-28px, 20px) scale(0.3); }' +
+        '100% { opacity: 1; transform: translate(0, 0) scale(1); }' +
+      '}' +
+      '@keyframes rocketFinalTakeoff {' +
+        '0% { transform: translate(0, 0) scale(1); opacity: 1; }' +
+        '100% { transform: translate(84px, -66px) scale(1.1); opacity: 0; }' +
       '}' +
     '</style>' +
     '<div class="single-launch-stage">' +
       '<svg class="center-morph-svg" viewBox="0 0 170 170" fill="none">' +
         '<defs>' +
-          '<!-- Mask Carves Crescent Swoosh Gradually Out of the SAME Single White Circle -->' +
-          '<mask id="singleCircleCarveMask">' +
-            '<rect width="170" height="170" fill="white" />' +
-            '<path class="swoosh-carve-mask" d="M36 116L119 63" stroke="black" stroke-width="11" stroke-linecap="round" />' +
-            '<path class="swoosh-carve-mask" d="M46 105C68 100 92 106 89 128" stroke="black" stroke-width="13" stroke-linecap="round" />' +
-            '<path class="swoosh-carve-mask" d="M45 64C62 42 96 42 114 66" stroke="black" stroke-width="8" stroke-linecap="round" />' +
-          '</mask>' +
+          '<!-- Liquid Gooey Metaball Filter so Circle Melts & Spreads Like a Drop -->' +
+          '<filter id="liquidSplashGoo">' +
+            '<feGaussianBlur in="SourceGraphic" stdDeviation="3.2" result="blur" />' +
+            '<feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="goo" />' +
+            '<feComposite in="SourceGraphic" in2="goo" operator="atop" />' +
+          '</filter>' +
         '</defs>' +
 
-        '<!-- SAME SINGLE WHITE CIRCLE (Never Disappears!) -->' +
-        '<g class="single-orb-root">' +
-          '<circle cx="85" cy="85" r="46" fill="#FFFFFF" mask="url(#singleCircleCarveMask)" />' +
-          '<!-- Green Checkmark Draws Inside Same Circle -->' +
-          '<path class="tick-stroke" d="M67 86L79 98L104 72" stroke="#059669" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />' +
-        '</g>' +
+        '<g class="orb-drop-in">' +
+          '<!-- Gooey Liquid Group: Circle Squashes & Spreads Into Exact Crescent Globe + Rocket -->' +
+          '<g filter="url(#liquidSplashGoo)" fill="#FFFFFF">' +
+            '<circle class="liquid-splash-core" cx="85" cy="85" r="46" />' +
+            '<path class="liquid-wave-top" d="M107 52C82 39 51 54 48 77C46 93 61 99 78 89L114 66C112 60 110 55 107 52Z" />' +
+            '<path class="liquid-wave-bottom" d="M119 74L72 103C89 101 102 109 98 123C95 130 88 134 81 136C113 135 132 105 119 74Z" />' +
+            '<polygon class="liquid-trail-streak" points="36,116 118,61 121,65" />' +
+            '<g class="liquid-rocket-tip">' +
+              '<path d="M122 54L141 48L131 65L127 59L122 54Z" />' +
+              '<polygon points="121,54 114,52 124,57" />' +
+              '<polygon points="130,64 130,71 126,60" />' +
+            '</g>' +
+          '</g>' +
 
-        '<!-- Rocket With Attached White Trail Line Moving Slowly Across Same Circle -->' +
-        '<g class="rocket-with-attached-trail" fill="#FFFFFF">' +
-          '<!-- Attached White Trail Line Behind Rocket -->' +
-          '<polygon points="36,116 123,59 126,63" />' +
-          '<!-- Rocket Head & Fins -->' +
-          '<path d="M122 54L141 48L131 65L127 59L122 54Z" />' +
-          '<polygon points="121,54 114,52 124,57" />' +
-          '<polygon points="130,64 130,71 126,60" />' +
+          '<!-- Green Checkmark Before Liquid Splash -->' +
+          '<path class="tick-stroke" d="M67 86L79 98L104 72" stroke="#059669" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />' +
         '</g>' +
       '</svg>' +
     '</div>' +
@@ -868,9 +901,8 @@ function triggerWorldwideOrderSuccess(orderId) {
     '<p class="success-sub">Order ID: ' + orderId + '</p>';
 
   screen.classList.add('show');
-  setTimeout(() => { screen.classList.remove('show'); openOrdersPage(); }, 2550);
+  setTimeout(() => { screen.classList.remove('show'); openOrdersPage(); }, 2500);
 }
-
 
 document.getElementById('checkout-form').addEventListener('submit', (e) => {
   e.preventDefault();
