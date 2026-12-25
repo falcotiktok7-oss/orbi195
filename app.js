@@ -1176,3 +1176,93 @@ function clearReviewPhoto() {
     }
   }, { passive: false });
 })();
+
+/* 4-Step Live Order Tracking & 24/7 Support Sheet */
+function renderOrders() {
+  const listEl = document.getElementById('orders-list');
+  const emptyEl = document.getElementById('orders-empty');
+  const orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]');
+  const countBadge = document.getElementById('profile-order-count');
+  if (countBadge) countBadge.textContent = orders.length;
+
+  if (!listEl || !emptyEl) return;
+  if (orders.length === 0) {
+    listEl.innerHTML = '';
+    emptyEl.style.display = 'block';
+    return;
+  }
+
+  emptyEl.style.display = 'none';
+  listEl.innerHTML = orders.map(o => {
+    const trkId = 'ZXQ-TRK-' + String(o.id || '').replace(/\D/g, '').slice(-6).padStart(6, '4');
+    return [
+      '<div class="order-track-card">',
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">',
+          '<div>',
+            '<div style="font-size:12.5px;font-weight:800;color:#3E140F;">Order #' + o.id + '</div>',
+            '<div style="font-size:10.5px;font-weight:700;color:#2563EB;">Tracking ID: ' + trkId + '</div>',
+          '</div>',
+          '<span style="padding:4px 10px;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:10px;font-weight:800;">IN TRANSIT</span>',
+        '</div>',
+        '<div style="font-size:12px;font-weight:700;color:#0D0E12;padding:8px 10px;border-radius:12px;background:#FAF6F2;margin:8px 0;">',
+          (o.itemsSummary || 'ZEXAQ Worldwide Express Drop'),
+          '<div style="font-size:12px;font-weight:800;color:#059669;margin-top:3px;">Paid: ' + o.total + '</div>',
+        '</div>',
+        '<div class="track-timeline">',
+          '<div class="track-step done">',
+            '<span class="track-dot"></span>',
+            '<div class="track-step-title">Order Confirmed ✓</div>',
+            '<div class="track-step-sub">' + (o.date || 'Verified Today') + ' • Factory Direct Locked</div>',
+          '</div>',
+          '<div class="track-step done">',
+            '<span class="track-dot"></span>',
+            '<div class="track-step-title">Quality Checked &amp; Sealed ✓</div>',
+            '<div class="track-step-sub">Passed 12-point ZEXAQ authenticity inspection</div>',
+          '</div>',
+          '<div class="track-step active">',
+            '<span class="track-dot"></span>',
+            '<div class="track-step-title">Global Express Transit (Live)</div>',
+            '<div class="track-step-sub">Dispatched via priority air-courier hub</div>',
+          '</div>',
+          '<div class="track-step pending">',
+            '<span class="track-dot"></span>',
+            '<div class="track-step-title">Out for Delivery</div>',
+            '<div class="track-step-sub">Destination: ' + (o.address || 'Verified Address') + '</div>',
+          '</div>',
+        '</div>',
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid rgba(92,29,22,0.08);">',
+          '<span style="font-size:11px;color:#686B78;">Recipient: <strong style="color:#0D0E12;">' + (o.name || 'Customer') + '</strong></span>',
+          '<button type="button" onclick="openSupportModal(\'' + o.id + '\')" style="padding:5px 11px;border-radius:999px;border:1px solid rgba(92,29,22,0.18);background:#FFFFFF;color:#3E140F;font-size:10.5px;font-weight:800;cursor:pointer;">Order Help</button>',
+        '</div>',
+      '</div>'
+    ].join('');
+  }).join('');
+}
+
+function openSupportModal(prefillOrderId) {
+  const modal = document.getElementById('support-modal');
+  const inp = document.getElementById('sup-order-id');
+  const status = document.getElementById('sup-ticket-status');
+  if (inp) inp.value = prefillOrderId ? String(prefillOrderId) : '';
+  if (status) status.style.display = 'none';
+  if (modal) modal.classList.add('open');
+}
+
+function closeSupportModal() {
+  const modal = document.getElementById('support-modal');
+  if (modal) modal.classList.remove('open');
+}
+
+function submitSupportTicket(e) {
+  e.preventDefault();
+  const msg = (document.getElementById('sup-message').value || '').trim();
+  const ord = (document.getElementById('sup-order-id').value || '').trim();
+  if (!msg) return;
+  const ticketId = 'TKT-' + Math.floor(100000 + Math.random() * 900000);
+  const status = document.getElementById('sup-ticket-status');
+  if (status) {
+    status.innerHTML = '✓ Ticket <strong>' + ticketId + '</strong> created' + (ord ? ' for Order #' + ord : '') + '! Our ZEXAQ Global Desk will reply shortly.';
+    status.style.display = 'block';
+  }
+  document.getElementById('sup-message').value = '';
+}
