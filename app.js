@@ -228,7 +228,10 @@ function switchTab(tabName) {
   document.getElementById('bottom-nav').classList.remove('nav-hidden');
 
   const headerEl = document.querySelector('header');
-  if (headerEl) headerEl.style.transform = 'translateY(0)';
+  if (headerEl) {
+    headerEl.style.display = (tabName === 'home') ? 'flex' : 'none';
+    headerEl.style.transform = 'translateY(0)';
+  }
 
   const hCartBtn = document.getElementById('header-cart-btn');
   if (hCartBtn) hCartBtn.classList.toggle('cart-active', tabName === 'cart');
