@@ -589,3 +589,17 @@ header {
   font-weight: 800;
   cursor: pointer;
 }
+
+/* Hide Vertical & Horizontal Scrollbar Line Across All Screens */
+html, body, * {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
