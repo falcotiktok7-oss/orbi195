@@ -934,8 +934,22 @@ function renderOrders() {
   ).join('');
 }
 
-function openOrdersPage() { renderOrders(); document.getElementById('orders-full-page').classList.add('open'); }
-function closeOrdersPage() { document.getElementById('orders-full-page').classList.remove('open'); }
+function openOrdersPage() {
+  renderOrders();
+  const ordersPage = document.getElementById('orders-full-page');
+  if (ordersPage) {
+    ordersPage.scrollTop = 0;
+    ordersPage.classList.add('open');
+  }
+  document.body.style.overflow = 'hidden';
+}
+
+function closeOrdersPage() {
+  const ordersPage = document.getElementById('orders-full-page');
+  if (ordersPage) ordersPage.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
 
 function handleUserLogout() {
   if (!confirm('Are you sure you want to logout?')) return;
