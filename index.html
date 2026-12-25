@@ -11,49 +11,52 @@
 </head>
 <body>
 
-  <!-- ANIMATED LIQUID-GLASS SPLASH SCREEN (BLUE + CHOCOLATE + YELLOW-GOLD) -->
+  <!-- OBSIDIAN BLACK PREMIUM GLASS SPLASH SCREEN -->
   <div id="splash-screen">
-    <div class="splash-orb orb-blue"></div>
-    <div class="splash-orb orb-gold"></div>
+    <div class="splash-ambient-glow"></div>
 
-    <div class="splash-glass-card">
-      <div class="splash-glass-sheen"></div>
-
-      <!-- Animated ZEXAQ Luxury Crest SVG (Zero "Shop" Text) -->
-      <svg class="splash-crest-svg" width="84" height="84" viewBox="0 0 100 100" fill="none">
+    <div class="splash-center-stage">
+      <svg class="splash-zexaq-svg" width="230" height="32" viewBox="0 0 360 46" fill="none" aria-label="ZEXAQ">
         <defs>
-          <linearGradient id="goldCrestGrad" x1="15" y1="15" x2="85" y2="85" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#FEF08A" />
-            <stop offset="50%" stop-color="#F59E0B" />
-            <stop offset="100%" stop-color="#D97706" />
+          <!-- Metallic Platinum-Gold Base Ink -->
+          <linearGradient id="splashBaseInk" x1="0" y1="0" x2="360" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#F8FAFC" />
+            <stop offset="65%" stop-color="#E2E8F0" />
+            <stop offset="100%" stop-color="#FDE047" />
           </linearGradient>
-          <linearGradient id="blueOrbitGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.95" />
-            <stop offset="50%" stop-color="#FDE047" stop-opacity="0.8" />
-            <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.1" />
+
+          <!-- Diagonal Slanted Glass Light Sweep -->
+          <linearGradient id="splashGlassSweep" x1="-160" y1="0" x2="-40" y2="46" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+            <stop offset="35%" stop-color="#60A5FA" stop-opacity="0.85" />
+            <stop offset="50%" stop-color="#FFFFFF" stop-opacity="1" />
+            <stop offset="65%" stop-color="#FACC15" stop-opacity="0.95" />
+            <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+            <animate attributeName="x1" values="-160; 380; -160" keyTimes="0; 0.5; 1" dur="1.7s" repeatCount="indefinite" />
+            <animate attributeName="x2" values="-40; 500; -40" keyTimes="0; 0.5; 1" dur="1.7s" repeatCount="indefinite" />
           </linearGradient>
         </defs>
 
-        <!-- Rotating Global Orbit Ring -->
-        <circle class="crest-orbit" cx="50" cy="50" r="42" stroke="url(#blueOrbitGrad)" stroke-width="1.8" stroke-dasharray="180 65" stroke-linecap="round" />
+        <!-- Bold ZEXAQ Custom Geometric Wordmark -->
+        <g stroke="url(#splashBaseInk)" stroke-width="6.4" stroke-linecap="square">
+          <path d="M6 8H54C56.5 8 57.5 11 55.3 12.4L9 36.6C6.8 38 7.8 41 10.3 41H58" stroke-linejoin="round" />
+          <path d="M84 8H132M84 24.5H130M84 24.5V41H133" />
+          <path d="M160 8L206 41M206 8L160 41" />
+          <path d="M232 41L254 11C256 8.2 260 8.2 262 11L284 41" stroke-linejoin="round" />
+          <path d="M332 41H320C311 41 306 36 306 26V23C306 13 311 8 320 8H336C345 8 350 13 350 23V26C350 32 348 36 344 38.5" />
+          <path d="M326 27L349 44" stroke="#FACC15" />
+        </g>
 
-        <!-- Inner Frosted Chocolate-Gold Medallion -->
-        <circle cx="50" cy="50" r="33" fill="rgba(62, 20, 15, 0.58)" stroke="rgba(253, 224, 71, 0.38)" stroke-width="1.2" />
-
-        <!-- Luxury Crest Crown Arch -->
-        <path class="crest-arch" d="M38 32C38 25.5 43.4 21 50 21C56.6 21 62 25.5 62 32" stroke="url(#goldCrestGrad)" stroke-width="2.4" stroke-linecap="round" />
-
-        <!-- Signature Sharp Gold Z Monogram -->
-        <path class="crest-v" d="M34 38H66L34 66H66" stroke="url(#goldCrestGrad)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />
-        <circle class="crest-spark" cx="66" cy="38" r="3.2" fill="#FEF08A" />
+        <!-- Diagonal Glass Shine Beam Overlay -->
+        <g stroke="url(#splashGlassSweep)" stroke-width="6.8" stroke-linecap="square">
+          <path d="M6 8H54C56.5 8 57.5 11 55.3 12.4L9 36.6C6.8 38 7.8 41 10.3 41H58" stroke-linejoin="round" />
+          <path d="M84 8H132M84 24.5H130M84 24.5V41H133" />
+          <path d="M160 8L206 41M206 8L160 41" />
+          <path d="M232 41L254 11C256 8.2 260 8.2 262 11L284 41" stroke-linejoin="round" />
+          <path d="M332 41H320C311 41 306 36 306 26V23C306 13 311 8 320 8H336C345 8 350 13 350 23V26C350 32 348 36 344 38.5" />
+          <path d="M326 27L349 44" />
+        </g>
       </svg>
-
-      <div class="splash-wordmark">ZEXAQ</div>
-      <div class="splash-tagline">WORLDWIDE DIRECT</div>
-
-      <div class="splash-loader-track">
-        <div class="splash-loader-fill"></div>
-      </div>
     </div>
   </div>
 
