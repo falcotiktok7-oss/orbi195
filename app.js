@@ -1663,3 +1663,30 @@ window.addEventListener('DOMContentLoaded', () => {
   currentCurrency = detectAutoCurrencyByLocation();
   loadUserProfile();
 });
+
+/* Center-Square Crop for Profile Photo (Zero Stretching / Pichakna) */
+handleProfilePhotoSelect = function(input) {
+  if (!input || !input.files || !input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const size = Math.min(img.width, img.height);
+      const sx = (img.width - size) / 2;
+      const sy = (img.height - size) / 2;
+      const canvas = document.createElement('canvas');
+      canvas.width = 240;
+      canvas.height = 240;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, sx, sy, size, size, 0, 0, 240, 240);
+      selectedProfilePhotoData = canvas.toDataURL('image/jpeg', 0.85);
+      const prev = document.getElementById('edit-prof-avatar-preview');
+      if (prev) {
+        prev.textContent = '';
+        prev.style.backgroundImage = 'url(' + selectedProfilePhotoData + ')';
+      }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(input.files[0]);
+};
