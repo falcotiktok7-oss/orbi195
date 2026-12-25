@@ -496,3 +496,19 @@ header {
   display: block;
   opacity: 1;
 }
+
+/* Prevent Scroll Chaining & Accidental Dismissal on Full-Screen Overlays */
+#orders-full-page,
+#product-detail-page,
+#checkout-modal,
+#search-overlay {
+  height: 100dvh !important;
+  overscroll-behavior: contain !important;
+  touch-action: pan-y;
+}
+
+#orders-full-page .orders-body,
+#orders-list {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
