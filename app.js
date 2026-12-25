@@ -1449,3 +1449,217 @@ function closeOrdersPage() {
   document.documentElement.classList.remove('overlay-locked');
   document.body.classList.remove('overlay-locked');
 }
+
+/* === PROFILE PHOTO + GOLDEN AVATAR + TOP-FIRST ORDERS + AUTO-LOCATION ALL CURRENCIES === */
+let selectedProfilePhotoData = '';
+
+const WORLD_CURRENCIES = [
+  { code: 'INR', symbol: '₹', name: 'Indian Rupee', country: 'India', rate: 84.0, tz: 'Asia/Calcutta' },
+  { code: 'USD', symbol: '$', name: 'US Dollar', country: 'United States', rate: 1.0, tz: 'America/' },
+  { code: 'EUR', symbol: '€', name: 'Euro', country: 'European Union', rate: 0.92, tz: 'Europe/' },
+  { code: 'GBP', symbol: '£', name: 'British Pound', country: 'United Kingdom', rate: 0.79, tz: 'Europe/London' },
+  { code: 'AED', symbol: 'د.إ', name: 'UAE Dirham', country: 'United Arab Emirates', rate: 3.67, tz: 'Asia/Dubai' },
+  { code: 'SAR', symbol: '﷼', name: 'Saudi Riyal', country: 'Saudi Arabia', rate: 3.75, tz: 'Asia/Riyadh' },
+  { code: 'JPY', symbol: '¥', name: 'Japanese Yen', country: 'Japan', rate: 154.0, tz: 'Asia/Tokyo' },
+  { code: 'AUD', symbol: 'A$', name: 'Australian Dollar', country: 'Australia', rate: 1.53, tz: 'Australia/' },
+  { code: 'CAD', symbol: 'C$', name: 'Canadian Dollar', country: 'Canada', rate: 1.38, tz: 'America/Toronto' },
+  { code: 'SGD', symbol: 'S$', name: 'Singapore Dollar', country: 'Singapore', rate: 1.34, tz: 'Asia/Singapore' },
+  { code: 'CHF', symbol: 'CHF', name: 'Swiss Franc', country: 'Switzerland', rate: 0.88, tz: 'Europe/Zurich' },
+  { code: 'KRW', symbol: '₩', name: 'South Korean Won', country: 'South Korea', rate: 1380.0, tz: 'Asia/Seoul' },
+  { code: 'CNY', symbol: '¥', name: 'Chinese Yuan', country: 'China', rate: 7.24, tz: 'Asia/Shanghai' },
+  { code: 'BRL', symbol: 'R$', name: 'Brazilian Real', country: 'Brazil', rate: 5.75, tz: 'America/Sao_Paulo' },
+  { code: 'ZAR', symbol: 'R', name: 'South African Rand', country: 'South Africa', rate: 18.2, tz: 'Africa/Johannesburg' }
+];
+
+function detectAutoCurrencyByLocation() {
+  const savedCode = localStorage.getItem('zexaq_selected_currency');
+  if (savedCode && WORLD_CURRENCIES.some(c => c.code === savedCode)) {
+    return savedCode;
+  }
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    const lang = (navigator.language || '').toUpperCase();
+    if (tz.includes('Calcutta') || tz.includes('Kolkata') || lang.includes('-IN')) return 'INR';
+    if (tz.includes('Dubai')) return 'AED';
+    if (tz.includes('Riyadh')) return 'SAR';
+    if (tz.includes('London') || lang.includes('-GB')) return 'GBP';
+    if (tz.includes('Tokyo') || lang.includes('-JP')) return 'JPY';
+    if (tz.includes('Singapore')) return 'SGD';
+    if (tz.includes('Australia')) return 'AUD';
+    if (tz.includes('Toronto') || lang.includes('-CA')) return 'CAD';
+    if (tz.startsWith('Europe/')) return 'EUR';
+  } catch (e) {}
+  return 'USD';
+}
+
+function getActiveCurrencyObj() {
+  const code = currentCurrency || detectAutoCurrencyByLocation();
+  return WORLD_CURRENCIES.find(c => c.code === code) || WORLD_CURRENCIES[0];
+}
+
+formatPrice = function(val) {
+  const numUsd = parsePriceValue(val);
+  const cObj = getActiveCurrencyObj();
+  const converted = numUsd * cObj.rate;
+  if (['INR', 'JPY', 'KRW'].includes(cObj.code)) {
+    return cObj.symbol + Math.round(converted).toLocaleString('en-IN');
+  }
+  return cObj.symbol + converted.toFixed(2);
+};
+
+function openCurrencyModal() {
+  renderCurrencyList('');
+  const m = document.getElementById('currency-modal');
+  if (m) m.classList.add('open');
+}
+
+function closeCurrencyModal() {
+  const m = document.getElementById('currency-modal');
+  if (m) m.classList.remove('open');
+}
+
+function renderCurrencyList(filterText) {
+  const box = document.getElementById('currency-list-container');
+  if (!box) return;
+  const q = (filterText || '').trim().toLowerCase();
+  const activeCode = getActiveCurrencyObj().code;
+  const filtered = WORLD_CURRENCIES.filter(c =>
+    !q || c.code.toLowerCase().includes(q) || c.name.toLowerCase().includes(q) || c.country.toLowerCase().includes(q)
+  );
+  box.innerHTML = filtered.map(c => {
+    const isSel = c.code === activeCode;
+    return (
+      '<div class="curr-choice-row' + (isSel ? ' active' : '') + '" onclick="selectStoreCurrency(\'' + c.code + '\')">' +
+        '<div>' +
+          '<div style="font-size:13px;font-weight:800;color:#3E140F;">' + c.code + ' (' + c.symbol + ') — ' + c.name + '</div>' +
+          '<div style="font-size:10.5px;color:#686B78;">' + c.country + '</div>' +
+        '</div>' +
+        (isSel ? '<span style="padding:3px 9px;border-radius:999px;background:#3E140F;color:#FDE047;font-size:10px;font-weight:800;">ACTIVE</span>' : '') +
+      '</div>'
+    );
+  }).join('');
+}
+
+function selectStoreCurrency(code) {
+  currentCurrency = code;
+  localStorage.setItem('zexaq_selected_currency', code);
+  const cObj = getActiveCurrencyObj();
+  const pill = document.getElementById('currency-pill-text');
+  if (pill) pill.textContent = cObj.code + ' ' + cObj.symbol;
+  closeCurrencyModal();
+  if (typeof loadProducts === 'function') loadProducts(true);
+  if (typeof renderCart === 'function') renderCart();
+}
+
+function handleProfilePhotoSelect(input) {
+  if (!input || !input.files || !input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 180;
+      canvas.height = 180;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, 180, 180);
+      selectedProfilePhotoData = canvas.toDataURL('image/jpeg', 0.8);
+      const prev = document.getElementById('edit-prof-avatar-preview');
+      if (prev) {
+        prev.textContent = '';
+        prev.style.backgroundImage = 'url(' + selectedProfilePhotoData + ')';
+      }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+loadUserProfile = function() {
+  const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
+  const nameEl = document.getElementById('profile-name');
+  const contactEl = document.getElementById('profile-contact');
+  const addrSubEl = document.getElementById('profile-address-sub');
+  const avatarEl = document.getElementById('profile-avatar');
+  const editPrev = document.getElementById('edit-prof-avatar-preview');
+
+  const cObj = getActiveCurrencyObj();
+  currentCurrency = cObj.code;
+  const pill = document.getElementById('currency-pill-text');
+  if (pill) pill.textContent = cObj.code + ' ' + cObj.symbol;
+
+  if (saved && saved.name) {
+    if (nameEl) nameEl.textContent = saved.name;
+    if (contactEl) contactEl.textContent = (saved.phone || '') + (saved.email ? ' • ' + saved.email : '');
+    if (addrSubEl) addrSubEl.textContent = saved.address || 'Add default shipping address';
+    const initials = saved.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    if (avatarEl) {
+      if (saved.photo) {
+        avatarEl.textContent = '';
+        avatarEl.style.backgroundImage = 'url(' + saved.photo + ')';
+      } else {
+        avatarEl.style.backgroundImage = '';
+        avatarEl.textContent = initials;
+      }
+    }
+    if (editPrev) {
+      if (saved.photo) {
+        editPrev.textContent = '';
+        editPrev.style.backgroundImage = 'url(' + saved.photo + ')';
+      } else {
+        editPrev.style.backgroundImage = '';
+        editPrev.textContent = initials;
+      }
+    }
+  } else {
+    if (nameEl) nameEl.textContent = 'Guest Shopper';
+    if (contactEl) contactEl.textContent = 'Tap edit icon to add photo & details';
+    if (addrSubEl) addrSubEl.textContent = 'Add default shipping address';
+    if (avatarEl) { avatarEl.style.backgroundImage = ''; avatarEl.textContent = 'GS'; }
+    if (editPrev) { editPrev.style.backgroundImage = ''; editPrev.textContent = 'GS'; }
+  }
+};
+
+openEditProfileModal = function() {
+  const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}');
+  selectedProfilePhotoData = saved.photo || '';
+  document.getElementById('prof-input-name').value = saved.name || '';
+  document.getElementById('prof-input-phone').value = saved.phone || '';
+  document.getElementById('prof-input-email').value = saved.email || '';
+  document.getElementById('prof-input-address').value = saved.address || '';
+  loadUserProfile();
+  document.getElementById('edit-profile-modal').classList.add('open');
+};
+
+document.getElementById('edit-profile-form').onsubmit = function(e) {
+  e.preventDefault();
+  localStorage.setItem(PROFILE_KEY, JSON.stringify({
+    name: document.getElementById('prof-input-name').value.trim(),
+    phone: document.getElementById('prof-input-phone').value.trim(),
+    email: document.getElementById('prof-input-email').value.trim(),
+    address: document.getElementById('prof-input-address').value.trim(),
+    photo: selectedProfilePhotoData || ''
+  }));
+  loadUserProfile();
+  closeEditProfileModal();
+};
+
+// Always show PRESENT (Latest) Order at the very TOP when entering My Orders
+openOrdersPage = function() {
+  renderOrders();
+  const ordersPage = document.getElementById('orders-full-page');
+  const ordersList = document.getElementById('orders-list');
+  if (ordersPage) {
+    ordersPage.style.display = 'flex';
+    ordersPage.style.flexDirection = 'column';
+    ordersPage.classList.add('open');
+    ordersPage.scrollTop = 0;
+  }
+  if (ordersList) ordersList.scrollTop = 0;
+  document.documentElement.classList.add('overlay-locked');
+  document.body.classList.add('overlay-locked');
+};
+
+window.addEventListener('DOMContentLoaded', () => {
+  currentCurrency = detectAutoCurrencyByLocation();
+  loadUserProfile();
+});
