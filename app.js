@@ -569,29 +569,20 @@ function getProductReviews(productId) {
 
 function submitProductReview(e, productId) {
   e.preventDefault();
-  const name = document.getElementById('rev-user-name').value.trim() || 'Verified Buyer';
-  const text = document.getElementById('rev-user-text').value.trim();
+  const name = (document.getElementById('rev-user-name').value || '').trim() || 'Verified Buyer';
+  const text = (document.getElementById('rev-user-text').value || '').trim();
   const rating = Number(document.getElementById('rev-user-rating').value || 5);
-  const fileInput = document.getElementById('rev-user-photo');
   if (!text) return;
 
-  const saveReview = (photoDataUrl) => {
-    const all = JSON.parse(localStorage.getItem('vexa_product_reviews') || '{}');
-    const list = getProductReviews(productId);
-    list.unshift({ name, rating, text, photo: photoDataUrl || '' });
-    all[productId] = list;
-    localStorage.setItem('vexa_product_reviews', JSON.stringify(all));
-    const currentItem = allLoadedProducts.find(p => p.id === productId);
-    if (currentItem) openProductPage(currentItem);
-  };
+  const all = JSON.parse(localStorage.getItem('vexa_product_reviews') || '{}');
+  const list = getProductReviews(productId);
+  list.unshift({ name, rating, text, photo: selectedReviewPhotoBase64 || '' });
+  all[productId] = list;
+  localStorage.setItem('vexa_product_reviews', JSON.stringify(all));
 
-  if (fileInput && fileInput.files && fileInput.files[0]) {
-    const reader = new FileReader();
-    reader.onload = (ev) => saveReview(ev.target.result);
-    reader.readAsDataURL(fileInput.files[0]);
-  } else {
-    saveReview('');
-  }
+  clearReviewPhoto();
+  const currentItem = allLoadedProducts.find(p => String(p.id) === String(productId));
+  if (currentItem) openProductPage(currentItem);
 }
 
 function openProductPage(item) {
