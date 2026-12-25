@@ -60,37 +60,45 @@
   <!-- FROSTED GLASS HEADER WITH LIVE ANIMATED ZEXAQ LOGO -->
   <header>
     <div class="brand-lockup" onclick="switchTab('home')">
-      <div class="hdr-crest-shell">
-        <svg width="20" height="20" viewBox="0 0 100 100" fill="none">
+      <div class="zexaq-luxury-brand">
+        <svg class="zexaq-clean-wordmark" width="126" height="17" viewBox="0 0 360 46" fill="none" aria-label="ZEXAQ">
           <defs>
-            <linearGradient id="hdrGoldGrad" x1="15" y1="15" x2="85" y2="85" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#FEF08A" />
-              <stop offset="50%" stop-color="#F59E0B" />
-              <stop offset="100%" stop-color="#D97706" />
+            <linearGradient id="zexaqBaseInk" x1="0" y1="0" x2="360" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0D0E12" />
+              <stop offset="100%" stop-color="#2B110E" />
+            </linearGradient>
+
+            <linearGradient id="zexaqGlassSweep" x1="-140" y1="0" x2="0" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+              <stop offset="40%" stop-color="#FDE047" stop-opacity="0.85" />
+              <stop offset="50%" stop-color="#FFFFFF" stop-opacity="1" />
+              <stop offset="60%" stop-color="#60A5FA" stop-opacity="0.8" />
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+              <animate attributeName="x1" values="-140; 360; -140; -140" keyTimes="0; 0.28; 0.56; 1" dur="5s" repeatCount="indefinite" />
+              <animate attributeName="x2" values="0; 500; 0; 0" keyTimes="0; 0.28; 0.56; 1" dur="5s" repeatCount="indefinite" />
             </linearGradient>
           </defs>
-          <path d="M36 28C36 21 42 16 50 16C58 16 64 21 64 28" stroke="url(#hdrGoldGrad)" stroke-width="4" stroke-linecap="round" />
-          <path d="M30 36H70L30 74H70" stroke="url(#hdrGoldGrad)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" />
-          <circle class="hdr-live-spark" cx="70" cy="36" r="5" fill="#FEF08A" />
-        </svg>
-      </div>
 
-      <div>
-        <!-- Mobile-Proof 3-Phase Z -> Search Lens -> ZEXAQ Capsule SVG -->
-        <svg id="hdr-zexaq-svg" class="hdr-zexaq-morph" width="136" height="28" viewBox="0 0 340 86" fill="none" aria-label="ZEXAQ">
-          <rect id="zm-box" x="10" y="10" width="66" height="62" rx="28" stroke="#3E140F" stroke-width="5.2" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
-          <path id="zm-tail" d="M64 62L80 76" stroke="#2563EB" stroke-width="5.6" stroke-linecap="round" opacity="0" />
-          <path id="zm-z" d="M27 26H59C61 26 61.8 28.5 60.2 29.6L29 52.4C27.4 53.5 28.2 56 30.2 56H62" stroke="#0D0E12" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" />
-          <g id="zm-letters">
-            <path pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" d="M86 26H118M86 41H116M86 41V56H119" stroke="#0D0E12" stroke-width="5.4" stroke-linecap="square" />
-            <path pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" d="M140 26L172 56M172 26L140 56" stroke="#0D0E12" stroke-width="5.4" stroke-linecap="square" />
-            <path pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" d="M192 56L208 28C209.5 25.8 212.5 25.8 214 28L230 56" stroke="#0D0E12" stroke-width="5.4" stroke-linecap="square" stroke-linejoin="round" />
-            <path pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" d="M270 56H261C254 56 250 52 250 44V38C250 30 254 26 261 26H273C280 26 284 30 284 38V44C284 49 282 52 279 54" stroke="#0D0E12" stroke-width="5.4" stroke-linecap="square" />
-            <path pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" d="M266 44L284 59" stroke="#3E140F" stroke-width="5.5" stroke-linecap="square" />
+          <g stroke="url(#zexaqBaseInk)" stroke-width="5.2" stroke-linecap="square">
+            <path d="M6 8H54C56.5 8 57.5 11 55.3 12.4L9 36.6C6.8 38 7.8 41 10.3 41H58" stroke-linejoin="round" />
+            <path d="M84 8H132M84 24.5H130M84 24.5V41H133" />
+            <path d="M160 8L206 41M206 8L160 41" />
+            <path d="M232 41L254 11C256 8.2 260 8.2 262 11L284 41" stroke-linejoin="round" />
+            <path d="M332 41H320C311 41 306 36 306 26V23C306 13 311 8 320 8H336C345 8 350 13 350 23V26C350 32 348 36 344 38.5" />
+            <path d="M326 27L349 44" stroke="#3E140F" />
+          </g>
+
+          <g stroke="url(#zexaqGlassSweep)" stroke-width="5.4" stroke-linecap="square">
+            <path d="M6 8H54C56.5 8 57.5 11 55.3 12.4L9 36.6C6.8 38 7.8 41 10.3 41H58" stroke-linejoin="round" />
+            <path d="M84 8H132M84 24.5H130M84 24.5V41H133" />
+            <path d="M160 8L206 41M206 8L160 41" />
+            <path d="M232 41L254 11C256 8.2 260 8.2 262 11L284 41" stroke-linejoin="round" />
+            <path d="M332 41H320C311 41 306 36 306 26V23C306 13 311 8 320 8H336C345 8 350 13 350 23V26C350 32 348 36 344 38.5" />
+            <path d="M326 27L349 44" />
           </g>
         </svg>
-
-     </div>
+        <span class="brand-sub" style="margin-top:3px;">WORLDWIDE DIRECT</span>
+      </div>
     </div>
 
     <div class="header-actions">
