@@ -61,25 +61,28 @@
   <header>
     <div class="brand-lockup" onclick="switchTab('home')">
       <div class="zexaq-luxury-brand">
-        <svg class="zexaq-clean-wordmark" width="126" height="17" viewBox="0 0 360 46" fill="none" aria-label="ZEXAQ">
+        <svg class="zexaq-clean-wordmark" width="132" height="18" viewBox="0 0 360 46" fill="none" aria-label="ZEXAQ">
           <defs>
+            <!-- Bold Base Obsidian + Deep Chocolate Ink -->
             <linearGradient id="zexaqBaseInk" x1="0" y1="0" x2="360" y2="0" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#0D0E12" />
               <stop offset="100%" stop-color="#2B110E" />
             </linearGradient>
 
-            <linearGradient id="zexaqGlassSweep" x1="-140" y1="0" x2="0" y2="0" gradientUnits="userSpaceOnUse">
+            <!-- Diagonal Slanted (Tirchi) Glass Shine Beam (Left -> Right -> Left every 7s) -->
+            <linearGradient id="zexaqGlassSweep" x1="-160" y1="0" x2="-40" y2="46" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
-              <stop offset="40%" stop-color="#FDE047" stop-opacity="0.85" />
+              <stop offset="38%" stop-color="#FDE047" stop-opacity="0.9" />
               <stop offset="50%" stop-color="#FFFFFF" stop-opacity="1" />
-              <stop offset="60%" stop-color="#60A5FA" stop-opacity="0.8" />
+              <stop offset="62%" stop-color="#60A5FA" stop-opacity="0.85" />
               <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
-              <animate attributeName="x1" values="-140; 360; -140; -140" keyTimes="0; 0.28; 0.56; 1" dur="5s" repeatCount="indefinite" />
-              <animate attributeName="x2" values="0; 500; 0; 0" keyTimes="0; 0.28; 0.56; 1" dur="5s" repeatCount="indefinite" />
+              <animate attributeName="x1" values="-160; 380; -160; -160" keyTimes="0; 0.16; 0.32; 1" dur="7s" repeatCount="indefinite" />
+              <animate attributeName="x2" values="-40; 500; -40; -40" keyTimes="0; 0.16; 0.32; 1" dur="7s" repeatCount="indefinite" />
             </linearGradient>
           </defs>
 
-          <g stroke="url(#zexaqBaseInk)" stroke-width="5.2" stroke-linecap="square">
+          <!-- Bold ZEXAQ Custom Font Layer (stroke-width 6.4) -->
+          <g stroke="url(#zexaqBaseInk)" stroke-width="6.4" stroke-linecap="square">
             <path d="M6 8H54C56.5 8 57.5 11 55.3 12.4L9 36.6C6.8 38 7.8 41 10.3 41H58" stroke-linejoin="round" />
             <path d="M84 8H132M84 24.5H130M84 24.5V41H133" />
             <path d="M160 8L206 41M206 8L160 41" />
@@ -88,7 +91,8 @@
             <path d="M326 27L349 44" stroke="#3E140F" />
           </g>
 
-          <g stroke="url(#zexaqGlassSweep)" stroke-width="5.4" stroke-linecap="square">
+          <!-- Diagonal Glass Light Sweep Overlay (Runs Left->Right then Right->Left every 7s) -->
+          <g stroke="url(#zexaqGlassSweep)" stroke-width="6.6" stroke-linecap="square">
             <path d="M6 8H54C56.5 8 57.5 11 55.3 12.4L9 36.6C6.8 38 7.8 41 10.3 41H58" stroke-linejoin="round" />
             <path d="M84 8H132M84 24.5H130M84 24.5V41H133" />
             <path d="M160 8L206 41M206 8L160 41" />
