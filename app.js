@@ -1140,3 +1140,39 @@ function clearReviewPhoto() {
   if (txt) txt.textContent = '📷 + Photo';
 }
 
+/* Automatic Background Scroll Freeze for All Half-Sheets, Modals & Overlays */
+(function initGlobalOverlayScrollLock() {
+  const overlayIds = [
+    'product-detail-page',
+    'search-overlay',
+    'checkout-modal',
+    'edit-profile-modal',
+    'support-modal',
+    'orders-full-page',
+    'order-success-screen'
+  ];
+
+  function syncOverlayLock() {
+    const anyOpen = overlayIds.some(id => {
+      const el = document.getElementById(id);
+      return el && (el.classList.contains('open') || el.classList.contains('show'));
+    });
+    document.documentElement.classList.toggle('overlay-locked', anyOpen);
+    document.body.classList.toggle('overlay-locked', anyOpen);
+  }
+
+  const observer = new MutationObserver(syncOverlayLock);
+  overlayIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) observer.observe(el, { attributes: true, attributeFilter: ['class'] });
+  });
+
+  // Block touchmove directly on blurred backdrops so background feed never scrolls
+  document.addEventListener('touchmove', function(e) {
+    if (!document.body.classList.contains('overlay-locked')) return;
+    const allowedScroll = e.target.closest('.pdp-scroll-body, .bottom-sheet, .search-sheet-body, .pdp-body');
+    if (!allowedScroll) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+})();
