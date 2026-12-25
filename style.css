@@ -777,3 +777,8 @@ body.overlay-locked {
   background: #3E140F;
   box-shadow: inset 0 0 0 3px #FDE047;
 }
+
+/* Ensure 24/7 Support Sheet Always Opens Above My Orders Page */
+#support-modal {
+  z-index: 10050 !important;
+}
