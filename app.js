@@ -812,45 +812,18 @@ function triggerWorldwideOrderSuccess(orderId) {
       '.orb-drop-in { transform-origin: 85px 85px; animation: orbDropImpact 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }' +
       '@keyframes orbDropImpact {' +
         '0% { transform: scale(0.35); opacity: 0; }' +
-        '65% { transform: scale(1.07, 0.93); opacity: 1; }' +
+        '65% { transform: scale(1.06, 0.94); opacity: 1; }' +
         '100% { transform: scale(1, 1); opacity: 1; }' +
       '}' +
-      '.tick-stroke { stroke-dasharray: 52; stroke-dashoffset: 52; animation: tickDraw 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards, tickHide 0.22s ease-out 0.78s forwards; }' +
+      '.tick-stroke { stroke-dasharray: 52; stroke-dashoffset: 52; animation: tickDraw 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards, tickHide 0.2s ease-out 0.78s forwards; }' +
       '@keyframes tickDraw { to { stroke-dashoffset: 0; } }' +
       '@keyframes tickHide { to { opacity: 0; } }' +
-      '.liquid-splash-core {' +
-        'transform-origin: 85px 85px;' +
-        'animation: liquidCircleSquash 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.8s forwards;' +
-      '}' +
-      '@keyframes liquidCircleSquash {' +
-        '0% { transform: scale(1, 1); opacity: 1; }' +
-        '45% { transform: scale(1.24, 0.76) rotate(-22deg); opacity: 0.75; }' +
-        '100% { transform: scale(1.35, 0.45) rotate(-32deg); opacity: 0; }' +
-      '}' +
-      '.liquid-wave-top {' +
-        'transform-origin: 85px 85px; opacity: 0;' +
-        'animation: liquidSpreadTop 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.82s forwards;' +
-      '}' +
-      '@keyframes liquidSpreadTop {' +
-        '0% { opacity: 0; transform: translate(10px, 14px) scale(0.62); }' +
-        '55% { opacity: 1; transform: translate(-3px, -3px) scale(1.05); }' +
-        '100% { opacity: 1; transform: translate(0, 0) scale(1); }' +
-      '}' +
-      '.liquid-wave-bottom {' +
-        'transform-origin: 85px 85px; opacity: 0;' +
-        'animation: liquidSpreadBottom 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.82s forwards;' +
-      '}' +
-      '@keyframes liquidSpreadBottom {' +
-        '0% { opacity: 0; transform: translate(-10px, -14px) scale(0.62); }' +
-        '55% { opacity: 1; transform: translate(3px, 4px) scale(1.05); }' +
-        '100% { opacity: 1; transform: translate(0, 0) scale(1); }' +
-      '}' +
       '.sharp-rocket-with-trail {' +
         'transform-origin: 128px 56px; opacity: 0;' +
-        'animation: rocketTrailSpread 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.86s forwards, rocketFinalTakeoff 0.7s cubic-bezier(0.55, 0.05, 0.68, 0.19) 1.65s forwards;' +
+        'animation: rocketTrailSpread 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.85s forwards, rocketFinalTakeoff 0.7s cubic-bezier(0.55, 0.05, 0.68, 0.19) 1.65s forwards;' +
       '}' +
       '@keyframes rocketTrailSpread {' +
-        '0% { opacity: 0; transform: translate(-36px, 26px) scale(0.45); }' +
+        '0% { opacity: 0; transform: translate(-42px, 30px) scale(0.4); }' +
         '100% { opacity: 1; transform: translate(0, 0) scale(1); }' +
       '}' +
       '@keyframes rocketFinalTakeoff {' +
@@ -861,14 +834,21 @@ function triggerWorldwideOrderSuccess(orderId) {
     '<div class="single-launch-stage">' +
       '<svg class="center-morph-svg" viewBox="0 0 170 170" fill="none">' +
         '<g class="orb-drop-in" fill="#FFFFFF">' +
-          '<!-- Circle Squashes & Spreads Outward Like a Liquid Drop -->' +
-          '<circle class="liquid-splash-core" cx="85" cy="85" r="46" />' +
+          '<!-- Upper Half of Circle (Starts Joined as 1 Solid Circle, Spreads Into Upper Wave) -->' +
+          '<path d="M117 53C99 35 70 35 52 53C34 71 34 99 52 117L85 85L117 53Z">' +
+            '<animate attributeName="d" begin="0.8s" dur="0.65s" fill="freeze" keySplines="0.16 1 0.3 1" calcMode="spline" ' +
+              'from="M117 53C99 35 70 35 52 53C34 71 34 99 52 117L85 85L117 53Z" ' +
+              'to="M107 52C82 39 51 54 48 77C46 93 61 99 78 89L114 66C112 60 110 55 107 52Z" />' +
+          '</path>' +
 
-          '<!-- Crisp Upper & Lower Crescent Waves -->' +
-          '<path class="liquid-wave-top" d="M107 52C82 39 51 54 48 77C46 93 61 99 78 89L114 66C112 60 110 55 107 52Z" />' +
-          '<path class="liquid-wave-bottom" d="M119 74L72 103C89 101 102 109 98 123C95 130 88 134 81 136C113 135 132 105 119 74Z" />' +
+          '<!-- Lower Half of Circle (Starts Joined as 1 Solid Circle, Spreads Into Lower Wave) -->' +
+          '<path d="M52 117C70 135 99 135 117 117C135 99 135 71 117 53L85 85L52 117Z">' +
+            '<animate attributeName="d" begin="0.8s" dur="0.65s" fill="freeze" keySplines="0.16 1 0.3 1" calcMode="spline" ' +
+              'from="M52 117C70 135 99 135 117 117C135 99 135 71 117 53L85 85L52 117Z" ' +
+              'to="M119 74L72 103C89 101 102 109 98 123C95 130 88 134 81 136C113 135 132 105 119 74Z" />' +
+          '</path>' +
 
-          '<!-- Razor-Sharp Rocket + Attached White Trail Line (Zero Blur!) -->' +
+          '<!-- Razor-Sharp Rocket + Attached White Trail Line Emerging From Split Seam -->' +
           '<g class="sharp-rocket-with-trail">' +
             '<polygon points="36,116 123,59 126,63" />' +
             '<path d="M122 54L141 48L131 65L127 59L122 54Z" />' +
@@ -876,7 +856,7 @@ function triggerWorldwideOrderSuccess(orderId) {
             '<polygon points="130,64 130,71 126,60" />' +
           '</g>' +
 
-          '<!-- Green Checkmark Before Splash -->' +
+          '<!-- Green Checkmark Before Circle Spreads -->' +
           '<path class="tick-stroke" fill="none" d="M67 86L79 98L104 72" stroke="#059669" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />' +
         '</g>' +
       '</svg>' +
@@ -888,6 +868,7 @@ function triggerWorldwideOrderSuccess(orderId) {
   screen.classList.add('show');
   setTimeout(() => { screen.classList.remove('show'); openOrdersPage(); }, 2500);
 }
+
 
 
 document.getElementById('checkout-form').addEventListener('submit', (e) => {
