@@ -1105,26 +1105,44 @@ function setReviewStars(val) {
   });
 }
 
+let selectedReviewPhotoBase64 = '';
+
 function previewReviewPhoto(input) {
   const box = document.getElementById('rev-photo-preview-box');
   const thumb = document.getElementById('rev-photo-thumb');
-  const lbl = document.getElementById('rev-photo-label');
+  const txt = document.getElementById('rev-photo-btn-text');
   if (input && input.files && input.files[0]) {
     const reader = new FileReader();
     reader.onload = function(e) {
-      if (thumb) thumb.src = e.target.result;
-      if (box) box.style.display = 'flex';
-      if (lbl) lbl.innerHTML = '✓ Change Photo<input id="rev-user-photo" type="file" accept="image/*" style="display:none;" onchange="previewReviewPhoto(this)" />';
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const maxW = 360;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        selectedReviewPhotoBase64 = canvas.toDataURL('image/jpeg', 0.72);
+        if (thumb) thumb.src = selectedReviewPhotoBase64;
+        if (box) box.style.display = 'flex';
+        if (txt) txt.textContent = '✓ Change Photo';
+      };
+      img.src = e.target.result;
     };
     reader.readAsDataURL(input.files[0]);
   }
 }
 
 function clearReviewPhoto() {
+  selectedReviewPhotoBase64 = '';
   const box = document.getElementById('rev-photo-preview-box');
   const thumb = document.getElementById('rev-photo-thumb');
   const fileInp = document.getElementById('rev-user-photo');
+  const txt = document.getElementById('rev-photo-btn-text');
   if (box) box.style.display = 'none';
   if (thumb) thumb.src = '';
   if (fileInp) fileInp.value = '';
+  if (txt) txt.textContent = '📷 + Photo';
 }
+
