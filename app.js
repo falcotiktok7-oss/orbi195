@@ -1775,3 +1775,56 @@ document.getElementById('checkout-form').addEventListener('submit', function() {
   const hiddenAddr = document.getElementById('cust-address');
   if (hiddenAddr) hiddenAddr.value = fullAddr;
 }, true);
+
+async function fillAddressFromCurrentLocation() {
+  const btn = document.getElementById('detect-gps-btn');
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) btn.textContent = 'Detecting...';
+
+  const applyGeoData = (street, city, state, zip, country) => {
+    const sEl = document.getElementById('addr-street');
+    const cEl = document.getElementById('addr-city');
+    const stEl = document.getElementById('addr-state');
+    const zEl = document.getElementById('addr-zip');
+    const coEl = document.getElementById('addr-country');
+    if (sEl && street) sEl.value = street;
+    if (cEl && city) cEl.value = city;
+    if (stEl && state) stEl.value = state;
+    if (zEl && zip) zEl.value = zip;
+    if (coEl && country) coEl.value = country;
+    if (btn) btn.textContent = '✓ Location Filled';
+    setTimeout(() => { if (btn) btn.innerHTML = origHtml; }, 2200);
+  };
+
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+      try {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+        const bdcHost = 'https://' + 'api.bigdatacloud.net';
+        const res = await fetch(bdcHost + '/data/reverse-geocode-client?latitude=' + lat + '&longitude=' + lon + '&localityLanguage=en');
+        const data = await res.json();
+        const street = data.locality || data.principalSubdivision || '';
+        const city = data.city || data.locality || '';
+        const state = data.principalSubdivision || '';
+        const zip = data.postcode || '';
+        const country = data.countryName || 'India';
+        applyGeoData(street, city, state, zip, country);
+      } catch (e) {
+        if (btn) btn.innerHTML = origHtml;
+      }
+    }, async () => {
+      // Fallback via IP Geo if GPS permission denied
+      try {
+        const ipHost = 'https://' + 'ipapi.co';
+        const res = await fetch(ipHost + '/json/');
+        const d = await res.json();
+        applyGeoData(d.city || '', d.city || '', d.region || '', d.postal || '', d.country_name || 'India');
+      } catch (e) {
+        if (btn) btn.innerHTML = origHtml;
+      }
+    }, { enableHighAccuracy: true, timeout: 7000 });
+  } else if (btn) {
+    btn.innerHTML = origHtml;
+  }
+}
