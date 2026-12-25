@@ -1266,3 +1266,146 @@ function submitSupportTicket(e) {
   }
   document.getElementById('sup-message').value = '';
 }
+
+/* === PAYMENT METHOD SELECTOR + CART COUPON ZEXAQ20 === */
+let activeCouponCode = localStorage.getItem('zexaq_active_coupon') || '';
+
+function selectPaymentMethod(btn, methodName) {
+  document.querySelectorAll('#payment-method-list .pay-opt-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const hidden = document.getElementById('checkout-payment-method');
+  if (hidden) hidden.value = methodName;
+}
+
+function getActiveAdminCoupon() {
+  try {
+    const adminCfg = JSON.parse(localStorage.getItem('zexaq_admin_coupon') || 'null');
+    if (adminCfg && adminCfg.code && adminCfg.discount) {
+      return { code: String(adminCfg.code).toUpperCase().trim(), discount: Number(adminCfg.discount) };
+    }
+  } catch (e) {}
+  return { code: 'ZEXAQ20', discount: 20 };
+}
+
+function applyCartCoupon() {
+  const inp = document.getElementById('cart-coupon-input');
+  const msg = document.getElementById('cart-coupon-msg');
+  if (!inp) return;
+  const entered = (inp.value || '').trim().toUpperCase();
+  const validCoupon = getActiveAdminCoupon();
+  if (entered === validCoupon.code || entered === 'ZEXAQ20') {
+    activeCouponCode = entered;
+    localStorage.setItem('zexaq_active_coupon', activeCouponCode);
+    renderCart();
+  } else if (msg) {
+    msg.style.display = 'block';
+    msg.style.color = '#DC2626';
+    msg.textContent = 'Invalid code. Try ' + validCoupon.code + ' for ' + validCoupon.discount + '% OFF!';
+  }
+}
+
+function removeCartCoupon() {
+  activeCouponCode = '';
+  localStorage.removeItem('zexaq_active_coupon');
+  renderCart();
+}
+
+function getCartFinancials() {
+  const validCoupon = getActiveAdminCoupon();
+  let subtotalUsd = 0;
+  let totalQty = 0;
+  cart.forEach(item => {
+    const qty = item.qty || 1;
+    subtotalUsd += (Number(item.price) || 0) * qty;
+    totalQty += qty;
+  });
+  const isApplied = activeCouponCode === validCoupon.code || activeCouponCode === 'ZEXAQ20';
+  const discountPct = isApplied ? validCoupon.discount : 0;
+  const discountUsd = subtotalUsd * (discountPct / 100);
+  const finalUsd = Math.max(0, subtotalUsd - discountUsd);
+  return { subtotalUsd, discountUsd, finalUsd, discountPct, isApplied, totalQty, couponCode: activeCouponCode };
+}
+
+renderCart = function() {
+  const container = document.getElementById('cart-items');
+  const emptyEl = document.getElementById('cart-empty');
+  updateCartBadges();
+  if (!container || !emptyEl) return;
+  if (!cart || cart.length === 0) {
+    container.innerHTML = '';
+    emptyEl.style.display = 'block';
+    return;
+  }
+  emptyEl.style.display = 'none';
+  const fin = getCartFinancials();
+  const validCoupon = getActiveAdminCoupon();
+  const itemsHtml = cart.map((item, idx) => {
+    const qty = item.qty || 1;
+    const unitFormatted = typeof formatPrice === 'function' ? formatPrice(item.price) : ('$' + Number(item.price).toFixed(2));
+    return (
+      '<div class="cart-row" style="display:flex;align-items:center;gap:12px;background:#FFFFFF;padding:12px;border-radius:18px;margin-bottom:10px;border:1px solid rgba(92,29,22,0.08);">' +
+        '<img src="' + (item.image || '') + '" alt="' + (item.title || '') + '" style="width:62px;height:62px;border-radius:14px;object-fit:cover;background:#FAF6F2;" />' +
+        '<div style="flex:1;min-width:0;">' +
+          '<div style="font-size:13px;font-weight:800;color:#0D0E12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + item.title + '</div>' +
+          (item.variant ? '<div style="font-size:10.5px;font-weight:700;color:#686B78;">Option: ' + item.variant + '</div>' : '') +
+          '<div style="font-size:13.5px;font-weight:900;color:#3E140F;margin-top:3px;">' + unitFormatted + '</div>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;gap:8px;background:#FAF6F2;padding:5px 9px;border-radius:999px;">' +
+          '<button type="button" onclick="updateCartQty(' + idx + ', -1)" style="border:none;background:none;font-weight:900;font-size:14px;color:#3E140F;cursor:pointer;">−</button>' +
+          '<span style="font-size:12px;font-weight:800;min-width:14px;text-align:center;">' + qty + '</span>' +
+          '<button type="button" onclick="updateCartQty(' + idx + ', 1)" style="border:none;background:none;font-weight:900;font-size:14px;color:#3E140F;cursor:pointer;">+</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }).join('');
+
+  const subFmt = typeof formatPrice === 'function' ? formatPrice(fin.subtotalUsd) : ('$' + fin.subtotalUsd.toFixed(2));
+  const discFmt = typeof formatPrice === 'function' ? formatPrice(fin.discountUsd) : ('$' + fin.discountUsd.toFixed(2));
+  const finalFmt = typeof formatPrice === 'function' ? formatPrice(fin.finalUsd) : ('$' + fin.finalUsd.toFixed(2));
+
+  const couponBoxHtml = fin.isApplied
+    ? '<div class="cart-coupon-card" style="background:#ECFDF5;border-color:rgba(16,185,129,0.35);">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;">' +
+          '<div><div style="font-size:12px;font-weight:900;color:#065F46;">✓ Coupon ' + fin.couponCode + ' Applied (' + fin.discountPct + '% OFF)</div>' +
+          '<div style="font-size:11px;color:#047857;margin-top:2px;">You saved ' + discFmt + ' on this order!</div></div>' +
+          '<button type="button" onclick="removeCartCoupon()" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(6,95,70,0.14);color:#065F46;font-size:11px;font-weight:800;cursor:pointer;">Remove</button>' +
+        '</div>' +
+      '</div>'
+    : '<div class="cart-coupon-card">' +
+        '<div style="font-size:11px;font-weight:800;color:#3E140F;margin-bottom:7px;">HAVE A VIP PROMO CODE?</div>' +
+        '<div class="coupon-input-row">' +
+          '<input type="text" id="cart-coupon-input" placeholder="Enter ' + validCoupon.code + '" />' +
+          '<button type="button" class="coupon-apply-btn" onclick="applyCartCoupon()">APPLY</button>' +
+        '</div>' +
+        '<div id="cart-coupon-msg" style="display:none;font-size:11px;font-weight:700;margin-top:6px;"></div>' +
+      '</div>';
+
+  const billHtml =
+    '<div class="cart-coupon-card" style="margin-top:10px;">' +
+      '<div style="display:flex;justify-content:space-between;font-size:12px;color:#686B78;margin-bottom:6px;"><span>Item Subtotal (' + fin.totalQty + ' items)</span><span style="font-weight:700;color:#0D0E12;">' + subFmt + '</span></div>' +
+      (fin.isApplied ? '<div style="display:flex;justify-content:space-between;font-size:12px;color:#059669;margin-bottom:6px;"><span>VIP Discount (' + fin.couponCode + ' -' + fin.discountPct + '%)</span><span style="font-weight:800;">−' + discFmt + '</span></div>' : '') +
+      '<div style="display:flex;justify-content:space-between;font-size:12px;color:#686B78;margin-bottom:8px;"><span>Worldwide Express Shipping</span><span style="font-weight:800;color:#059669;">FREE</span></div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;padding-top:9px;border-top:1px solid rgba(92,29,22,0.1);margin-bottom:12px;">' +
+        '<span style="font-size:14px;font-weight:900;color:#0D0E12;">Total Payable</span><span style="font-size:18px;font-weight:900;color:#3E140F;">' + finalFmt + '</span>' +
+      '</div>' +
+      '<button type="button" class="primary-cta-btn" onclick="openCartCheckout()">Proceed to Express Checkout</button>' +
+    '</div>';
+
+  container.innerHTML = itemsHtml + couponBoxHtml + billHtml;
+};
+
+openCartCheckout = function() {
+  if (!cart || cart.length === 0) return;
+  const fin = getCartFinancials();
+  const finalFmt = typeof formatPrice === 'function' ? formatPrice(fin.finalUsd) : ('$' + fin.finalUsd.toFixed(2));
+  const summaryEl = document.getElementById('checkout-summary');
+  if (summaryEl) {
+    summaryEl.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+        '<span>' + fin.totalQty + ' Item(s)' + (fin.isApplied ? ' • ' + fin.couponCode + ' (-' + fin.discountPct + '%)' : '') + '</span>' +
+        '<span style="font-size:15px;font-weight:900;color:#059669;">Payable: ' + finalFmt + '</span>' +
+      '</div>';
+  }
+  const modal = document.getElementById('checkout-modal');
+  if (modal) modal.classList.add('open');
+};
