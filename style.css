@@ -989,3 +989,63 @@ body.overlay-locked {
   border-color: #3E140F;
   background: #FAF6F2;
 }
+
+/* === FLAGSHIP NIKE-INSPIRED LUXURY TYPOGRAPHY SYSTEM === */
+:root {
+  --font-display: 'Syne', 'Space Grotesk', sans-serif;
+  --font-tech: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html, body, input, button, select, textarea {
+  font-family: var(--font-body) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Bold Architectural Display Headings (Nike / Flagship Editorial Style) */
+h1, h2, h3,
+.hero-title,
+.section-header h2,
+.success-heading {
+  font-family: var(--font-display) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.03em !important;
+  line-height: 1.12 !important;
+}
+
+/* Crisp Geometric Numbers, Prices, Badges & Coupon Codes */
+.pin-price,
+.pin-compare-price,
+.choc-order-badge,
+.curr-exchange-pill,
+.promo-code-pill,
+#profile-name,
+.primary-cta-btn,
+.coupon-apply-btn {
+  font-family: var(--font-tech) !important;
+  letter-spacing: -0.02em !important;
+}
+
+/* Ultra-Clean Micro Labels & Sub-Origins */
+.pin-origin,
+.trust-label,
+.brand-sub,
+.splash-clean-sub,
+.menu-row-title {
+  font-family: var(--font-body) !important;
+  letter-spacing: 0.01em;
+}
+
+.pin-origin {
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+}
+
+.pin-title {
+  font-family: var(--font-body) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.015em !important;
+  line-height: 1.32 !important;
+}
