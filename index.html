@@ -381,40 +381,101 @@
 
 
 
-  <!-- CHECKOUT & PLACE ORDER SHEET -->
+  <!-- REAL EXPRESS GLOBAL CHECKOUT SHEET -->
   <div id="checkout-modal" class="modal-backdrop" onclick="if(event.target===this) closeCheckoutModal()">
-    <div class="bottom-sheet">
+    <div class="bottom-sheet" style="max-height:88vh;overflow-y:auto;">
       <div class="sheet-handle"></div>
-      <h3 style="font-size:17px;font-weight:800;margin-bottom:12px;">Express Global Checkout</h3>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div>
+          <span style="font-size:10px;font-weight:800;letter-spacing:1.1px;color:#059669;">256-BIT ENCRYPTED CHECKOUT</span>
+          <h3 style="font-size:18px;font-weight:900;color:#3E140F;">Express Global Checkout</h3>
+        </div>
+        <button type="button" class="icon-btn" onclick="closeCheckoutModal()" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+      </div>
+
       <form id="checkout-form" class="sheet-form">
         <input type="text" id="cust-name" required placeholder="Full Name" />
-        <input type="tel" id="cust-phone" required placeholder="Phone / WhatsApp Number" />
-        <input type="text" id="cust-address" required placeholder="Delivery Address, City & Country" />
 
-        <!-- Real Express Payment Method Selector -->
+        <!-- Auto Country Calling Code + Strict Digits-Only Phone Input -->
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select id="cust-country-code" style="width:104px;padding:12px 8px;border-radius:14px;border:1px solid rgba(92,29,22,0.16);background:#FAF6F2;font-size:12.5px;font-weight:800;color:#3E140F;outline:none;">
+            <option value="+91">IN +91</option>
+            <option value="+1">US +1</option>
+            <option value="+44">UK +44</option>
+            <option value="+971">AE +971</option>
+            <option value="+966">SA +966</option>
+            <option value="+65">SG +65</option>
+            <option value="+61">AU +61</option>
+            <option value="+49">DE +49</option>
+            <option value="+81">JP +81</option>
+            <option value="+82">KR +82</option>
+          </select>
+          <input type="tel" id="cust-phone" inputmode="numeric" pattern="[0-9]{7,15}" maxlength="15" required placeholder="Phone Number (Digits Only)" oninput="this.value=this.value.replace(/[^0-9]/g,'')" style="flex:1;" />
+        </div>
+
+        <!-- Real Delivery Address Section: Live GPS Button + Structured Fields -->
+        <div style="padding:11px;border-radius:16px;background:#FAF6F2;border:1px solid rgba(92,29,22,0.12);display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:11px;font-weight:800;color:#3E140F;letter-spacing:0.4px;">DELIVERY ADDRESS</span>
+            <button type="button" id="detect-gps-btn" onclick="fillAddressFromCurrentLocation()" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;border:1px solid rgba(62,20,15,0.2);background:#FFFFFF;color:#3E140F;font-size:10.5px;font-weight:800;cursor:pointer;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+              Use Current Location
+            </button>
+          </div>
+
+          <input type="text" id="addr-street" required placeholder="House No., Building, Street / Area" style="background:#FFFFFF;" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <input type="text" id="addr-city" required placeholder="City / District" style="background:#FFFFFF;" />
+            <input type="text" id="addr-state" required placeholder="State / Province" style="background:#FFFFFF;" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <input type="text" id="addr-zip" required placeholder="PIN / ZIP Code" style="background:#FFFFFF;" />
+            <input type="text" id="addr-country" required placeholder="Country" value="India" style="background:#FFFFFF;" />
+          </div>
+          <input type="hidden" id="cust-address" />
+        </div>
+
+        <!-- Real Express Payment Method Selector (Crisp Luxury SVG Icons, Zero Emojis) -->
         <input type="hidden" id="checkout-payment-method" value="UPI Instant Pay" />
         <div style="font-size:11px;font-weight:800;color:#3E140F;letter-spacing:0.4px;margin-top:2px;">SELECT PAYMENT METHOD</div>
         <div id="payment-method-list" style="display:flex;flex-direction:column;gap:8px;">
           <button type="button" class="pay-opt-btn active" onclick="selectPaymentMethod(this, 'UPI Instant Pay')">
-            <div style="text-align:left;">
-              <div style="font-size:12.5px;font-weight:800;color:#0D0E12;">⚡ UPI Instant Pay</div>
-              <div style="font-size:10.5px;color:#686B78;">GPay • PhonePe • Paytm • BHIM UPI</div>
+            <div style="display:flex;align-items:center;gap:10px;text-align:left;">
+              <div class="menu-icon-box" style="width:34px;height:34px;border-radius:10px;flex-shrink:0;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </div>
+              <div>
+                <div style="font-size:12.5px;font-weight:800;color:#0D0E12;">UPI Instant Pay</div>
+                <div style="font-size:10.5px;color:#686B78;">GPay • PhonePe • Paytm • BHIM UPI</div>
+              </div>
             </div>
             <span class="pay-radio-dot"></span>
           </button>
 
           <button type="button" class="pay-opt-btn" onclick="selectPaymentMethod(this, 'Credit / Debit Card')">
-            <div style="text-align:left;">
-              <div style="font-size:12.5px;font-weight:800;color:#0D0E12;">💳 Credit / Debit Card</div>
-              <div style="font-size:10.5px;color:#686B78;">Visa • Mastercard • RuPay • Amex</div>
+            <div style="display:flex;align-items:center;gap:10px;text-align:left;">
+              <div class="menu-icon-box" style="width:34px;height:34px;border-radius:10px;flex-shrink:0;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+              </div>
+              <div>
+                <div style="font-size:12.5px;font-weight:800;color:#0D0E12;">Credit / Debit Card</div>
+                <div style="font-size:10.5px;color:#686B78;">Visa • Mastercard • RuPay • Amex</div>
+              </div>
             </div>
             <span class="pay-radio-dot"></span>
           </button>
 
           <button type="button" class="pay-opt-btn" onclick="selectPaymentMethod(this, 'International Express')">
-            <div style="text-align:left;">
-              <div style="font-size:12.5px;font-weight:800;color:#0D0E12;">🌍 International Express</div>
-              <div style="font-size:10.5px;color:#686B78;">PayPal • Apple Pay • Worldwide Cards</div>
+            <div style="display:flex;align-items:center;gap:10px;text-align:left;">
+              <div class="menu-icon-box" style="width:34px;height:34px;border-radius:10px;flex-shrink:0;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </div>
+              <div>
+                <div style="font-size:12.5px;font-weight:800;color:#0D0E12;">International Express</div>
+                <div style="font-size:10.5px;color:#686B78;">PayPal • Apple Pay • Worldwide Cards</div>
+              </div>
             </div>
             <span class="pay-radio-dot"></span>
           </button>
