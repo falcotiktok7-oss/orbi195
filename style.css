@@ -603,3 +603,15 @@ body::-webkit-scrollbar,
   width: 0 !important;
   height: 0 !important;
 }
+
+/* Remove Empty Top Header Space on All Non-Home Pages (Explore, Cart, Profile) */
+body:has(#tab-home:not(.active)) {
+  padding-top: 0 !important;
+}
+
+#tab-categories,
+#tab-cart,
+#tab-profile {
+  padding-top: 14px !important;
+  padding-bottom: 105px !important;
+}
