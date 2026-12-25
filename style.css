@@ -19,7 +19,7 @@ body {
   padding-bottom: 3px;
 }
 
-/* Obsidian Black Premium Glass Splash Screen */
+/* Obsidian Black Premium Glass Splash Screen (Zero Zoom + Bottom-to-Top Slide Up) */
 #splash-screen {
   position: fixed;
   inset: 0;
@@ -29,23 +29,23 @@ body {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.48s ease;
+  will-change: transform;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.62s ease;
 }
 
 #splash-screen.hidden {
-  opacity: 0;
-  transform: scale(1.04);
+  transform: translateY(-100%);
   visibility: hidden;
   pointer-events: none;
 }
 
 .splash-ambient-glow {
   position: absolute;
-  width: 300px;
-  height: 110px;
+  width: 280px;
+  height: 90px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.08) 0%, rgba(250, 204, 21, 0.05) 45%, transparent 75%);
-  filter: blur(28px);
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.07) 0%, transparent 72%);
+  filter: blur(26px);
   pointer-events: none;
 }
 
@@ -56,17 +56,12 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  animation: splashLogoEnter 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes splashLogoEnter {
-  0% { opacity: 0; transform: scale(0.92) translateY(8px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
 }
 
 .splash-zexaq-svg {
   display: block;
-  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.65));
+  shape-rendering: geometricPrecision;
+  filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.6));
 }
 
 .splash-clean-sub {
@@ -75,9 +70,8 @@ body {
   font-weight: 700;
   letter-spacing: 4.5px;
   padding-left: 4.5px;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.52);
 }
-
 
 header {
   position: fixed;
