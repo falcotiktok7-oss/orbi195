@@ -809,47 +809,57 @@ function triggerWorldwideOrderSuccess(orderId) {
       '}' +
       '.single-launch-stage { position: relative; width: 170px; height: 170px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }' +
       '.center-morph-svg { width: 170px; height: 170px; overflow: visible; }' +
-      '.phase1-group {' +
-        'transform-origin: 85px 85px;' +
-        'animation: orbPopIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, phase1MorphOut 0.42s cubic-bezier(0.4, 0, 0.2, 1) 0.82s forwards;' +
-      '}' +
+      '.single-orb-root { transform-origin: 85px 85px; animation: orbPopIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }' +
       '@keyframes orbPopIn { 0% { transform: scale(0.45); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }' +
-      '@keyframes phase1MorphOut { 0% { transform: scale(1) rotate(0deg); opacity: 1; } 100% { transform: scale(0.92) rotate(-14deg); opacity: 0; } }' +
-      '.tick-stroke { stroke-dasharray: 52; stroke-dashoffset: 52; animation: tickDraw 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards; }' +
+      '.tick-stroke { stroke-dasharray: 52; stroke-dashoffset: 52; animation: tickDraw 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards, tickFadeSoft 0.35s ease-out 0.85s forwards; }' +
       '@keyframes tickDraw { to { stroke-dashoffset: 0; } }' +
-      '.phase2-emblem {' +
-        'transform-origin: 85px 85px; opacity: 0; transform: scale(0.92) rotate(10deg);' +
-        'animation: emblemMorphIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.86s forwards;' +
+      '@keyframes tickFadeSoft { to { opacity: 0; } }' +
+      '.swoosh-carve-mask {' +
+        'stroke-dasharray: 160; stroke-dashoffset: 160;' +
+        'animation: carveSwooshSlow 0.85s cubic-bezier(0.25, 0.8, 0.25, 1) 0.82s forwards;' +
       '}' +
-      '@keyframes emblemMorphIn { 0% { opacity: 0; transform: scale(0.92) rotate(10deg); } 100% { opacity: 1; transform: scale(1) rotate(0deg); } }' +
-      '.emblem-rocket {' +
-        'transform-origin: 128px 56px;' +
-        'animation: rocketLaunch 0.9s cubic-bezier(0.55, 0.05, 0.68, 0.19) 1.48s forwards;' +
+      '@keyframes carveSwooshSlow { to { stroke-dashoffset: 0; } }' +
+      '.rocket-with-attached-trail {' +
+        'opacity: 0;' +
+        'animation: rocketCarvePath 0.9s cubic-bezier(0.25, 0.8, 0.25, 1) 0.8s forwards, rocketFinalFly 0.65s cubic-bezier(0.55, 0.05, 0.68, 0.19) 1.78s forwards;' +
       '}' +
-      '@keyframes rocketLaunch {' +
-        '0% { transform: translate(0, 0) scale(1); opacity: 1; }' +
-        '20% { transform: translate(-2px, 2px) scale(0.96); opacity: 1; }' +
-        '100% { transform: translate(90px, -72px) scale(1.12); opacity: 0; }' +
+      '@keyframes rocketCarvePath {' +
+        '0% { opacity: 0; transform: translate(-72px, 50px) scale(0.6); }' +
+        '15% { opacity: 1; transform: translate(-60px, 42px) scale(0.95); }' +
+        '100% { opacity: 1; transform: translate(0px, 0px) scale(1); }' +
+      '}' +
+      '@keyframes rocketFinalFly {' +
+        '0% { transform: translate(0px, 0px) scale(1); opacity: 1; }' +
+        '100% { transform: translate(75px, -58px) scale(1.08); opacity: 0; }' +
       '}' +
     '</style>' +
     '<div class="single-launch-stage">' +
       '<svg class="center-morph-svg" viewBox="0 0 170 170" fill="none">' +
-        '<!-- Phase 1: Full-Size White Circle + Checkmark -->' +
-        '<g class="phase1-group">' +
-          '<circle cx="85" cy="85" r="46" fill="#FFFFFF" />' +
+        '<defs>' +
+          '<!-- Mask Carves Crescent Swoosh Gradually Out of the SAME Single White Circle -->' +
+          '<mask id="singleCircleCarveMask">' +
+            '<rect width="170" height="170" fill="white" />' +
+            '<path class="swoosh-carve-mask" d="M36 116L119 63" stroke="black" stroke-width="11" stroke-linecap="round" />' +
+            '<path class="swoosh-carve-mask" d="M46 105C68 100 92 106 89 128" stroke="black" stroke-width="13" stroke-linecap="round" />' +
+            '<path class="swoosh-carve-mask" d="M45 64C62 42 96 42 114 66" stroke="black" stroke-width="8" stroke-linecap="round" />' +
+          '</mask>' +
+        '</defs>' +
+
+        '<!-- SAME SINGLE WHITE CIRCLE (Never Disappears!) -->' +
+        '<g class="single-orb-root">' +
+          '<circle cx="85" cy="85" r="46" fill="#FFFFFF" mask="url(#singleCircleCarveMask)" />' +
+          '<!-- Green Checkmark Draws Inside Same Circle -->' +
           '<path class="tick-stroke" d="M67 86L79 98L104 72" stroke="#059669" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />' +
         '</g>' +
-        '<!-- Phase 2: Exact Crescent-Swoosh Globe Emblem (No Shrinking!) -->' +
-        '<g class="phase2-emblem" fill="#FFFFFF">' +
-          '<path d="M107 52C82 39 51 54 48 77C46 93 61 99 78 89L114 66C112 60 110 55 107 52Z" />' +
-          '<path d="M119 74L72 103C89 101 102 109 98 123C95 130 88 134 81 136C113 135 132 105 119 74Z" />' +
-          '<polygon points="36,116 118,61 121,65" />' +
-          '<!-- Phase 3: Rocket Launching Off Tip -->' +
-          '<g class="emblem-rocket">' +
-            '<path d="M122 54L141 48L131 65L127 59L122 54Z" />' +
-            '<polygon points="121,54 114,52 124,57" />' +
-            '<polygon points="130,64 130,71 126,60" />' +
-          '</g>' +
+
+        '<!-- Rocket With Attached White Trail Line Moving Slowly Across Same Circle -->' +
+        '<g class="rocket-with-attached-trail" fill="#FFFFFF">' +
+          '<!-- Attached White Trail Line Behind Rocket -->' +
+          '<polygon points="36,116 123,59 126,63" />' +
+          '<!-- Rocket Head & Fins -->' +
+          '<path d="M122 54L141 48L131 65L127 59L122 54Z" />' +
+          '<polygon points="121,54 114,52 124,57" />' +
+          '<polygon points="130,64 130,71 126,60" />' +
         '</g>' +
       '</svg>' +
     '</div>' +
@@ -858,8 +868,9 @@ function triggerWorldwideOrderSuccess(orderId) {
     '<p class="success-sub">Order ID: ' + orderId + '</p>';
 
   screen.classList.add('show');
-  setTimeout(() => { screen.classList.remove('show'); openOrdersPage(); }, 2450);
+  setTimeout(() => { screen.classList.remove('show'); openOrdersPage(); }, 2550);
 }
+
 
 document.getElementById('checkout-form').addEventListener('submit', (e) => {
   e.preventDefault();
