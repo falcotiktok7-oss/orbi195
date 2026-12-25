@@ -615,3 +615,26 @@ body:has(#tab-home:not(.active)) {
   padding-top: 14px !important;
   padding-bottom: 105px !important;
 }
+
+/* Global Background Scroll Lock Whenever Any Overlay, Half-Sheet, or Modal Is Open */
+html.overlay-locked,
+body.overlay-locked {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+}
+
+.pdp-backdrop,
+.modal-backdrop,
+.search-overlay {
+  touch-action: none !important;
+  overscroll-behavior: contain !important;
+}
+
+.pdp-scroll-body,
+.bottom-sheet,
+.search-sheet-body,
+.pdp-body {
+  touch-action: pan-y !important;
+  overscroll-behavior: contain !important;
+}
