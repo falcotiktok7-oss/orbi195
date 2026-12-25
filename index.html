@@ -396,8 +396,38 @@
         <input type="text" id="cust-name" required placeholder="Full Name" />
         <input type="tel" id="cust-phone" required placeholder="Phone / WhatsApp Number" />
         <input type="text" id="cust-address" required placeholder="Delivery Address, City & Country" />
-        <div id="checkout-summary" style="font-size:13px;font-weight:700;padding:10px;background:#F2F3F7;border-radius:12px;"></div>
-        <button type="submit" class="primary-cta-btn">Confirm &amp; Place Order</button>
+
+        <!-- Real Express Payment Method Selector -->
+        <input type="hidden" id="checkout-payment-method" value="UPI Instant Pay" />
+        <div style="font-size:11px;font-weight:800;color:#3E140F;letter-spacing:0.4px;margin-top:2px;">SELECT PAYMENT METHOD</div>
+        <div id="payment-method-list" style="display:flex;flex-direction:column;gap:8px;">
+          <button type="button" class="pay-opt-btn active" onclick="selectPaymentMethod(this, 'UPI Instant Pay')">
+            <div style="text-align:left;">
+              <div style="font-size:12.5px;font-weight:800;color:#0D0E12;">⚡ UPI Instant Pay</div>
+              <div style="font-size:10.5px;color:#686B78;">GPay • PhonePe • Paytm • BHIM UPI</div>
+            </div>
+            <span class="pay-radio-dot"></span>
+          </button>
+
+          <button type="button" class="pay-opt-btn" onclick="selectPaymentMethod(this, 'Credit / Debit Card')">
+            <div style="text-align:left;">
+              <div style="font-size:12.5px;font-weight:800;color:#0D0E12;">💳 Credit / Debit Card</div>
+              <div style="font-size:10.5px;color:#686B78;">Visa • Mastercard • RuPay • Amex</div>
+            </div>
+            <span class="pay-radio-dot"></span>
+          </button>
+
+          <button type="button" class="pay-opt-btn" onclick="selectPaymentMethod(this, 'International Express')">
+            <div style="text-align:left;">
+              <div style="font-size:12.5px;font-weight:800;color:#0D0E12;">🌍 International Express</div>
+              <div style="font-size:10.5px;color:#686B78;">PayPal • Apple Pay • Worldwide Cards</div>
+            </div>
+            <span class="pay-radio-dot"></span>
+          </button>
+        </div>
+
+        <div id="checkout-summary" style="font-size:12.5px;font-weight:700;padding:11px 12px;background:#FAF6F2;border:1px solid rgba(92,29,22,0.12);border-radius:14px;"></div>
+        <button type="submit" class="primary-cta-btn">Confirm &amp; Pay Securely</button>
       </form>
     </div>
   </div>
@@ -417,6 +447,48 @@
     </div>
   </div>
 
+  <!-- 24/7 GLOBAL HELP & SUPPORT SHEET -->
+  <div id="support-modal" class="modal-backdrop" onclick="if(event.target===this) closeSupportModal()">
+    <div class="bottom-sheet" style="max-height:82vh;overflow-y:auto;">
+      <div class="sheet-handle"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div>
+          <span style="font-size:10px;font-weight:800;letter-spacing:1.2px;color:#059669;text-transform:uppercase;">● 24/7 BUYER PROTECTION</span>
+          <h3 style="font-size:18px;font-weight:900;color:#0D0E12;margin-top:2px;">ZEXAQ Global Support</h3>
+        </div>
+        <button type="button" class="icon-btn" onclick="closeSupportModal()" aria-label="Close">✕</button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+        <div style="padding:10px 12px;border-radius:14px;background:#FAF6F2;border:1px solid rgba(92,29,22,0.1);">
+          <div style="font-size:12px;font-weight:800;color:#3E140F;">🚚 Worldwide Express Delivery</div>
+          <div style="font-size:11px;color:#686B78;margin-top:2px;">India orders deliver in 2–4 days; International air-express orders deliver in 5–8 business days with live tracking.</div>
+        </div>
+        <div style="padding:10px 12px;border-radius:14px;background:#FAF6F2;border:1px solid rgba(92,29,22,0.1);">
+          <div style="font-size:12px;font-weight:800;color:#3E140F;">🛡️ 100% Buyer Protection &amp; Instant Replacement</div>
+          <div style="font-size:11px;color:#686B78;margin-top:2px;">7-day hassle-free replacement or full refund on damaged, wrong, or undelivered factory-direct items.</div>
+        </div>
+      </div>
+
+      <form id="support-ticket-form" class="sheet-form" onsubmit="submitSupportTicket(event)">
+        <input type="text" id="sup-order-id" placeholder="Order ID (Optional, e.g. ORD-519758)" />
+        <input type="text" id="sup-message" required placeholder="How can we help you today?" />
+        <button type="submit" class="primary-cta-btn">Send Message to Support</button>
+      </form>
+      <div id="sup-ticket-status" style="display:none;margin-top:10px;padding:10px 12px;border-radius:12px;background:#ECFDF5;color:#065F46;font-size:12px;font-weight:700;"></div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:10px 14px;border-radius:14px;background:#0D0E12;color:#FFFFFF;">
+        <div>
+          <div style="font-size:9.5px;color:rgba(255,255,255,0.65);font-weight:700;">OFFICIAL CONCIERGE DESK</div>
+          <div style="font-size:12.5px;font-weight:800;color:#FDE047;">support@zexaq.com</div>
+        </div>
+        <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('support@zexaq.com'); this.textContent='COPIED ✓';" style="padding:6px 12px;border-radius:999px;border:none;background:#FDE047;color:#0D0E12;font-size:10.5px;font-weight:900;cursor:pointer;">
+          COPY EMAIL
+        </button>
+      </div>
+    </div>
+  </div>
+  
   <!-- ORDER SUCCESS OVERLAY -->
   <div id="order-success-screen" class="success-overlay"></div>
 
