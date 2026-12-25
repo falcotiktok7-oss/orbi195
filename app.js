@@ -980,3 +980,51 @@ if (homeSecHeader) {
     loadProducts(true);
   });
 }
+
+function playHeaderZexaqMorph() {
+  const zPath = document.getElementById('zm-z');
+  const box = document.getElementById('zm-box');
+  const tail = document.getElementById('zm-tail');
+  const letters = document.querySelectorAll('#zm-letters path');
+  if (!zPath || !box || !tail) return;
+
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+  const start = performance.now();
+
+  function frame(now) {
+    const t = (now - start) / 1000;
+    if (t <= 0.45) {
+      zPath.style.strokeDashoffset = 100 * (1 - easeOut(t / 0.45));
+    } else if (t <= 0.95) {
+      zPath.style.strokeDashoffset = 0;
+      const p = easeOut((t - 0.45) / 0.5);
+      box.style.strokeDashoffset = 100 * (1 - p);
+      tail.style.opacity = p > 0.65 ? (p - 0.65) / 0.35 : 0;
+    } else if (t <= 1.75) {
+      box.style.strokeDashoffset = 0;
+      tail.style.opacity = 1;
+      const p = easeOut((t - 0.95) / 0.8);
+      const addW = 248 * p;
+      box.setAttribute('width', (66 + addW).toFixed(1));
+      tail.setAttribute('transform', 'translate(' + addW.toFixed(1) + ',0)');
+      letters.forEach((lp, idx) => {
+        const lpProg = Math.min(1, Math.max(0, (p - idx * 0.12) / 0.45));
+        lp.style.strokeDashoffset = 100 * (1 - lpProg);
+      });
+    } else {
+      zPath.style.strokeDashoffset = 0;
+      box.style.strokeDashoffset = 0;
+      box.setAttribute('width', '314');
+      tail.style.opacity = 1;
+      tail.setAttribute('transform', 'translate(248,0)');
+      letters.forEach(lp => { lp.style.strokeDashoffset = 0; });
+      return;
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(playHeaderZexaqMorph, 1250);
+});
