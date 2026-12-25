@@ -782,3 +782,36 @@ body.overlay-locked {
 #support-modal {
   z-index: 10050 !important;
 }
+
+/* Smooth Bottom-Sheet Slide Up & Slide Down for Support, Checkout & Profile Modals */
+#support-modal,
+#checkout-modal,
+#edit-profile-modal {
+  display: flex !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.34s ease, visibility 0.34s ease !important;
+}
+
+#support-modal.open,
+#checkout-modal.open,
+#edit-profile-modal.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+#support-modal .bottom-sheet,
+#checkout-modal .bottom-sheet,
+#edit-profile-modal .bottom-sheet {
+  transform: translateY(105%);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  will-change: transform;
+}
+
+#support-modal.open .bottom-sheet,
+#checkout-modal.open .bottom-sheet,
+#edit-profile-modal.open .bottom-sheet {
+  transform: translateY(0%);
+}
