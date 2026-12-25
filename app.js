@@ -808,57 +808,49 @@ function triggerWorldwideOrderSuccess(orderId) {
         'background: radial-gradient(circle at 30% 20%, #34D399 0%, #059669 50%, #064E3B 100%) !important;' +
       '}' +
       '.single-launch-stage { position: relative; width: 170px; height: 170px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }' +
-      '.center-morph-svg { width: 170px; height: 170px; overflow: visible; }' +
-      '.orb-drop-in { transform-origin: 85px 85px; animation: orbDropImpact 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }' +
+      '.center-morph-svg { width: 170px; height: 170px; overflow: visible; shape-rendering: geometricPrecision; }' +
+      '.orb-drop-in { transform-origin: 85px 85px; animation: orbDropImpact 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }' +
       '@keyframes orbDropImpact {' +
-        '0% { transform: scale(0.35, 0.35); opacity: 0; }' +
-        '65% { transform: scale(1.08, 0.92); opacity: 1; }' +
+        '0% { transform: scale(0.35); opacity: 0; }' +
+        '65% { transform: scale(1.07, 0.93); opacity: 1; }' +
         '100% { transform: scale(1, 1); opacity: 1; }' +
       '}' +
-      '.tick-stroke { stroke-dasharray: 52; stroke-dashoffset: 52; animation: tickDraw 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards, tickHide 0.25s ease-out 0.78s forwards; }' +
+      '.tick-stroke { stroke-dasharray: 52; stroke-dashoffset: 52; animation: tickDraw 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards, tickHide 0.22s ease-out 0.78s forwards; }' +
       '@keyframes tickDraw { to { stroke-dashoffset: 0; } }' +
       '@keyframes tickHide { to { opacity: 0; } }' +
       '.liquid-splash-core {' +
         'transform-origin: 85px 85px;' +
-        'animation: liquidCircleSquash 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.8s forwards;' +
+        'animation: liquidCircleSquash 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.8s forwards;' +
       '}' +
       '@keyframes liquidCircleSquash {' +
         '0% { transform: scale(1, 1); opacity: 1; }' +
-        '40% { transform: scale(1.22, 0.78) rotate(-18deg); opacity: 0.95; }' +
-        '100% { transform: scale(0.15, 0.15); opacity: 0; }' +
+        '45% { transform: scale(1.24, 0.76) rotate(-22deg); opacity: 0.75; }' +
+        '100% { transform: scale(1.35, 0.45) rotate(-32deg); opacity: 0; }' +
       '}' +
       '.liquid-wave-top {' +
         'transform-origin: 85px 85px; opacity: 0;' +
-        'animation: liquidSpreadTop 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.82s forwards;' +
+        'animation: liquidSpreadTop 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.82s forwards;' +
       '}' +
       '@keyframes liquidSpreadTop {' +
-        '0% { opacity: 0; transform: translate(12px, 16px) scale(0.55); }' +
-        '50% { opacity: 1; transform: translate(-4px, -4px) scale(1.06); }' +
+        '0% { opacity: 0; transform: translate(10px, 14px) scale(0.62); }' +
+        '55% { opacity: 1; transform: translate(-3px, -3px) scale(1.05); }' +
         '100% { opacity: 1; transform: translate(0, 0) scale(1); }' +
       '}' +
       '.liquid-wave-bottom {' +
         'transform-origin: 85px 85px; opacity: 0;' +
-        'animation: liquidSpreadBottom 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.82s forwards;' +
+        'animation: liquidSpreadBottom 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.82s forwards;' +
       '}' +
       '@keyframes liquidSpreadBottom {' +
-        '0% { opacity: 0; transform: translate(-12px, -16px) scale(0.55); }' +
-        '50% { opacity: 1; transform: translate(4px, 5px) scale(1.06); }' +
+        '0% { opacity: 0; transform: translate(-10px, -14px) scale(0.62); }' +
+        '55% { opacity: 1; transform: translate(3px, 4px) scale(1.05); }' +
         '100% { opacity: 1; transform: translate(0, 0) scale(1); }' +
       '}' +
-      '.liquid-trail-streak {' +
-        'transform-origin: 85px 85px; opacity: 0;' +
-        'animation: liquidStreakShoot 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.86s forwards;' +
-      '}' +
-      '@keyframes liquidStreakShoot {' +
-        '0% { opacity: 0; transform: scale(0.2); }' +
-        '100% { opacity: 1; transform: scale(1); }' +
-      '}' +
-      '.liquid-rocket-tip {' +
+      '.sharp-rocket-with-trail {' +
         'transform-origin: 128px 56px; opacity: 0;' +
-        'animation: rocketSplashForm 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.95s forwards, rocketFinalTakeoff 0.7s cubic-bezier(0.55, 0.05, 0.68, 0.19) 1.65s forwards;' +
+        'animation: rocketTrailSpread 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.86s forwards, rocketFinalTakeoff 0.7s cubic-bezier(0.55, 0.05, 0.68, 0.19) 1.65s forwards;' +
       '}' +
-      '@keyframes rocketSplashForm {' +
-        '0% { opacity: 0; transform: translate(-28px, 20px) scale(0.3); }' +
+      '@keyframes rocketTrailSpread {' +
+        '0% { opacity: 0; transform: translate(-36px, 26px) scale(0.45); }' +
         '100% { opacity: 1; transform: translate(0, 0) scale(1); }' +
       '}' +
       '@keyframes rocketFinalTakeoff {' +
@@ -868,31 +860,24 @@ function triggerWorldwideOrderSuccess(orderId) {
     '</style>' +
     '<div class="single-launch-stage">' +
       '<svg class="center-morph-svg" viewBox="0 0 170 170" fill="none">' +
-        '<defs>' +
-          '<!-- Liquid Gooey Metaball Filter so Circle Melts & Spreads Like a Drop -->' +
-          '<filter id="liquidSplashGoo">' +
-            '<feGaussianBlur in="SourceGraphic" stdDeviation="3.2" result="blur" />' +
-            '<feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="goo" />' +
-            '<feComposite in="SourceGraphic" in2="goo" operator="atop" />' +
-          '</filter>' +
-        '</defs>' +
+        '<g class="orb-drop-in" fill="#FFFFFF">' +
+          '<!-- Circle Squashes & Spreads Outward Like a Liquid Drop -->' +
+          '<circle class="liquid-splash-core" cx="85" cy="85" r="46" />' +
 
-        '<g class="orb-drop-in">' +
-          '<!-- Gooey Liquid Group: Circle Squashes & Spreads Into Exact Crescent Globe + Rocket -->' +
-          '<g filter="url(#liquidSplashGoo)" fill="#FFFFFF">' +
-            '<circle class="liquid-splash-core" cx="85" cy="85" r="46" />' +
-            '<path class="liquid-wave-top" d="M107 52C82 39 51 54 48 77C46 93 61 99 78 89L114 66C112 60 110 55 107 52Z" />' +
-            '<path class="liquid-wave-bottom" d="M119 74L72 103C89 101 102 109 98 123C95 130 88 134 81 136C113 135 132 105 119 74Z" />' +
-            '<polygon class="liquid-trail-streak" points="36,116 118,61 121,65" />' +
-            '<g class="liquid-rocket-tip">' +
-              '<path d="M122 54L141 48L131 65L127 59L122 54Z" />' +
-              '<polygon points="121,54 114,52 124,57" />' +
-              '<polygon points="130,64 130,71 126,60" />' +
-            '</g>' +
+          '<!-- Crisp Upper & Lower Crescent Waves -->' +
+          '<path class="liquid-wave-top" d="M107 52C82 39 51 54 48 77C46 93 61 99 78 89L114 66C112 60 110 55 107 52Z" />' +
+          '<path class="liquid-wave-bottom" d="M119 74L72 103C89 101 102 109 98 123C95 130 88 134 81 136C113 135 132 105 119 74Z" />' +
+
+          '<!-- Razor-Sharp Rocket + Attached White Trail Line (Zero Blur!) -->' +
+          '<g class="sharp-rocket-with-trail">' +
+            '<polygon points="36,116 123,59 126,63" />' +
+            '<path d="M122 54L141 48L131 65L127 59L122 54Z" />' +
+            '<polygon points="121,54 114,52 124,57" />' +
+            '<polygon points="130,64 130,71 126,60" />' +
           '</g>' +
 
-          '<!-- Green Checkmark Before Liquid Splash -->' +
-          '<path class="tick-stroke" d="M67 86L79 98L104 72" stroke="#059669" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />' +
+          '<!-- Green Checkmark Before Splash -->' +
+          '<path class="tick-stroke" fill="none" d="M67 86L79 98L104 72" stroke="#059669" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />' +
         '</g>' +
       '</svg>' +
     '</div>' +
@@ -903,6 +888,7 @@ function triggerWorldwideOrderSuccess(orderId) {
   screen.classList.add('show');
   setTimeout(() => { screen.classList.remove('show'); openOrdersPage(); }, 2500);
 }
+
 
 document.getElementById('checkout-form').addEventListener('submit', (e) => {
   e.preventDefault();
