@@ -804,44 +804,88 @@ function triggerWorldwideOrderSuccess(orderId) {
   if (!screen) return;
   screen.innerHTML =
     '<style>' +
-      '#order-success-screen { background: radial-gradient(circle at top, #6EE7B7 0%, #34D399 42%, #10B981 100%) !important; }' +
-      '.single-launch-stage { position: relative; width: 170px; height: 170px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }' +
-      '.center-morph-svg { width: 170px; height: 170px; overflow: visible; }' +
-      '.phase1-group { transform-origin: 85px 85px; animation: orbPopIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, phase1MorphOut 0.4s ease-in 0.8s forwards; }' +
-      '@keyframes orbPopIn { 0% { transform: scale(0.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }' +
-      '@keyframes phase1MorphOut { 0% { transform: scale(1) rotate(0deg); opacity: 1; } 100% { transform: scale(0.75) rotate(-18deg); opacity: 0; } }' +
-      '.tick-stroke { stroke-dasharray: 52; stroke-dashoffset: 52; animation: tickDraw 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards; }' +
-      '@keyframes tickDraw { to { stroke-dashoffset: 0; } }' +
-      '.phase2-emblem { transform-origin: 85px 85px; opacity: 0; transform: scale(0.75) rotate(12deg); animation: emblemMorphIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.88s forwards; }' +
-      '@keyframes emblemMorphIn { 0% { opacity: 0; transform: scale(0.75) rotate(12deg); } 100% { opacity: 1; transform: scale(1) rotate(0deg); } }' +
-      '.emblem-rocket { transform-origin: 128px 56px; animation: rocketLaunch 0.9s cubic-bezier(0.55, 0.05, 0.68, 0.19) 1.45s forwards; }' +
-      '@keyframes rocketLaunch { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 20% { transform: translate(-2px, 2px) scale(0.95); opacity: 1; } 100% { transform: translate(85px, -68px) scale(1.1); opacity: 0; } }' +
+      '#order-success-screen {' +
+        'background: radial-gradient(circle at 30% 20%, #34D399 0%, #059669 48%, #064E3B 100%) !important;' +
+      '}' +
+      '.glass-confirm-card {' +
+        'position: relative; width: 290px; padding: 32px 22px 28px 22px; border-radius: 34px;' +
+        'background: linear-gradient(145deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 100%);' +
+        'backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%);' +
+        'border: 1px solid rgba(255, 255, 255, 0.36);' +
+        'box-shadow: 0 28px 60px rgba(4, 47, 36, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);' +
+        'display: flex; flex-direction: column; align-items: center; text-align: center; overflow: hidden;' +
+      '}' +
+      '.rocket-stage-box { position: relative; width: 170px; height: 170px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }' +
+      '.orb-compress-group {' +
+        'transform-origin: 85px 85px;' +
+        'animation: orbPopIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, orbSikudShrink 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.95s forwards;' +
+      '}' +
+      '@keyframes orbPopIn { 0% { transform: scale(0.35); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }' +
+      '@keyframes orbSikudShrink {' +
+        '0% { transform: scale(1, 1); opacity: 1; }' +
+        '45% { transform: scale(0.68, 0.56) rotate(-8deg); opacity: 0.95; }' +
+        '100% { transform: scale(0.28) rotate(0deg); opacity: 0.85; }' +
+      '}' +
+      '.tick-draw-path { stroke-dasharray: 54; stroke-dashoffset: 54; animation: tickReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards; }' +
+      '@keyframes tickReveal { to { stroke-dashoffset: 0; } }' +
+      '.rocket-trail-line {' +
+        'stroke-dasharray: 150; stroke-dashoffset: 150; opacity: 0;' +
+        'animation: trailSweep 0.85s cubic-bezier(0.25, 0.8, 0.25, 1) 0.78s forwards;' +
+      '}' +
+      '@keyframes trailSweep {' +
+        '0% { stroke-dashoffset: 150; opacity: 0; }' +
+        '18% { opacity: 1; }' +
+        '82% { stroke-dashoffset: 0; opacity: 1; }' +
+        '100% { stroke-dashoffset: -45; opacity: 0; }' +
+      '}' +
+      '.edge-rocket-ship {' +
+        'opacity: 0;' +
+        'animation: rocketBorderFly 0.92s cubic-bezier(0.32, 0.05, 0.45, 1) 0.76s forwards;' +
+      '}' +
+      '@keyframes rocketBorderFly {' +
+        '0% { opacity: 0; transform: translate(44px, 126px) scale(0.45); }' +
+        '16% { opacity: 1; transform: translate(54px, 116px) scale(0.95); }' +
+        '78% { opacity: 1; transform: translate(128px, 42px) scale(1.06); }' +
+        '100% { opacity: 0; transform: translate(168px, 2px) scale(1.12); }' +
+      '}' +
     '</style>' +
-    '<div class="single-launch-stage">' +
-      '<svg class="center-morph-svg" viewBox="0 0 170 170" fill="none">' +
-        '<g class="phase1-group">' +
-          '<circle cx="85" cy="85" r="46" fill="#FFFFFF" />' +
-          '<path class="tick-stroke" d="M67 86L79 98L104 72" stroke="#10B981" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />' +
-        '</g>' +
-        '<g class="phase2-emblem" fill="#FFFFFF">' +
-          '<path d="M107 52C82 39 51 54 48 77C46 93 61 99 78 89L114 66C112 60 110 55 107 52Z" />' +
-          '<path d="M119 74L72 103C89 101 102 109 98 123C95 130 88 134 81 136C113 135 132 105 119 74Z" />' +
-          '<polygon points="36,116 118,61 121,65" />' +
-          '<g class="emblem-rocket">' +
-            '<path d="M122 54L141 48L131 65L127 59L122 54Z" />' +
-            '<polygon points="121,54 114,52 124,57" />' +
-            '<polygon points="130,64 130,71 126,60" />' +
+    '<div class="glass-confirm-card">' +
+      '<div class="rocket-stage-box">' +
+        '<svg width="170" height="170" viewBox="0 0 170 170" fill="none" style="overflow:visible;">' +
+          '<defs>' +
+            '<linearGradient id="whiteTrailGrad" x1="46" y1="124" x2="145" y2="25" gradientUnits="userSpaceOnUse">' +
+              '<stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.1" />' +
+              '<stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.95" />' +
+              '<stop offset="100%" stop-color="#FEF08A" stop-opacity="1" />' +
+            '</linearGradient>' +
+          '</defs>' +
+
+          '<!-- Phase 1 Circle + Checkmark (Stays Intact & Sikuds/Compresses When Rocket Crosses) -->' +
+          '<g class="orb-compress-group">' +
+            '<circle cx="85" cy="85" r="48" fill="#FFFFFF" />' +
+            '<path class="tick-draw-path" d="M66 86L79 99L105 72" stroke="#059669" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round" />' +
           '</g>' +
-        '</g>' +
-      '</svg>' +
-    '</div>' +
-    '<div class="success-pill">EXPRESS WORLDWIDE DISPATCH</div>' +
-    '<h2 class="success-heading">Order Confirmed!</h2>' +
-    '<p class="success-sub">Order ID: ' + orderId + '</p>';
+
+          '<!-- Glowing White Line Trail Behind Rocket Passing Over Checkmark -->' +
+          '<line class="rocket-trail-line" x1="48" y1="122" x2="146" y2="24" stroke="url(#whiteTrailGrad)" stroke-width="4" stroke-linecap="round" />' +
+
+          '<!-- Rocket Forming at Left-Bottom Border & Flying Over Checkmark -->' +
+          '<g class="edge-rocket-ship">' +
+            '<path d="M0 0L21 -7L11 12L6 5L0 0Z" fill="#FFFFFF" />' +
+            '<polygon points="-1,0 -8,-3 3,4" fill="#FEF08A" />' +
+            '<polygon points="10,11 10,19 5,7" fill="#FEF08A" />' +
+          '</g>' +
+        '</svg>' +
+      '</div>' +
+      '<div class="success-pill" style="background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.35);">EXPRESS WORLDWIDE DISPATCH</div>' +
+      '<h2 class="success-heading" style="text-shadow:0 4px 16px rgba(4,47,36,0.25);">Order Confirmed!</h2>' +
+      '<p class="success-sub" style="opacity:0.92;">Order ID: ' + orderId + '</p>' +
+    '</div>';
 
   screen.classList.add('show');
-  setTimeout(() => { screen.classList.remove('show'); openOrdersPage(); }, 2450);
+  setTimeout(() => { screen.classList.remove('show'); openOrdersPage(); }, 2500);
 }
+
 
 document.getElementById('checkout-form').addEventListener('submit', (e) => {
   e.preventDefault();
