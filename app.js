@@ -1690,3 +1690,88 @@ handleProfilePhotoSelect = function(input) {
   };
   reader.readAsDataURL(input.files[0]);
 };
+
+/* === AUTO COUNTRY CALLING CODE + LIVE GPS ADDRESS + STRUCTURED CHECKOUT === */
+function detectAutoCountryDialCode() {
+  const codeSel = document.getElementById('cust-country-code');
+  const countryInp = document.getElementById('addr-country');
+  if (!codeSel) return;
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    const lang = (navigator.language || '').toUpperCase();
+    let dial = '+91', cName = 'India';
+    if (tz.includes('Calcutta') || tz.includes('Kolkata') || lang.includes('-IN')) { dial = '+91'; cName = 'India'; }
+    else if (tz.includes('Dubai')) { dial = '+971'; cName = 'United Arab Emirates'; }
+    else if (tz.includes('Riyadh')) { dial = '+966'; cName = 'Saudi Arabia'; }
+    else if (tz.includes('London') || lang.includes('-GB')) { dial = '+44'; cName = 'United Kingdom'; }
+    else if (tz.includes('Singapore')) { dial = '+65'; cName = 'Singapore'; }
+    else if (tz.includes('Australia')) { dial = '+61'; cName = 'Australia'; }
+    else if (tz.includes('Tokyo') || lang.includes('-JP')) { dial = '+81'; cName = 'Japan'; }
+    else if (tz.includes('Seoul') || lang.includes('-KR')) { dial = '+82'; cName = 'South Korea'; }
+    else if (tz.includes('Berlin') || tz.startsWith('Europe/')) { dial = '+49'; cName = 'Germany'; }
+    else if (tz.startsWith('America/')) { dial = '+1'; cName = 'United States'; }
+    codeSel.value = dial;
+    if (countryInp && !countryInp.value) countryInp.value = cName;
+  } catch (e) {}
+}
+
+async function fillAddressFromCurrentLocation() {
+  const btn = document.getElementById('detect-gps-btn');
+  if (!navigator.geolocation) {
+    alert('Location access is not supported on this browser. Please enter address manually.');
+    return;
+  }
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) btn.textContent = 'Detecting GPS...';
+
+  navigator.geolocation.getCurrentPosition(async (pos) => {
+    try {
+      const lat = pos.coords.latitude;
+      const lon = pos.coords.longitude;
+      const res = await fetch('https://openstreetmap.org' + lat + '&lon=' + lon);
+      const data = await res.json();
+      const a = data.address || {};
+      const streetParts = [a.house_number, a.road, a.suburb || a.neighbourhood || a.village || a.town].filter(Boolean);
+      document.getElementById('addr-street').value = streetParts.join(', ') || (data.display_name || '').split(',').slice(0, 2).join(',');
+      document.getElementById('addr-city').value = a.city || a.town || a.county || a.state_district || '';
+      document.getElementById('addr-state').value = a.state || '';
+      document.getElementById('addr-zip').value = a.postcode || '';
+      document.getElementById('addr-country').value = a.country || 'India';
+      if (btn) btn.textContent = '✓ Location Filled';
+      setTimeout(() => { if (btn) btn.innerHTML = origHtml; }, 2200);
+    } catch (e) {
+      if (btn) btn.innerHTML = origHtml;
+      alert('Could not fetch street details. Please enter address manually.');
+    }
+  }, () => {
+    if (btn) btn.innerHTML = origHtml;
+    alert('Please allow location permission or fill address fields manually.');
+  }, { enableHighAccuracy: true, timeout: 8000 });
+}
+
+// Combine Structured Address Fields & Country Dial Code on Checkout Submit
+const origOpenCheckoutModal = openCheckoutModal;
+openCheckoutModal = function() {
+  detectAutoCountryDialCode();
+  const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}');
+  if (saved.phone) {
+    const digitsOnly = String(saved.phone).replace(/[^0-9]/g, '');
+    const phoneInp = document.getElementById('cust-phone');
+    if (phoneInp && !phoneInp.value) phoneInp.value = digitsOnly;
+  }
+  if (saved.address && document.getElementById('addr-street') && !document.getElementById('addr-street').value) {
+    document.getElementById('addr-street').value = saved.address;
+  }
+  origOpenCheckoutModal();
+};
+
+document.getElementById('checkout-form').addEventListener('submit', function() {
+  const street = (document.getElementById('addr-street')?.value || '').trim();
+  const city = (document.getElementById('addr-city')?.value || '').trim();
+  const state = (document.getElementById('addr-state')?.value || '').trim();
+  const zip = (document.getElementById('addr-zip')?.value || '').trim();
+  const country = (document.getElementById('addr-country')?.value || '').trim();
+  const fullAddr = [street, city, state, zip, country].filter(Boolean).join(', ');
+  const hiddenAddr = document.getElementById('cust-address');
+  if (hiddenAddr) hiddenAddr.value = fullAddr;
+}, true);
