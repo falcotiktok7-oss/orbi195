@@ -11,25 +11,34 @@
 </head>
 <body>
 
-  <!-- OBSIDIAN BLACK PREMIUM GLASS SPLASH SCREEN (BOTTOM-TO-TOP CURTAIN + SINGLE WHITE GLOW) -->
+  <!-- OBSIDIAN BLACK SPLASH SCREEN (100% PURE WHITE + BOTTOM-TO-TOP FONT GLOW LINE) -->
   <div id="splash-screen">
     <div class="splash-ambient-glow"></div>
 
     <div class="splash-center-stage">
       <svg class="splash-zexaq-svg" width="224" height="32" viewBox="0 0 360 48" fill="none" shape-rendering="geometricPrecision" aria-label="ZEXAQ">
         <defs>
-          <!-- Single Bottom-to-Top Pure White Glass Glow Sweep (Plays Once) -->
-          <linearGradient id="splashBottomTopGlow" x1="0" y1="68" x2="0" y2="95" gradientUnits="userSpaceOnUse">
+          <!-- Bright Bottom-to-Top White Glow Line Inside Font -->
+          <linearGradient id="splashFontGlowLine" x1="0" y1="54" x2="0" y2="72" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
             <stop offset="50%" stop-color="#FFFFFF" stop-opacity="1" />
             <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
-            <animate attributeName="y1" from="68" to="-48" begin="0.25s" dur="0.95s" fill="freeze" />
-            <animate attributeName="y2" from="95" to="-21" begin="0.25s" dur="0.95s" fill="freeze" />
+            <animate attributeName="y1" from="54" to="-26" begin="0.2s" dur="0.95s" fill="freeze" />
+            <animate attributeName="y2" from="72" to="-8" begin="0.2s" dur="0.95s" fill="freeze" />
           </linearGradient>
+
+          <!-- Soft Outer Bloom Filter for Glow Line -->
+          <filter id="whiteFontBloom" x="-20%" y="-40%" width="140%" height="180%">
+            <feGaussianBlur stdDeviation="2.8" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
         </defs>
 
-        <!-- Silky Smooth Platinum-White ZEXAQ Wordmark (Uniform White Q, Zero Yellow) -->
-        <g stroke="rgba(248, 250, 252, 0.78)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round">
+        <!-- 100% Pure Crisp White ZEXAQ Wordmark -->
+        <g stroke="#FFFFFF" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M8 9H54C56.2 9 57.2 11.6 55.2 12.9L10 36.1C8 37.4 9 40 11.2 40H58" />
           <path d="M85 9H131M85 24.5H129M85 24.5V40H132" />
           <path d="M160 9L204 40M204 9L160 40" />
@@ -38,8 +47,8 @@
           <path d="M326 27L348 43" />
         </g>
 
-        <!-- Single Bottom-to-Top White Glass Glow Overlay -->
-        <g stroke="url(#splashBottomTopGlow)" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Glowing White Light Line Sweeping Bottom-to-Top Inside Font -->
+        <g stroke="url(#splashFontGlowLine)" filter="url(#whiteFontBloom)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M8 9H54C56.2 9 57.2 11.6 55.2 12.9L10 36.1C8 37.4 9 40 11.2 40H58" />
           <path d="M85 9H131M85 24.5H129M85 24.5V40H132" />
           <path d="M160 9L204 40M204 9L160 40" />
@@ -48,11 +57,8 @@
           <path d="M326 27L348 43" />
         </g>
       </svg>
-
-      <div class="splash-clean-sub">WORLDWIDE DIRECT</div>
     </div>
   </div>
-
 
   <!-- FROSTED GLASS HEADER WITH LIVE ANIMATED ZEXAQ LOGO -->
   <header>
