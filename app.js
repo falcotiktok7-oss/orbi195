@@ -1409,3 +1409,43 @@ openCartCheckout = function() {
   const modal = document.getElementById('checkout-modal');
   if (modal) modal.classList.add('open');
 };
+
+/* === FINAL BRIDGE: ORDERS_KEY + CART HELPERS + GUARANTEED MY ORDERS CLICK === */
+const ORDERS_KEY = 'vexa_orders';
+
+function updateCartBadges() {
+  if (typeof updateCartBadge === 'function') updateCartBadge();
+}
+
+function updateCartQty(idx, delta) {
+  if (typeof changeCartQty === 'function') changeCartQty(idx, delta);
+}
+
+function formatPrice(val) {
+  const num = parsePriceValue(val);
+  if (currentCurrency === 'USD') return '$' + num.toFixed(2);
+  return '₹' + Math.round(num).toLocaleString('en-IN');
+}
+
+function openOrdersPage() {
+  renderOrders();
+  const ordersPage = document.getElementById('orders-full-page');
+  if (ordersPage) {
+    ordersPage.style.display = 'flex';
+    ordersPage.style.flexDirection = 'column';
+    ordersPage.scrollTop = 0;
+    ordersPage.classList.add('open');
+  }
+  document.documentElement.classList.add('overlay-locked');
+  document.body.classList.add('overlay-locked');
+}
+
+function closeOrdersPage() {
+  const ordersPage = document.getElementById('orders-full-page');
+  if (ordersPage) {
+    ordersPage.classList.remove('open');
+    ordersPage.style.display = '';
+  }
+  document.documentElement.classList.remove('overlay-locked');
+  document.body.classList.remove('overlay-locked');
+}
