@@ -871,6 +871,7 @@ function triggerWorldwideOrderSuccess(orderId) {
 
 
 
+
 document.getElementById('checkout-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const orderId = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
