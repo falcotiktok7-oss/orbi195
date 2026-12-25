@@ -667,16 +667,30 @@ function openProductPage(item) {
           '<span class="gold-star">★★★★★</span>' +
         '</div>' +
         reviewsHtml +
-        '<form class="review-form-box" onsubmit="submitProductReview(event, \'' + item.id + '\')">' +
-          '<div style="font-size:11px;font-weight:800;color:#3E140F;">Write a Review & Upload Photo</div>' +
-          '<div style="display:flex;gap:8px;">' +
-            '<input id="rev-user-name" class="review-input" type="text" placeholder="Your Name" style="flex:1;" />' +
-            '<select id="rev-user-rating" class="review-input" style="width:92px;"><option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option></select>' +
+        '<form class="pd-glass-review-form" onsubmit="submitProductReview(event, \'' + item.id + '\')">' +
+          '<div style="font-size:11px;font-weight:800;color:#3E140F;">Write a Review &amp; Upload Photo</div>' +
+          '<input type="hidden" id="rev-user-rating" value="5" />' +
+          '<div class="glass-star-picker" id="glass-star-picker">' +
+            '<button type="button" class="g-star-btn active" data-val="1" onclick="setReviewStars(1)">1 ★</button>' +
+            '<button type="button" class="g-star-btn active" data-val="2" onclick="setReviewStars(2)">2 ★</button>' +
+            '<button type="button" class="g-star-btn active" data-val="3" onclick="setReviewStars(3)">3 ★</button>' +
+            '<button type="button" class="g-star-btn active" data-val="4" onclick="setReviewStars(4)">4 ★</button>' +
+            '<button type="button" class="g-star-btn active" data-val="5" onclick="setReviewStars(5)">5 ★</button>' +
           '</div>' +
-          '<input id="rev-user-text" class="review-input" type="text" placeholder="Share your product experience..." required />' +
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
-            '<label class="review-photo-label">📷 Add Photo<input id="rev-user-photo" type="file" accept="image/*" style="display:none;" /></label>' +
-            '<button type="submit" style="padding:8px 16px;border-radius:999px;border:none;background:#3E140F;color:#FDE047;font-size:11.5px;font-weight:800;cursor:pointer;">Post Review</button>' +
+          '<div style="display:flex;gap:8px;align-items:center;">' +
+            '<input id="rev-user-name" class="review-input" type="text" placeholder="Your Name" style="flex:1;" />' +
+            '<label class="review-photo-label" id="rev-photo-label">📷 + Photo' +
+              '<input id="rev-user-photo" type="file" accept="image/*" style="display:none;" onchange="previewReviewPhoto(this)" />' +
+            '</label>' +
+          '</div>' +
+          '<div id="rev-photo-preview-box" class="rev-photo-preview-box" style="display:none;">' +
+            '<img id="rev-photo-thumb" src="" alt="Preview" />' +
+            '<span class="rev-photo-status">✓ Photo Selected</span>' +
+            '<button type="button" class="rev-photo-clear" onclick="clearReviewPhoto()">✕</button>' +
+          '</div>' +
+          '<div style="display:flex;gap:8px;align-items:center;">' +
+            '<input id="rev-user-text" class="review-input" type="text" placeholder="Share your product experience..." required style="flex:1;" />' +
+            '<button type="submit" style="padding:9px 18px;border-radius:999px;border:none;background:#3E140F;color:#FDE047;font-size:11px;font-weight:800;cursor:pointer;">Post</button>' +
           '</div>' +
         '</form>' +
       '</div>' +
@@ -1083,3 +1097,34 @@ if (homeSecHeader) {
   });
 }
 
+function setReviewStars(val) {
+  const input = document.getElementById('rev-user-rating');
+  if (input) input.value = String(val);
+  document.querySelectorAll('#glass-star-picker .g-star-btn').forEach(btn => {
+    btn.classList.toggle('active', Number(btn.dataset.val) <= val);
+  });
+}
+
+function previewReviewPhoto(input) {
+  const box = document.getElementById('rev-photo-preview-box');
+  const thumb = document.getElementById('rev-photo-thumb');
+  const lbl = document.getElementById('rev-photo-label');
+  if (input && input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      if (thumb) thumb.src = e.target.result;
+      if (box) box.style.display = 'flex';
+      if (lbl) lbl.innerHTML = '✓ Change Photo<input id="rev-user-photo" type="file" accept="image/*" style="display:none;" onchange="previewReviewPhoto(this)" />';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+function clearReviewPhoto() {
+  const box = document.getElementById('rev-photo-preview-box');
+  const thumb = document.getElementById('rev-photo-thumb');
+  const fileInp = document.getElementById('rev-user-photo');
+  if (box) box.style.display = 'none';
+  if (thumb) thumb.src = '';
+  if (fileInp) fileInp.value = '';
+}
