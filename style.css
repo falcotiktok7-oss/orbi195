@@ -578,9 +578,15 @@ header {
   z-index: 2;
 }
 
-/* Header ZEXAQ Morph: Plays Once on Home Entry & Locks Until Refresh */
+/* Mobile-Proof Header ZEXAQ Morph (Plays Once on Home Entry & Locks Until Refresh) */
 .hdr-zexaq-morph { display: block; margin-bottom: 1px; }
-.hdr-zexaq-morph .morph-z-stroke { animation: drawStrokeLine 0.55s cubic-bezier(0.22, 1, 0.36, 1) 2.2s forwards; }
-.hdr-zexaq-morph .morph-capsule-rect { animation: drawStrokeLine 0.6s cubic-bezier(0.22, 1, 0.36, 1) 2.65s forwards, expandCapsuleRight 0.7s cubic-bezier(0.22, 1, 0.36, 1) 3.35s forwards; }
-.hdr-zexaq-morph .morph-q-tail { animation: showTailPop 0.25s ease-out 3.15s forwards, slideTailRight 0.7s cubic-bezier(0.22, 1, 0.36, 1) 3.35s forwards; }
-.hdr-zexaq-morph .morph-exaq-letters { animation: revealExaqInside 0.55s cubic-bezier(0.22, 1, 0.36, 1) 3.55s forwards; }
+.hdr-zexaq-morph .morph-z-stroke { stroke-dasharray: 100; stroke-dashoffset: 100; animation: drawStrokeLine 0.5s ease-out 1.4s forwards; }
+.hdr-zexaq-morph .morph-left-arc,
+.hdr-zexaq-morph .morph-right-arc { stroke-dasharray: 100; stroke-dashoffset: 100; animation: drawStrokeLine 0.55s ease-out 1.85s forwards; }
+.hdr-zexaq-morph .morph-q-tail { opacity: 0; animation: showTailPop 0.25s ease-out 2.3s forwards; }
+.hdr-zexaq-morph .morph-right-cap { transform: translateX(0px); animation: slideRightCap 0.75s cubic-bezier(0.22, 1, 0.36, 1) 2.55s forwards; }
+.hdr-zexaq-morph .morph-horiz-rail { stroke-dasharray: 100; stroke-dashoffset: 100; animation: drawStrokeLine 0.75s cubic-bezier(0.22, 1, 0.36, 1) 2.55s forwards; }
+.hdr-zexaq-morph .morph-exaq-letters { opacity: 1; clip-path: inset(0 100% 0 0); animation: wipeRevealExaq 0.75s cubic-bezier(0.22, 1, 0.36, 1) 2.55s forwards; }
+
+@keyframes slideRightCap { to { transform: translateX(250px); } }
+@keyframes wipeRevealExaq { to { clip-path: inset(0 0% 0 0); } }
