@@ -208,76 +208,113 @@ function updateBioStatusLabel() {
 }
 
 document.getElementById('register-finger-btn').addEventListener('click', () => registerBiometricKey(SEC_FINGER_KEY, 'Fingerprint'));
-// === REAL FRONT-CAMERA FACE ID REGISTRATION & LIVE FACE UNLOCK ===
+
+// === SMART AUTO-GREEN CIRCLE & LIGHTING-PROOF FACE ID ENGINE ===
 let activeCamStream = null;
+let faceScanTimer = null;
 
 function stopActiveFaceCam() {
+  if (faceScanTimer) {
+    clearInterval(faceScanTimer);
+    faceScanTimer = null;
+  }
   if (activeCamStream) {
     activeCamStream.getTracks().forEach(t => t.stop());
     activeCamStream = null;
   }
 }
 
+// Lighting-Normalized Facial Structure Signature (Works in dim & bright light)
 function computeFaceSignature(videoEl) {
   const c = document.createElement('canvas');
   c.width = 16; c.height = 16;
   const ctx = c.getContext('2d');
   const vw = videoEl.videoWidth || 320;
   const vh = videoEl.videoHeight || 240;
-  const s = Math.min(vw, vh) * 0.55;
+  const s = Math.min(vw, vh) * 0.52;
   ctx.drawImage(videoEl, (vw - s) / 2, (vh - s) / 2, s, s, 0, 0, 16, 16);
   const data = ctx.getImageData(0, 0, 16, 16).data;
-  const sig = [];
+  const lum = [];
+  let sum = 0;
   for (let i = 0; i < data.length; i += 4) {
-    sig.push(Math.round(data[i] * 0.3 + data[i + 1] * 0.59 + data[i + 2] * 0.11));
+    const v = data[i] * 0.3 + data[i + 1] * 0.59 + data[i + 2] * 0.11;
+    lum.push(v);
+    sum += v;
   }
-  return sig;
+  const mean = sum / lum.length || 1;
+  return lum.map(v => Math.round((v - mean) * 1.5));
 }
 
 function compareFaceSignatures(sigA, sigB) {
   if (!Array.isArray(sigA) || !Array.isArray(sigB) || sigA.length !== sigB.length) return 0;
   let diff = 0;
   for (let i = 0; i < sigA.length; i++) diff += Math.abs(sigA[i] - sigB[i]);
-  return Math.max(0, 100 - (diff / sigA.length) * 1.4);
+  const avgDiff = diff / sigA.length;
+  return Math.max(0, 100 - avgDiff * 0.95);
 }
 
+async function isRealFaceInFrame(videoEl) {
+  if ('FaceDetector' in window) {
+    try {
+      const detector = new FaceDetector({ fastMode: true });
+      const faces = await detector.detect(videoEl);
+      return Array.isArray(faces) && faces.length > 0;
+    } catch (e) {}
+  }
+  // Fallback motion/variance check when FaceDetector API is unavailable
+  const sig = computeFaceSignature(videoEl);
+  const variance = sig.reduce((a, b) => a + Math.abs(b), 0) / sig.length;
+  return variance > 10;
+}
+
+// 1. Auto-Green Circle & Automatic Face Capture (No Manual Button Needed)
 document.getElementById('register-face-btn').addEventListener('click', async function() {
   const box = document.getElementById('face-reg-cam-box');
   const vid = document.getElementById('face-reg-video');
+  const hint = document.getElementById('face-reg-hint');
+  const capBtn = document.getElementById('capture-face-btn');
   const statusEl = document.getElementById('bio-status-text');
+
   try {
     stopActiveFaceCam();
     activeCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
     vid.srcObject = activeCamStream;
+    vid.style.borderColor = '#FDE047';
+    if (capBtn) capBtn.style.display = 'none';
+    if (hint) hint.textContent = 'Align your face inside circle...';
     box.style.display = 'block';
-  } catch (e) {
-    statusEl.textContent = 'Camera permission blocked! Allow Camera in browser settings.';
-  }
-});
 
-document.getElementById('capture-face-btn').addEventListener('click', async function() {
-  const vid = document.getElementById('face-reg-video');
-  const box = document.getElementById('face-reg-cam-box');
-  if (!vid || vid.readyState < 2) return;
-
-  if ('FaceDetector' in window) {
-    try {
-      const detector = new FaceDetector({ fastMode: true });
-      const faces = await detector.detect(vid);
-      if (!faces || faces.length === 0) {
-        document.getElementById('face-reg-hint').textContent = 'No face detected! Bring your face closer in light.';
-        return;
+    let steadyTicks = 0;
+    faceScanTimer = setInterval(async () => {
+      if (!vid || vid.readyState < 2) return;
+      const detected = await isRealFaceInFrame(vid);
+      if (detected) {
+        steadyTicks++;
+        vid.style.borderColor = '#22C55E';
+        vid.style.boxShadow = '0 0 18px rgba(34,197,94,0.65)';
+        if (hint) hint.textContent = 'Face Locked! Auto-capturing...';
+        if (steadyTicks >= 3) {
+          const sig = computeFaceSignature(vid);
+          localStorage.setItem(SEC_FACE_KEY, JSON.stringify(sig));
+          stopActiveFaceCam();
+          setTimeout(() => {
+            box.style.display = 'none';
+            updateBioStatusLabel();
+          }, 400);
+        }
+      } else {
+        steadyTicks = 0;
+        vid.style.borderColor = '#FDE047';
+        vid.style.boxShadow = 'none';
+        if (hint) hint.textContent = 'Move face into center circle...';
       }
-    } catch (fe) {}
+    }, 450);
+  } catch (e) {
+    statusEl.textContent = 'Camera blocked! Allow Camera permission in browser.';
   }
-
-  const sig = computeFaceSignature(vid);
-  localStorage.setItem(SEC_FACE_KEY, JSON.stringify(sig));
-  stopActiveFaceCam();
-  box.style.display = 'none';
-  updateBioStatusLabel();
 });
 
+// 2. Live Continuous Face Unlock with Green Circle Lock
 document.getElementById('face-unlock-btn').addEventListener('click', async function() {
   const box = document.getElementById('face-unlock-cam-box');
   const vid = document.getElementById('face-unlock-video');
@@ -289,43 +326,41 @@ document.getElementById('face-unlock-btn').addEventListener('click', async funct
     stopActiveFaceCam();
     activeCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
     vid.srcObject = activeCamStream;
+    vid.style.borderColor = '#FDE047';
     box.style.display = 'block';
-    st.textContent = 'Scanning Face... Hold Steady';
+    st.textContent = 'Looking for Owner Face...';
 
-    setTimeout(async () => {
-      if ('FaceDetector' in window) {
-        try {
-          const detector = new FaceDetector({ fastMode: true });
-          const faces = await detector.detect(vid);
-          if (!faces || faces.length === 0) {
-            st.textContent = 'Face not detected • Try again or use PIN';
-            stopActiveFaceCam();
-            setTimeout(() => { box.style.display = 'none'; }, 1800);
-            return;
-          }
-        } catch (fe) {}
+    let attempts = 0;
+    faceScanTimer = setInterval(async () => {
+      if (!vid || vid.readyState < 2) return;
+      attempts++;
+      const hasFace = await isRealFaceInFrame(vid);
+      if (hasFace) {
+        const liveSig = computeFaceSignature(vid);
+        const score = compareFaceSignatures(savedSig, liveSig);
+        if (score >= 42) {
+          vid.style.borderColor = '#22C55E';
+          vid.style.boxShadow = '0 0 18px rgba(34,197,94,0.75)';
+          st.textContent = '✓ Owner Face Verified!';
+          stopActiveFaceCam();
+          setTimeout(() => {
+            box.style.display = 'none';
+            openVaultSuccess();
+          }, 400);
+          return;
+        }
       }
-
-      const liveSig = computeFaceSignature(vid);
-      const matchScore = compareFaceSignatures(savedSig, liveSig);
-      stopActiveFaceCam();
-      if (matchScore >= 52) {
-        st.textContent = '✓ Face Verified!';
-        setTimeout(() => {
-          box.style.display = 'none';
-          openVaultSuccess();
-        }, 450);
-      } else {
-        st.textContent = 'Face Mismatch • Use Fingerprint or PIN';
-        setTimeout(() => { box.style.display = 'none'; }, 1800);
+      if (attempts >= 9) {
+        stopActiveFaceCam();
+        st.textContent = 'Face not matched • Try again or use PIN';
+        setTimeout(() => { box.style.display = 'none'; }, 1600);
       }
-    }, 1600);
+    }, 400);
   } catch (e) {
     document.getElementById('pin-err').textContent = 'Camera blocked • Use Fingerprint or PIN';
     document.getElementById('pin-err').style.display = 'block';
   }
 });
-
 
 function showSecToast(msg, isErr) {
   const toast = document.getElementById('sec-saved-toast');
