@@ -507,7 +507,14 @@
 
       <form id="edit-profile-form" class="sheet-form">
         <input type="text" id="prof-input-name" required placeholder="Full Name" />
-        <input type="tel" id="prof-input-phone" required placeholder="Phone / WhatsApp Number" />
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="hidden" id="prof-country-code" value="+91" />
+          <button type="button" id="prof-country-code-trigger" onclick="openCountryCodeSheet('profile')" style="min-width:102px;padding:12px 10px;border-radius:14px;border:1px solid rgba(92,29,22,0.16);background:#FAF6F2;font-size:12.5px;font-weight:800;color:#3E140F;display:inline-flex;align-items:center;justify-content:space-between;gap:5px;cursor:pointer;">
+            <span id="prof-country-code-label">IN +91</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <input type="tel" id="prof-input-phone" inputmode="numeric" pattern="[0-9]{7,15}" maxlength="15" required placeholder="Phone Number (Digits Only)" oninput="this.value=this.value.replace(/[^0-9]/g,'')" style="flex:1;" />
+        </div>
         <input type="email" id="prof-input-email" placeholder="Email Address" />
         <input type="text" id="prof-input-address" placeholder="Saved Delivery Address, City & Country" />
         <button type="submit" class="primary-cta-btn">Save Profile</button>
