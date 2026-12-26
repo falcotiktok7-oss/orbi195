@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://googleapis.com" />
   <link rel="preconnect" href="https://gstatic.com" crossorigin />
   <link href="https://googleapis.com" rel="stylesheet" />
-  <link rel="stylesheet" href="/admin.css?v=3" />
+  <link rel="stylesheet" href="/admin.css?v=5" />
 </head>
 <body>
 
@@ -16,14 +16,20 @@
     <div class="pin-box">
       <span class="pill">ZEXAQ COMMAND VAULT</span>
       <h2 class="pin-heading">Owner Verification</h2>
-      <p class="pin-sub">Verify identity via Fingerprint, Face ID, or Secret Code</p>
+      <p class="pin-sub">Verify via Fingerprint, Face ID, Mobile + PIN, or Authenticator</p>
 
-      <button type="button" id="biometric-unlock-btn" class="btn-gold" style="display:none;margin-top:14px;">
-        Unlock with Fingerprint / Face ID
-      </button>
+      <div class="grid-2" style="margin-top:12px;">
+        <button type="button" id="finger-unlock-btn" class="btn-gold" style="display:none;margin-top:0;">
+          Fingerprint
+        </button>
+        <button type="button" id="face-unlock-btn" class="btn-gold" style="display:none;margin-top:0;">
+          Face ID
+        </button>
+      </div>
 
-      <input type="tel" id="owner-verify-phone" inputmode="numeric" maxlength="10" placeholder="Registered Mobile Number" class="pin-input" style="display:none;" />
-      <input type="password" id="admin-pin-inp" inputmode="numeric" maxlength="8" placeholder="••••••" class="pin-input" />
+      <input type="tel" id="owner-verify-phone" inputmode="numeric" maxlength="10" placeholder="Registered Mobile Number" class="pin-input" style="display:none;font-size:14px;letter-spacing:2px;" />
+      <input type="tel" id="totp-unlock-inp" inputmode="numeric" maxlength="6" placeholder="Google Authenticator 6-Digit Code" class="pin-input" style="display:none;font-size:14px;letter-spacing:3px;" />
+      <input type="password" id="admin-pin-inp" inputmode="numeric" maxlength="8" placeholder="Secret Access PIN" class="pin-input" style="font-size:15px;letter-spacing:4px;" />
       <button type="button" id="unlock-admin-btn" class="btn-primary">Verify &amp; Unlock</button>
       <div id="pin-err" class="pin-error">Access Denied • Invalid Verification</div>
     </div>
@@ -141,24 +147,52 @@
     </section>
   </main>
 
-  <!-- TAB 4: OWNER SECURITY VAULT (FINGERPRINT / FACE ID + MOBILE + SECRET PIN) -->
+  <!-- TAB 4: OWNER SECURITY VAULT (FINGERPRINT / FACE ID + MOBILE + GOOGLE AUTHENTICATOR) -->
   <main id="admin-tab-security" class="admin-view">
     <section class="card ai-hero-card">
-      <span class="pill ai-pill">BIOMETRIC &amp; MOBILE VAULT</span>
-      <h3 class="ai-heading">Owner Security Lock</h3>
-      <p class="ai-sub">Protect your Admin Panel with Fingerprint / Face ID, Registered Mobile, and custom Secret PIN.</p>
-      <div id="bio-status-text" class="ai-status">Status: Checking Device Security...</div>
-      <button type="button" id="register-bio-btn" class="btn-gold">Register Fingerprint / Face ID</button>
+      <span class="pill ai-pill">BIOMETRIC SECURITY VAULT</span>
+      <h3 class="ai-heading">Fingerprint &amp; Face ID Lock</h3>
+      <p class="ai-sub">Register Fingerprint and Face Unlock separately for 1-tap access.</p>
+      <div id="bio-status-text" class="ai-status">Fingerprint: Not Set • Face ID: Not Set</div>
+      <div class="grid-2" style="margin-top:8px;">
+        <button type="button" id="register-finger-btn" class="btn-gold">Register Fingerprint</button>
+        <button type="button" id="register-face-btn" class="btn-gold">Register Face ID</button>
+      </div>
     </section>
 
     <section class="card">
-      <h3 class="card-heading">Mobile &amp; Secret PIN Settings</h3>
-      <label>Registered Owner Mobile (10-Digit)</label>
-      <input type="tel" id="sec-owner-phone" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit mobile number" />
-      <label>Set New Secret Access PIN (4–8 Digits)</label>
-      <input type="password" id="sec-new-pin" inputmode="numeric" maxlength="8" placeholder="Enter new secret PIN" />
-      <button type="button" id="save-security-btn" class="btn-primary">Save Vault Security</button>
-      <div id="sec-saved-toast" class="saved-toast">✓ Security Updated Successfully!</div>
+      <h3 class="card-heading">1. Register Owner Mobile (Required)</h3>
+      <p class="card-sub">Mobile registration is required before changing Secret PIN.</p>
+      <input type="tel" id="sec-owner-phone" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit Owner Mobile" />
+      <button type="button" id="save-owner-phone-btn" class="btn-primary">Register Mobile Number</button>
+    </section>
+
+    <section class="card">
+      <h3 class="card-heading">2. Google Authenticator (Gmail Backup)</h3>
+      <p class="card-sub">If your SIM ever closes, unlock &amp; recover using 6-digit Google Authenticator synced to your Gmail.</p>
+      <input type="email" id="sec-owner-gmail" placeholder="Enter Owner Gmail (e.g. you@gmail.com)" />
+      <button type="button" id="gen-totp-btn" class="btn-primary">Generate Authenticator QR</button>
+
+      <div id="totp-setup-box" style="display:none;margin-top:12px;padding:12px;border-radius:16px;background:#FAF6F2;border:1px solid rgba(92,29,22,0.14);text-align:center;">
+        <img id="totp-qr-img" src="" alt="Scan in Google Authenticator" style="width:160px;height:160px;margin:0 auto;border-radius:12px;background:#FFF;padding:6px;" />
+        <div style="font-size:10.5px;color:#686B78;margin-top:6px;">Scan in Google Authenticator App or copy manual key:</div>
+        <div id="totp-secret-text" style="font-size:12px;font-weight:900;color:#3E140F;letter-spacing:1.5px;margin-top:3px;"></div>
+        <input type="tel" id="totp-verify-setup-inp" inputmode="numeric" maxlength="6" placeholder="Enter 6-Digit Code from App" style="text-align:center;background:#FFF;" />
+        <button type="button" id="activate-totp-btn" class="btn-primary">Verify &amp; Activate Authenticator</button>
+      </div>
+      <div id="totp-active-badge" style="display:none;margin-top:8px;font-size:11.5px;font-weight:800;color:#059669;">✓ Google Authenticator Active (Gmail Backup Ready)</div>
+    </section>
+
+    <section class="card">
+      <h3 class="card-heading">3. Change Secret PIN (OTP or Authenticator)</h3>
+      <p class="card-sub">Verify via Mobile OTP OR your 6-digit Google Authenticator code.</p>
+      <div class="grid-2">
+        <button type="button" id="send-pin-otp-btn" class="btn-primary" style="margin-top:6px;">Send Mobile OTP</button>
+        <input type="tel" id="sec-pin-otp-inp" inputmode="numeric" maxlength="6" placeholder="Mobile OTP or 6-Digit Auth" />
+      </div>
+      <input type="password" id="sec-new-pin" inputmode="numeric" maxlength="8" placeholder="Enter New Secret PIN (4–8 digits)" />
+      <button type="button" id="save-security-btn" class="btn-primary">Verify &amp; Change PIN</button>
+      <div id="sec-saved-toast" class="saved-toast"></div>
     </section>
   </main>
 
@@ -170,6 +204,6 @@
     <button type="button" class="a-nav-btn" data-atab="security">Security</button>
   </nav>
 
-  <script src="/admin.js?v=3"></script>
+  <script src="/admin.js?v=5"></script>
 </body>
 </html>
