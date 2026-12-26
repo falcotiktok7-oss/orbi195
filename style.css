@@ -1152,69 +1152,35 @@ h1, h2, h3,
   transform: scale(0.98);
 }
 
-/* === LUXURY FROSTED GLASS APP INSTALL BAR (BELOW VISIBLE HEADER, ZERO OVERLAP) === */
-.zexaq-smart-app-bar {
-  position: relative;
-  z-index: 900;
+/* === 24-HOUR SMART FLOATING GLASS APP INSTALL PILL === */
+.zexaq-24h-pill {
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  bottom: 84px;
+  max-width: 452px;
+  margin: 0 auto;
+  z-index: 950;
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 4px 12px 10px 12px;
   padding: 9px 12px;
   border-radius: 18px;
-  background: linear-gradient(135deg, rgba(62, 20, 15, 0.94) 0%, rgba(43, 13, 9, 0.96) 100%);
+  background: linear-gradient(135deg, rgba(43, 13, 9, 0.94) 0%, rgba(62, 20, 15, 0.96) 100%);
   backdrop-filter: blur(18px) saturate(160%);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid rgba(253, 224, 71, 0.35);
-  box-shadow: 0 10px 24px rgba(62, 20, 15, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(253, 224, 71, 0.38);
+  box-shadow: 0 14px 32px rgba(13, 14, 18, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(26px);
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.35s ease;
 }
 
-#zexaq-app-banner.hidden-bar,
-.zexaq-smart-app-bar.hidden-bar {
-  display: none !important;
-}
-
-.app-bar-close {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 12px;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  cursor: pointer;
-}
-
-.app-bar-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #0D0E12 0%, #26100C 100%);
-  border: 1.5px solid #F59E0B;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.app-bar-cta {
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: none;
-  background: linear-gradient(135deg, #FDE047 0%, #F59E0B 100%);
-  color: #2B0D09;
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.3px;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-body:has(#tab-home:not(.active)) #zexaq-app-banner {
-  display: none !important;
+.zexaq-24h-pill.show-pill {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
 }
