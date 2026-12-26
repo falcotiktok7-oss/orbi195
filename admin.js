@@ -3,25 +3,46 @@ const SEC_PIN_KEY = 'zexaq_admin_pin';
 const SEC_PHONE_KEY = 'zexaq_admin_owner_phone';
 const SEC_BIO_KEY = 'zexaq_admin_bio_id';
 
-// Initialize Lock Screen (Show Biometric & Mobile input if configured, ZERO PIN hint)
-(function initVaultGate() {
+// 4-Tab Switcher
+document.querySelectorAll('.a-nav-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.a-nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.admin-view').forEach(v => v.classList.remove('active'));
+    this.classList.add('active');
+    const target = document.getElementById('admin-tab-' + this.dataset.atab);
+    if (target) target.classList.add('active');
+  });
+});
+
+// Lock Now Button
+document.getElementById('lock-vault-now-btn').addEventListener('click', function() {
+  document.getElementById('admin-pin-inp').value = '';
+  document.getElementById('pin-err').style.display = 'none';
+  initVaultGate();
+  document.getElementById('pin-gate').style.display = 'flex';
+});
+
+function initVaultGate() {
   const savedPhone = localStorage.getItem(SEC_PHONE_KEY) || '';
   const phoneInp = document.getElementById('owner-verify-phone');
-  if (savedPhone && phoneInp) phoneInp.style.display = 'block';
-
+  if (phoneInp) {
+    phoneInp.style.display = savedPhone ? 'block' : 'none';
+    phoneInp.value = '';
+  }
   const bioId = localStorage.getItem(SEC_BIO_KEY);
   const bioBtn = document.getElementById('biometric-unlock-btn');
-  if (bioId && bioBtn && window.PublicKeyCredential) {
-    bioBtn.style.display = 'block';
+  if (bioBtn) {
+    bioBtn.style.display = (bioId && window.PublicKeyCredential) ? 'block' : 'none';
   }
-})();
+}
+initVaultGate();
 
 function openVaultSuccess() {
   document.getElementById('pin-gate').style.display = 'none';
   refreshDashboard();
 }
 
-// Unlock via PIN + Optional Owner Mobile Number
+// Unlock via PIN + Registered Owner Mobile Number
 document.getElementById('unlock-admin-btn').addEventListener('click', function() {
   const enteredPin = (document.getElementById('admin-pin-inp').value || '').trim();
   const realPin = localStorage.getItem(SEC_PIN_KEY) || '7860';
@@ -32,11 +53,12 @@ document.getElementById('unlock-admin-btn').addEventListener('click', function()
   if (enteredPin === realPin && phoneOk) {
     openVaultSuccess();
   } else {
+    document.getElementById('pin-err').textContent = !phoneOk ? 'Registered Mobile Mismatch' : 'Invalid Secret Access Code';
     document.getElementById('pin-err').style.display = 'block';
   }
 });
 
-// Unlock via Phone Fingerprint / Face ID (WebAuthn Device Biometric)
+// Unlock via Phone Fingerprint / Face ID (Real WebAuthn with rpId)
 document.getElementById('biometric-unlock-btn').addEventListener('click', async function() {
   try {
     const rawIdB64 = localStorage.getItem(SEC_BIO_KEY);
@@ -47,6 +69,7 @@ document.getElementById('biometric-unlock-btn').addEventListener('click', async 
     await navigator.credentials.get({
       publicKey: {
         challenge: challenge,
+        rpId: window.location.hostname,
         allowCredentials: [{ id: rawId, type: 'public-key' }],
         userVerification: 'required',
         timeout: 60000
@@ -59,10 +82,11 @@ document.getElementById('biometric-unlock-btn').addEventListener('click', async 
   }
 });
 
-// Register Fingerprint / Face ID inside Admin
+// Register Fingerprint / Face ID inside Security Tab
 document.getElementById('register-bio-btn').addEventListener('click', async function() {
+  const statusEl = document.getElementById('bio-status-text');
   if (!window.PublicKeyCredential) {
-    document.getElementById('bio-status-text').textContent = 'Device browser does not support WebAuthn Biometric.';
+    statusEl.textContent = 'Device does not support WebAuthn Biometric.';
     return;
   }
   try {
@@ -74,8 +98,8 @@ document.getElementById('register-bio-btn').addEventListener('click', async func
     const cred = await navigator.credentials.create({
       publicKey: {
         challenge: challenge,
-        rp: { name: 'ZEXAQ Command Vault' },
-        user: { id: userId, name: 'owner@zexaq', displayName: 'ZEXAQ Owner' },
+        rp: { name: 'ZEXAQ Command Vault', id: window.location.hostname },
+        user: { id: userId, name: 'owner@zexaq.com', displayName: 'ZEXAQ Owner' },
         pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
         authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
         timeout: 60000
@@ -83,26 +107,42 @@ document.getElementById('register-bio-btn').addEventListener('click', async func
     });
     const b64 = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
     localStorage.setItem(SEC_BIO_KEY, b64);
-    document.getElementById('bio-status-text').textContent = '✓ Fingerprint / Face ID Active on This Device!';
+    statusEl.textContent = '✓ Fingerprint / Face ID Active on This Phone!';
   } catch (e) {
-    document.getElementById('bio-status-text').textContent = 'Biometric setup cancelled or unavailable on browser.';
+    statusEl.textContent = 'Biometric prompt cancelled or phone lock not set.';
   }
 });
 
-// Save Custom Secret PIN & Owner Mobile Lock
+// Save Custom Secret PIN & Owner Mobile Number
+document.getElementById('sec-owner-phone').addEventListener('input', function() {
+  this.value = this.value.replace(/[^0-9]/g, '');
+});
+
 document.getElementById('save-security-btn').addEventListener('click', function() {
   const newPhone = (document.getElementById('sec-owner-phone').value || '').replace(/[^0-9]/g, '');
   const newPin = (document.getElementById('sec-new-pin').value || '').trim();
+  const toast = document.getElementById('sec-saved-toast');
+
   if (newPhone.length === 10) {
     localStorage.setItem(SEC_PHONE_KEY, newPhone);
   } else if (newPhone.length === 0) {
     localStorage.removeItem(SEC_PHONE_KEY);
+  } else {
+    toast.textContent = 'Please enter valid 10-digit mobile number!';
+    toast.style.color = '#DC2626';
+    toast.style.display = 'block';
+    return;
   }
+
   if (newPin.length >= 4) {
     localStorage.setItem(SEC_PIN_KEY, newPin);
     document.getElementById('sec-new-pin').value = '';
   }
-  document.getElementById('bio-status-text').textContent = '✓ Vault PIN & Mobile Lock Updated!';
+
+  toast.textContent = '✓ Security Updated Successfully!';
+  toast.style.color = '#059669';
+  toast.style.display = 'block';
+  setTimeout(() => { toast.style.display = 'none'; }, 2400);
 });
 
 document.getElementById('p-photo-file').addEventListener('change', function() {
@@ -131,7 +171,7 @@ document.getElementById('add-prod-form').addEventListener('submit', function(e) 
   const fallbackImg = 'https://dummyjson.com';
   const imgUrl = tempImg || document.getElementById('p-photo-url').value.trim() || fallbackImg;
   const list = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
-  const itemObj = {
+  list.unshift({
     id: 'real-' + Date.now(),
     title: document.getElementById('p-title').value.trim(),
     usdPrice: Number((priceInr / 84.5).toFixed(2)),
@@ -144,8 +184,7 @@ document.getElementById('add-prod-form').addEventListener('submit', function(e) 
     description: document.getElementById('p-desc').value.trim(),
     image: imgUrl,
     images: [imgUrl]
-  };
-  list.unshift(itemObj);
+  });
   localStorage.setItem('zexaq_custom_products', JSON.stringify(list));
   tempImg = '';
   this.reset();
@@ -221,9 +260,9 @@ document.getElementById('save-admin-settings-btn').addEventListener('click', fun
 function refreshDashboard() {
   const savedPhone = localStorage.getItem(SEC_PHONE_KEY) || '';
   document.getElementById('sec-owner-phone').value = savedPhone;
-  if (localStorage.getItem(SEC_BIO_KEY)) {
-    document.getElementById('bio-status-text').textContent = '✓ Fingerprint / Face ID Active on This Device!';
-  }
+  document.getElementById('bio-status-text').textContent = localStorage.getItem(SEC_BIO_KEY)
+    ? '✓ Fingerprint / Face ID Active on This Phone!'
+    : 'Status: Ready to Register Biometric';
 
   const pending = JSON.parse(localStorage.getItem('zexaq_seller_submissions') || '[]');
   document.getElementById('seller-pend-count').textContent = pending.length + ' PENDING';
