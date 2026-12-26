@@ -409,7 +409,7 @@
           <input type="tel" id="cust-phone" inputmode="numeric" pattern="[0-9]{7,15}" maxlength="15" required placeholder="Phone Number (Digits Only)" oninput="this.value=this.value.replace(/[^0-9]/g,'')" style="flex:1;" />
         </div>
 
-        <!-- Real Delivery Address Section: Live GPS Button + Structured Fields -->
+        <!-- Real 7-Field Delivery Address Section (Manual + Exact GPS Auto-Fill) -->
         <div style="padding:11px;border-radius:16px;background:#FAF6F2;border:1px solid rgba(92,29,22,0.12);display:flex;flex-direction:column;gap:8px;">
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <span style="font-size:11px;font-weight:800;color:#3E140F;letter-spacing:0.4px;">DELIVERY ADDRESS</span>
@@ -419,15 +419,23 @@
             </button>
           </div>
 
-          <input type="text" id="addr-street" required placeholder="House No., Building, Street / Area" style="background:#FFFFFF;" />
+          <input type="text" id="addr-street" required placeholder="House No., Building, Road / Gali" style="background:#FFFFFF;" />
+
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <input type="text" id="addr-city" required placeholder="City / District" style="background:#FFFFFF;" />
+            <input type="text" id="addr-city" required placeholder="City / Town" style="background:#FFFFFF;" />
+            <input type="text" id="addr-area" required placeholder="Area / Mohalla / Colony" style="background:#FFFFFF;" />
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <input type="text" id="addr-district" required placeholder="District" style="background:#FFFFFF;" />
             <input type="text" id="addr-state" required placeholder="State / Province" style="background:#FFFFFF;" />
           </div>
+
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <input type="text" id="addr-zip" required placeholder="PIN / ZIP Code" style="background:#FFFFFF;" />
             <input type="text" id="addr-country" required placeholder="Country" value="India" style="background:#FFFFFF;" />
           </div>
+
           <input type="hidden" id="cust-address" />
         </div>
 
