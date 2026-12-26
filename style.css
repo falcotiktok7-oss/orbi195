@@ -1083,3 +1083,13 @@ h1, h2, h3,
 #country-code-modal.open .top-half-sheet {
   transform: translateY(0%);
 }
+
+/* Enable Smooth Touch Scrolling Inside Country Code & Currency Sheets */
+.top-half-sheet,
+#country-code-list,
+#currency-list-container {
+  touch-action: pan-y !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  overflow-y: auto !important;
+}
