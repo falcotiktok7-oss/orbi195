@@ -7,147 +7,169 @@
   <link rel="preconnect" href="https://googleapis.com" />
   <link rel="preconnect" href="https://gstatic.com" crossorigin />
   <link href="https://googleapis.com" rel="stylesheet" />
-  <link rel="stylesheet" href="/admin.css?v=2" />
+  <link rel="stylesheet" href="/admin.css?v=3" />
 </head>
 <body>
 
-  <!-- HIGH-SECURITY VAULT GATE (ZERO PIN HINT + BIOMETRIC FINGER/FACE + MOBILE VERIFY) -->
+  <!-- HIGH-SECURITY VAULT LOCK SCREEN (NO PIN HINT) -->
   <div id="pin-gate">
     <div class="pin-box">
       <span class="pill">ZEXAQ COMMAND VAULT</span>
       <h2 class="pin-heading">Owner Verification</h2>
-      <p class="pin-sub">Verify identity via Fingerprint, Face ID, or Secret Access Code</p>
+      <p class="pin-sub">Verify identity via Fingerprint, Face ID, or Secret Code</p>
 
       <button type="button" id="biometric-unlock-btn" class="btn-gold" style="display:none;margin-top:14px;">
         Unlock with Fingerprint / Face ID
       </button>
 
-      <input type="tel" id="owner-verify-phone" inputmode="numeric" maxlength="10" placeholder="Owner Mobile Number (If Set)" class="pin-input phone-inp" style="display:none;" />
+      <input type="tel" id="owner-verify-phone" inputmode="numeric" maxlength="10" placeholder="Registered Mobile Number" class="pin-input" style="display:none;" />
       <input type="password" id="admin-pin-inp" inputmode="numeric" maxlength="8" placeholder="••••••" class="pin-input" />
       <button type="button" id="unlock-admin-btn" class="btn-primary">Verify &amp; Unlock</button>
       <div id="pin-err" class="pin-error">Access Denied • Invalid Verification</div>
     </div>
   </div>
 
+  <!-- TOP HEADER -->
   <header class="portal-header">
     <div>
-      <span class="pill">OWNER COMMAND CENTER</span>
-      <h1 class="portal-title">ZEXAQ Control</h1>
+      <span class="pill">OWNER COMMAND</span>
+      <h1 class="portal-title">ZEXAQ Admin</h1>
     </div>
-    <a href="/" target="_blank" class="open-store-btn">Open Store ↗</a>
+    <div style="display:flex;gap:6px;">
+      <button type="button" id="lock-vault-now-btn" class="open-store-btn">Lock</button>
+      <a href="/" target="_blank" class="open-store-btn">Store ↗</a>
+    </div>
   </header>
 
-  <!-- 1. OWNER SECURITY: FINGERPRINT / FACE ID + MOBILE + SECRET PIN CHANGER -->
-  <section class="card ai-hero-card">
-    <span class="pill ai-pill">OWNER SECURITY VAULT</span>
-    <h3 class="ai-heading">Biometric &amp; Mobile Lock</h3>
-    <p class="ai-sub">Lock Admin with your phone's Fingerprint / Face ID, Owner Mobile, and custom Secret PIN.</p>
-    <div id="bio-status-text" class="ai-status">Biometric Status: Ready to Register</div>
-    <button type="button" id="register-bio-btn" class="btn-gold">Register Fingerprint / Face ID</button>
-    <div class="grid-2" style="margin-top:8px;">
-      <div>
-        <label style="color:#FDE047;">Owner Mobile (10-Digit)</label>
-        <input type="tel" id="sec-owner-phone" inputmode="numeric" maxlength="10" placeholder="Optional Mobile Lock" />
+  <!-- TAB 1: ORDERS, PROFIT & SELLER APPROVALS -->
+  <main id="admin-tab-orders" class="admin-view active">
+    <section class="card">
+      <div class="row-between">
+        <h3 class="card-heading">Seller Submissions</h3>
+        <span id="seller-pend-count" class="pill">0 PENDING</span>
       </div>
-      <div>
-        <label style="color:#FDE047;">Change Secret PIN</label>
-        <input type="password" id="sec-new-pin" inputmode="numeric" maxlength="8" placeholder="New PIN" />
-      </div>
-    </div>
-    <button type="button" id="save-security-btn" class="btn-glass">Update Vault Security</button>
-  </section>
+      <p class="card-sub">Approve products or boost as "SPONSORED" for weekly ad revenue.</p>
+      <div id="admin-seller-list"></div>
+    </section>
 
-  <!-- 2. SELLER SUBMISSIONS & SPONSORED BOOST APPROVAL -->
-  <section class="card">
-    <div class="row-between">
-      <h3 class="card-heading">Seller Submissions &amp; Ads</h3>
-      <span id="seller-pend-count" class="pill">0 PENDING</span>
-    </div>
-    <p class="card-sub">Approve products or toggle "SPONSORED" to earn weekly ad fees from sellers.</p>
-    <div id="admin-seller-list"></div>
-  </section>
+    <section class="card">
+      <h3 class="card-heading">Customer Orders &amp; Profit</h3>
+      <div id="admin-orders-box" class="list-gap"></div>
+    </section>
+  </main>
 
-  <!-- 3. ADD YOUR OWN REAL PRODUCT (+ SPONSORED BOOST TOGGLE) -->
-  <section class="card">
-    <h3 class="card-heading">+ Add Real Product</h3>
-    <form id="add-prod-form">
-      <label>Product Title</label>
-      <input type="text" id="p-title" required placeholder="e.g. ZEXAQ Royal Automatic Watch" />
-      <div class="grid-2">
-        <div><label>Price (₹ INR)</label><input type="number" id="p-price-inr" required min="1" placeholder="1499" /></div>
-        <div><label>MRP / Cut Price (₹)</label><input type="number" id="p-mrp-inr" placeholder="2999" /></div>
-      </div>
-      <div class="grid-2">
-        <div>
-          <label>Category</label>
-          <select id="p-cat">
-            <option value="mens-watches">Luxury Watches</option>
-            <option value="smartphones">Tech &amp; Gadgets</option>
-            <option value="mens-shoes">Sneakers &amp; Shoes</option>
-            <option value="womens-bags">Designer Bags</option>
-            <option value="sunglasses">Sunglasses</option>
-            <option value="fragrances">Fragrances</option>
-            <option value="mens-shirts">Men's Fashion</option>
-            <option value="womens-dresses">Women's Edit</option>
-            <option value="womens-jewellery">Luxury Jewelry</option>
-            <option value="beauty">Beauty &amp; Glow</option>
-            <option value="home-decoration">Home &amp; Decor</option>
-            <option value="sports-accessories">Sports &amp; Gear</option>
-          </select>
+  <!-- TAB 2: ADD & MANAGE REAL PRODUCTS -->
+  <main id="admin-tab-products" class="admin-view">
+    <section class="card">
+      <h3 class="card-heading">+ Add Real Product</h3>
+      <form id="add-prod-form">
+        <label>Product Title</label>
+        <input type="text" id="p-title" required placeholder="e.g. ZEXAQ Royal Automatic Watch" />
+        <div class="grid-2">
+          <div><label>Price (₹ INR)</label><input type="number" id="p-price-inr" required min="1" placeholder="1499" /></div>
+          <div><label>MRP / Cut Price (₹)</label><input type="number" id="p-mrp-inr" placeholder="2999" /></div>
         </div>
-        <div>
-          <label>Placement / Ad Tag</label>
-          <select id="p-tag">
-            <option value="">Standard Listing</option>
-            <option value="SPONSORED">SPONSORED (Top #1 Rank)</option>
-            <option value="20% OFF">20% OFF</option>
-            <option value="BESTSELLER">BESTSELLER</option>
-          </select>
+        <div class="grid-2">
+          <div>
+            <label>Category</label>
+            <select id="p-cat">
+              <option value="mens-watches">Luxury Watches</option>
+              <option value="smartphones">Tech &amp; Gadgets</option>
+              <option value="mens-shoes">Sneakers &amp; Shoes</option>
+              <option value="womens-bags">Designer Bags</option>
+              <option value="sunglasses">Sunglasses</option>
+              <option value="fragrances">Fragrances</option>
+              <option value="mens-shirts">Men's Fashion</option>
+              <option value="womens-dresses">Women's Edit</option>
+              <option value="womens-jewellery">Luxury Jewelry</option>
+              <option value="beauty">Beauty &amp; Glow</option>
+              <option value="home-decoration">Home &amp; Decor</option>
+              <option value="sports-accessories">Sports &amp; Gear</option>
+            </select>
+          </div>
+          <div>
+            <label>Placement / Ad Tag</label>
+            <select id="p-tag">
+              <option value="">Standard Listing</option>
+              <option value="SPONSORED">SPONSORED (Top #1 Rank)</option>
+              <option value="20% OFF">20% OFF</option>
+              <option value="BESTSELLER">BESTSELLER</option>
+            </select>
+          </div>
         </div>
-      </div>
+        <div class="grid-2">
+          <div><label>Brand / Origin</label><input type="text" id="p-origin" value="ZEXAQ OFFICIAL • INDIA" /></div>
+          <div><label>Rating (1–5)</label><input type="number" id="p-rating" step="0.1" min="1" max="5" value="4.9" /></div>
+        </div>
+        <label>Product Photo (Upload OR Image URL)</label>
+        <input type="file" id="p-photo-file" accept="image/*" />
+        <input type="url" id="p-photo-url" placeholder="Or paste https:// image URL..." />
+        <label>Description</label>
+        <textarea id="p-desc" rows="2" placeholder="Material, warranty, sizes..."></textarea>
+        <button type="submit" class="btn-primary">Publish Product Live</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h3 class="card-heading">Your Listed Products</h3>
+      <div id="admin-my-prods" class="list-gap"></div>
+    </section>
+  </main>
+
+  <!-- TAB 3: BANK UPI, COMMISSION & STORE LINKS -->
+  <main id="admin-tab-bank" class="admin-view">
+    <section class="card">
+      <h3 class="card-heading">Merchant Bank &amp; Commission</h3>
+      <label>Your Real Merchant UPI ID</label>
+      <input type="text" id="cfg-upi" placeholder="e.g. yourbusiness@okaxis" />
       <div class="grid-2">
-        <div><label>Brand / Origin</label><input type="text" id="p-origin" value="ZEXAQ OFFICIAL • INDIA" /></div>
-        <div><label>Rating (1–5)</label><input type="number" id="p-rating" step="0.1" min="1" max="5" value="4.9" /></div>
+        <div><label>Platform Commission %</label><input type="number" id="cfg-commission" value="15" min="1" max="50" /></div>
+        <div><label>Sponsored Ad Fee (₹/Wk)</label><input type="number" id="cfg-ad-fee" value="199" min="0" /></div>
       </div>
-      <label>Product Photo (Upload OR Image URL)</label>
-      <input type="file" id="p-photo-file" accept="image/*" />
-      <input type="url" id="p-photo-url" placeholder="Or paste https:// image URL..." />
-      <label>Description</label>
-      <textarea id="p-desc" rows="2" placeholder="Material, warranty, sizes..."></textarea>
-      <button type="submit" class="btn-primary">Publish Product Live</button>
-    </form>
-    <div id="admin-my-prods" class="list-gap"></div>
-  </section>
+      <label>International / Card Payment Link (Razorpay / PayPal)</label>
+      <input type="url" id="cfg-ext-link" placeholder="https://razorpay.me" />
+      <div class="grid-2">
+        <div><label>VIP Coupon Code</label><input type="text" id="cfg-coupon-code" value="ZEXAQ20" class="upper-inp" /></div>
+        <div><label>Discount %</label><input type="number" id="cfg-coupon-disc" value="20" min="1" max="90" /></div>
+      </div>
+      <label>Google Play Store URL (Once Published)</label>
+      <input type="url" id="cfg-play-url" placeholder="https://google.com..." />
+      <label>Apple App Store URL (Once Published)</label>
+      <input type="url" id="cfg-ios-url" placeholder="https://apple.com..." />
+      <button type="button" id="save-admin-settings-btn" class="btn-primary">Save All Store Settings</button>
+      <div id="saved-toast" class="saved-toast">✓ All Settings Saved Live!</div>
+    </section>
+  </main>
 
-  <!-- 4. REAL MERCHANT UPI, FIX COMMISSION % & APP STORE LINKS -->
-  <section class="card">
-    <h3 class="card-heading">Merchant Bank, Commission &amp; Links</h3>
-    <label>Your Real Merchant UPI ID (Direct Bank Payouts)</label>
-    <input type="text" id="cfg-upi" placeholder="e.g. yourbusiness@okaxis" />
-    <div class="grid-2">
-      <div><label>Platform Commission %</label><input type="number" id="cfg-commission" value="15" min="1" max="50" /></div>
-      <div><label>Sponsored Ad Fee (₹/Wk)</label><input type="number" id="cfg-ad-fee" value="199" min="0" /></div>
-    </div>
-    <label>International / Card Payment Link (Razorpay / PayPal)</label>
-    <input type="url" id="cfg-ext-link" placeholder="https://razorpay.me" />
-    <div class="grid-2">
-      <div><label>VIP Coupon Code</label><input type="text" id="cfg-coupon-code" value="ZEXAQ20" class="upper-inp" /></div>
-      <div><label>Discount %</label><input type="number" id="cfg-coupon-disc" value="20" min="1" max="90" /></div>
-    </div>
-    <label>Google Play Store URL (Once Published)</label>
-    <input type="url" id="cfg-play-url" placeholder="https://google.com..." />
-    <label>Apple App Store URL (Once Published)</label>
-    <input type="url" id="cfg-ios-url" placeholder="https://apple.com..." />
-    <button type="button" id="save-admin-settings-btn" class="btn-primary">Save All Store Settings</button>
-    <div id="saved-toast" class="saved-toast">✓ All Settings Saved Live!</div>
-  </section>
+  <!-- TAB 4: OWNER SECURITY VAULT (FINGERPRINT / FACE ID + MOBILE + SECRET PIN) -->
+  <main id="admin-tab-security" class="admin-view">
+    <section class="card ai-hero-card">
+      <span class="pill ai-pill">BIOMETRIC &amp; MOBILE VAULT</span>
+      <h3 class="ai-heading">Owner Security Lock</h3>
+      <p class="ai-sub">Protect your Admin Panel with Fingerprint / Face ID, Registered Mobile, and custom Secret PIN.</p>
+      <div id="bio-status-text" class="ai-status">Status: Checking Device Security...</div>
+      <button type="button" id="register-bio-btn" class="btn-gold">Register Fingerprint / Face ID</button>
+    </section>
 
-  <!-- 5. CUSTOMER ORDERS & AUTOMATIC COMMISSION BREAKDOWN -->
-  <section class="card">
-    <h3 class="card-heading">Customer Orders &amp; Profit</h3>
-    <div id="admin-orders-box" class="list-gap"></div>
-  </section>
+    <section class="card">
+      <h3 class="card-heading">Mobile &amp; Secret PIN Settings</h3>
+      <label>Registered Owner Mobile (10-Digit)</label>
+      <input type="tel" id="sec-owner-phone" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit mobile number" />
+      <label>Set New Secret Access PIN (4–8 Digits)</label>
+      <input type="password" id="sec-new-pin" inputmode="numeric" maxlength="8" placeholder="Enter new secret PIN" />
+      <button type="button" id="save-security-btn" class="btn-primary">Save Vault Security</button>
+      <div id="sec-saved-toast" class="saved-toast">✓ Security Updated Successfully!</div>
+    </section>
+  </main>
 
-  <script src="/admin.js?v=2"></script>
+  <!-- CLEAN 4-TAB FLOATING BOTTOM NAVIGATION -->
+  <nav class="admin-bottom-nav">
+    <button type="button" class="a-nav-btn active" data-atab="orders">Orders</button>
+    <button type="button" class="a-nav-btn" data-atab="products">Products</button>
+    <button type="button" class="a-nav-btn" data-atab="bank">Bank &amp; Ads</button>
+    <button type="button" class="a-nav-btn" data-atab="security">Security</button>
+  </nav>
+
+  <script src="/admin.js?v=3"></script>
 </body>
 </html>
