@@ -164,6 +164,13 @@
         <button type="button" id="register-finger-btn" class="btn-gold">Register Fingerprint</button>
         <button type="button" id="register-face-btn" class="btn-gold">Register Face ID</button>
       </div>
+      <!-- Live Front Camera Face Registration Box -->
+      <div id="face-reg-cam-box" style="display:none;margin-top:12px;padding:10px;border-radius:16px;background:rgba(0,0,0,0.35);border:1px solid rgba(253,224,71,0.35);text-align:center;">
+        <video id="face-reg-video" autoplay playsinline muted style="width:140px;height:140px;border-radius:50%;object-fit:cover;border:2.5px solid #FDE047;margin:0 auto;display:block;transform:scaleX(-1);"></video>
+        <div id="face-reg-hint" style="font-size:11px;color:#FDE047;margin-top:6px;">Look straight into front camera</div>
+        <button type="button" id="capture-face-btn" class="btn-primary" style="margin-top:8px;">Capture &amp; Save My Face</button>
+      </div>
+      
     </section>
 
     <section class="card">
