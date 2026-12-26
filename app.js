@@ -3103,11 +3103,13 @@ async function triggerZexaqAppInstall() {
     deferredZexaqPrompt = null;
     return;
   }
-  // If browser hasn't fired native prompt yet, guide user cleanly via toast without closing pill
-  const subEl = document.querySelector('#zexaq-24h-app-pill div div:last-child');
-  if (subEl) {
-    subEl.textContent = 'Tap browser menu (⋮) → "Install app" or "Add to Home screen"';
-    subEl.style.color = '#FDE047';
+  const pill = document.getElementById('zexaq-24h-app-pill');
+  if (pill) {
+    const textCol = pill.children[1];
+    if (textCol && textCol.children[1]) {
+      textCol.children[1].textContent = 'Tap ⋮ (Top-Right) → "Install app"';
+      textCol.children[1].style.color = '#FDE047';
+    }
   }
 }
 
