@@ -155,21 +155,6 @@
 
   <!-- TAB 1: HOME -->
   <main id="tab-home" class="tab-view active">
-
-      <!-- AMAZON-STYLE TOP SMART APP DOWNLOAD BANNER -->
-  <div id="zexaq-app-banner" class="zexaq-smart-app-bar">
-    <button type="button" class="app-bar-close" onclick="dismissZexaqAppBanner()" aria-label="Close">✕</button>
-    <div class="app-bar-icon">
-      <svg width="22" height="22" viewBox="0 0 36 36" fill="none">
-        <path d="M7 9H29L13 27H29" stroke="#FDE047" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </div>
-    <div style="flex:1;min-width:0;">
-      <div style="font-size:12px;font-weight:800;color:#FFFFFF;line-height:1.2;">Fast. Luxury. Borderless.</div>
-      <div style="font-size:10.5px;color:rgba(255,255,255,0.78);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Install free ZEXAQ App on your phone</div>
-    </div>
-    <button type="button" id="zexaq-app-install-btn" class="app-bar-cta" onclick="triggerZexaqAppInstall()">Install</button>
-  </div>
     
     <!-- 3D HORIZONTAL FLIP GLASS BANNER (FRONT: GLASS LUXURY | BACK: CHOCOLATE + YELLOW COUPON) -->
     <div class="hero-flip-wrap" onclick="this.classList.toggle('flipped')">
@@ -892,6 +877,21 @@
         ✓ Payment Completed • Confirm My Order
       </button>
     </div>
+  </div>
+  
+  <!-- 24-HOUR SMART FLOATING GLASS APP INSTALL PILL -->
+  <div id="zexaq-24h-app-pill" class="zexaq-24h-pill">
+    <div style="width:32px;height:32px;border-radius:10px;background:#0D0E12;border:1.5px solid #F59E0B;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+      <svg width="17" height="17" viewBox="0 0 36 36" fill="none">
+        <path d="M7 9H29L13 27H29" stroke="#FDE047" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:11.5px;font-weight:800;color:#FFFFFF;line-height:1.2;">Get ZEXAQ App</div>
+      <div style="font-size:10px;color:rgba(255,255,255,0.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">1-Tap Direct Home Screen Install</div>
+    </div>
+    <button type="button" onclick="triggerZexaqAppInstall()" style="padding:6px 13px;border-radius:999px;border:none;background:linear-gradient(135deg,#FDE047 0%,#F59E0B 100%);color:#2B0D09;font-size:11px;font-weight:900;cursor:pointer;flex-shrink:0;">Install</button>
+    <button type="button" onclick="dismissZexaq24hPill()" aria-label="Close" style="width:24px;height:24px;border-radius:50%;border:none;background:rgba(255,255,255,0.14);color:#FFFFFF;font-size:11px;font-weight:800;cursor:pointer;flex-shrink:0;">✕</button>
   </div>
   
   
