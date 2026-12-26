@@ -1049,3 +1049,37 @@ h1, h2, h3,
   letter-spacing: -0.015em !important;
   line-height: 1.32 !important;
 }
+
+/* Top-to-Bottom Half-Screen Slide-Down Sheet for Country Calling Codes */
+#country-code-modal {
+  display: flex !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.32s ease, visibility 0.32s ease !important;
+}
+
+#country-code-modal.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.top-half-sheet {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  height: 56vh;
+  background: #FFFFFF;
+  border-radius: 0 0 28px 28px;
+  padding: 16px 16px 12px 16px;
+  box-shadow: 0 20px 50px rgba(13, 14, 18, 0.25);
+  display: flex;
+  flex-direction: column;
+  transform: translateY(-105%);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+#country-code-modal.open .top-half-sheet {
+  transform: translateY(0%);
+}
