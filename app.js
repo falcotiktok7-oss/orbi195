@@ -2864,7 +2864,8 @@ window.openCountryTopDeals = async function() {
   const catGrid = tab.querySelector('.cat-grid');
   const dealBanner = document.getElementById('explore-top-deals-card');
 
-  if (h2) h2.textContent = prof.countryName + ' Top Deals';
+  const liveCName = detectedLiveCountryName || prof.countryName;
+  if (h2) h2.textContent = liveCName + ' Top Deals';
   if (btn) {
     btn.textContent = '← All Collections';
     btn.style.display = 'inline-flex';
@@ -2900,7 +2901,7 @@ window.openCountryTopDeals = async function() {
         const origUsd = Number(item.price) / (1 - disc / 100);
         return {
           id: 'deal-' + item.id,
-          origin: prof.countryName.toUpperCase() + ' DEAL • ' + item.category.toUpperCase(),
+          origin: liveCName.toUpperCase() + ' DEAL • ' + item.category.toUpperCase(),
           category: item.category.toLowerCase(),
           title: item.title,
           description: item.description || '',
