@@ -2345,3 +2345,25 @@ document.addEventListener('touchmove', function(e) {
     e.stopPropagation();
   }
 }, true);
+
+/* Display Phone & Gmail on Separate Lines Under Profile Name */
+const prevLoadUserProfile = loadUserProfile;
+loadUserProfile = function() {
+  prevLoadUserProfile();
+  const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
+  const phoneEl = document.getElementById('profile-phone-line');
+  const emailEl = document.getElementById('profile-email-line');
+  if (saved && saved.name) {
+    if (phoneEl) phoneEl.textContent = saved.phone || 'No phone added';
+    if (emailEl) {
+      emailEl.textContent = saved.email || '';
+      emailEl.style.display = saved.email ? 'block' : 'none';
+    }
+  } else {
+    if (phoneEl) phoneEl.textContent = 'Tap Edit Profile to add number';
+    if (emailEl) {
+      emailEl.textContent = 'Add photo, details & shipping address';
+      emailEl.style.display = 'block';
+    }
+  }
+};
