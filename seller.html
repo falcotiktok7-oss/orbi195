@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ZEXAQ Seller Studio — Sell Globally</title>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <link rel="stylesheet" href="/seller.css?v=1" />
+</head>
+<body>
+
+  <header class="portal-header">
+    <div>
+      <span class="pill">ZEXAQ SELLER PORTAL</span>
+      <h1 class="portal-title">Seller Studio</h1>
+    </div>
+    <a href="/" class="back-store-btn">← Back to Store</a>
+  </header>
+
+  <section class="card">
+    <h3 class="card-heading">Your Seller Store Account</h3>
+    <p class="card-sub">Register your brand once to list products &amp; receive payouts.</p>
+    <form id="seller-account-form">
+      <label>Brand / Shop Name</label>
+      <input type="text" id="s-brand" required placeholder="e.g. Royal Craft India" />
+      <div class="grid-2">
+        <div>
+          <label>WhatsApp / Phone</label>
+          <input type="tel" id="s-phone" inputmode="numeric" required placeholder="9876543210" />
+        </div>
+        <div>
+          <label>Payout UPI ID</label>
+          <input type="text" id="s-upi" required placeholder="shop@okaxis" />
+        </div>
+      </div>
+      <label>Warehouse / Pickup City &amp; Address</label>
+      <input type="text" id="s-pickup" required placeholder="City, State, PIN Code" />
+      <button type="submit" class="btn-primary">Save Seller Store Profile</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="row-between">
+      <h3 id="seller-welcome-title" class="card-heading">Store Overview</h3>
+      <span class="verified-badge">● VERIFIED PARTNER</span>
+    </div>
+    <div class="grid-2">
+      <div class="stat-box">
+        <div id="stat-live-count" class="stat-num">0</div>
+        <div class="stat-lbl">Live Products</div>
+      </div>
+      <div class="stat-box">
+        <div id="stat-pend-count" class="stat-num warn">0</div>
+        <div class="stat-lbl">Pending Approval</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3 class="card-heading">+ List New Product on ZEXAQ</h3>
+    <form id="seller-prod-form">
+      <label>Product Name</label>
+      <input type="text" id="sp-title" required placeholder="e.g. Handcrafted Leather Oxford Shoes" />
+      <div class="grid-2">
+        <div><label>Selling Price (₹ INR)</label><input type="number" id="sp-price" required min="1" placeholder="1999" /></div>
+        <div><label>MRP / Cut Price (₹)</label><input type="number" id="sp-mrp" placeholder="3499" /></div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Category</label>
+          <select id="sp-cat">
+            <option value="mens-watches">Luxury Watches</option>
+            <option value="smartphones">Tech &amp; Gadgets</option>
+            <option value="mens-shoes">Sneakers &amp; Shoes</option>
+            <option value="womens-bags">Designer Bags</option>
+            <option value="sunglasses">Sunglasses</option>
+            <option value="fragrances">Fragrances</option>
+            <option value="mens-shirts">Men's Fashion</option>
+            <option value="womens-dresses">Women's Edit</option>
+            <option value="womens-jewellery">Luxury Jewelry</option>
+            <option value="beauty">Beauty &amp; Glow</option>
+            <option value="home-decoration">Home &amp; Decor</option>
+            <option value="sports-accessories">Sports &amp; Gear</option>
+          </select>
+        </div>
+        <div>
+          <label>Delivery &amp; Service Mode</label>
+          <select id="sp-fulfill">
+            <option value="Seller Self-Ship (10% Fee)">I Will Ship Myself (10% Fee)</option>
+            <option value="ZEXAQ Express Pickup (15% Fee)">ZEXAQ Courier Pickup (15% Fee)</option>
+          </select>
+        </div>
+      </div>
+      <label>Product Photo (Upload OR Image URL)</label>
+      <input type="file" id="sp-file" accept="image/*" />
+      <input type="url" id="sp-url" placeholder="Or paste direct https:// image URL..." />
+      <label>Product Details &amp; Sizes</label>
+      <textarea id="sp-desc" rows="2" placeholder="Material, warranty, available sizes..."></textarea>
+      <button type="submit" class="btn-primary">Submit Product for Admin Verification</button>
+    </form>
+    <div id="sp-toast" class="success-toast">✓ Submitted! Once approved by ZEXAQ Admin, it goes live globally.</div>
+  </section>
+
+  <section class="card">
+    <h3 class="card-heading">My Listed &amp; Pending Products</h3>
+    <div id="seller-my-items"></div>
+  </section>
+
+  <script src="/seller.js?v=1"></script>
+</body>
+</html>
