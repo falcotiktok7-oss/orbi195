@@ -3068,69 +3068,10 @@ loadProducts = async function(reset = true) {
 
 detectRealVpnOrUserCountry();
 
-/* === REAL PNG-ICON PWA INSTALL + PERMANENT HIDE ONCE DOWNLOADED === */
-(function injectDynamicPngManifest() {
-  try {
-    const makePng = (size) => {
-      const c = document.createElement('canvas');
-      c.width = size; c.height = size;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#1E0A07';
-      ctx.fillRect(0, 0, size, size);
-      ctx.strokeStyle = '#F59E0B';
-      ctx.lineWidth = Math.max(4, size * 0.03);
-      ctx.strokeRect(size * 0.05, size * 0.05, size * 0.9, size * 0.9);
-      ctx.strokeStyle = '#FDE047';
-      ctx.lineWidth = Math.max(10, size * 0.1);
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      ctx.moveTo(size * 0.28, size * 0.30);
-      ctx.lineTo(size * 0.72, size * 0.30);
-      ctx.lineTo(size * 0.36, size * 0.70);
-      ctx.lineTo(size * 0.72, size * 0.70);
-      ctx.stroke();
-      return c.toDataURL('image/png');
-    };
-    const manifestObj = {
-      name: 'ZEXAQ — Borderless Luxury Store',
-      short_name: 'ZEXAQ',
-      start_url: '/',
-      scope: '/',
-      display: 'standalone',
-      background_color: '#07080B',
-      theme_color: '#3E140F',
-      icons: [
-        { src: makePng(192), sizes: '192x192', type: 'image/png', purpose: 'any' },
-        { src: makePng(512), sizes: '512x512', type: 'image/png', purpose: 'maskable' }
-      ]
-    };
-    const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-    const linkEl = document.querySelector('link[rel="manifest"]');
-    if (linkEl) linkEl.href = URL.createObjectURL(blob);
-  } catch (e) {}
-})();
-
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js').catch(() => {});
-}
-
-let deferredZexaqPrompt = null;
-const ZEXAQ_24H_KEY = 'zexaq_app_pill_dismissed_at';
-const ZEXAQ_INSTALLED_KEY = 'zexaq_app_permanently_installed';
+/* === OFFICIAL GOOGLE PLAY STORE & APPLE APP STORE REDIRECT (ZERO APK) === */
+const ZEXAQ_24H_KEY = 'zexaq_store_pill_dismissed_at';
+const ZEXAQ_STORE_CLICKED_KEY = 'zexaq_official_store_opened';
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
-
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredZexaqPrompt = e;
-});
-
-window.addEventListener('appinstalled', () => {
-  deferredZexaqPrompt = null;
-  localStorage.setItem(ZEXAQ_INSTALLED_KEY, '1');
-  const pill = document.getElementById('zexaq-24h-app-pill');
-  if (pill) pill.classList.remove('show-pill');
-});
 
 function dismissZexaq24hPill() {
   const pill = document.getElementById('zexaq-24h-app-pill');
@@ -3138,39 +3079,33 @@ function dismissZexaq24hPill() {
   localStorage.setItem(ZEXAQ_24H_KEY, String(Date.now()));
 }
 
-async function triggerZexaqAppInstall() {
-  if (deferredZexaqPrompt) {
-    deferredZexaqPrompt.prompt();
-    const choice = await deferredZexaqPrompt.userChoice;
-    if (choice && choice.outcome === 'accepted') {
-      localStorage.setItem(ZEXAQ_INSTALLED_KEY, '1');
-      const pill = document.getElementById('zexaq-24h-app-pill');
-      if (pill) pill.classList.remove('show-pill');
-    }
-    deferredZexaqPrompt = null;
-    return;
-  }
-  // Mark installed/acknowledged & show clean App Store / Play Store search confirmation inside pill
+function openOfficialAppStore() {
+  localStorage.setItem(ZEXAQ_STORE_CLICKED_KEY, '1');
   const pill = document.getElementById('zexaq-24h-app-pill');
-  if (pill) {
-    const textCol = pill.children[1];
-    if (textCol && textCol.children[0]) textCol.children[0].textContent = 'Search "ZEXAQ" on Store';
-    if (textCol && textCol.children[1]) {
-      textCol.children[1].textContent = 'Or tap browser menu → Add to Home screen';
-      textCol.children[1].style.color = '#FDE047';
-    }
-  }
+  if (pill) pill.classList.remove('show-pill');
+
+  let storeCfg = {};
+  try {
+    storeCfg = JSON.parse(localStorage.getItem('zexaq_admin_store_links') || '{}');
+  } catch (e) {}
+
+  const isIos = (/iphone|ipad|ipod|macintosh/i.test(navigator.userAgent) && 'ontouchend' in document) || /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const playStoreUrl = storeCfg.playStoreUrl || 'https://google.com';
+  const appStoreUrl = storeCfg.appStoreUrl || 'https://apple.com';
+
+  window.open(isIos ? appStoreUrl : playStoreUrl, '_blank', 'noopener');
 }
 
-(function init24HourAppPill() {
-  // Never show again if user already installed/downloaded the app once
-  if (localStorage.getItem(ZEXAQ_INSTALLED_KEY) === '1') return;
-  if (window.matchMedia('(display-mode: standalone)').matches) {
-    localStorage.setItem(ZEXAQ_INSTALLED_KEY, '1');
-    return;
-  }
+(function initOfficialStorePill() {
+  if (localStorage.getItem(ZEXAQ_STORE_CLICKED_KEY) === '1') return;
   const dismissedAt = Number(localStorage.getItem(ZEXAQ_24H_KEY) || 0);
   if (dismissedAt && (Date.now() - dismissedAt < ONE_DAY_MS)) return;
+
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const subEl = document.getElementById('zexaq-store-sub');
+  if (subEl) {
+    subEl.textContent = isIos ? 'Download Official App on App Store' : 'Download Official App on Google Play';
+  }
 
   setTimeout(() => {
     const pill = document.getElementById('zexaq-24h-app-pill');
