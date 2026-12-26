@@ -3,6 +3,12 @@ const SEC_PIN_KEY = 'zexaq_admin_pin';
 const SEC_PHONE_KEY = 'zexaq_admin_owner_phone';
 const SEC_BIO_KEY = 'zexaq_admin_bio_id';
 
+if (window.location.search.includes('reset=1')) {
+  localStorage.removeItem(SEC_PIN_KEY);
+  localStorage.removeItem(SEC_PHONE_KEY);
+  localStorage.removeItem(SEC_BIO_KEY);
+}
+
 // 4-Tab Switcher
 document.querySelectorAll('.a-nav-btn').forEach(btn => {
   btn.addEventListener('click', function() {
