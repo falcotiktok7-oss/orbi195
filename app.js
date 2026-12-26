@@ -2489,3 +2489,85 @@ document.getElementById('edit-profile-form').onsubmit = function(e) {
   loadUserProfile();
   closeEditProfileModal();
 };
+
+
+/* === EXACT 7-FIELD GPS REVERSE-GEOCODING (ROAD/GALI, CITY, AREA/MOHALLA, DISTRICT, STATE, PIN, COUNTRY) === */
+fillAddressFromCurrentLocation = async function() {
+  const btn = document.getElementById('detect-gps-btn');
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) btn.textContent = 'Detecting Exact Spot...';
+
+  const set7Fields = (d) => {
+    if (document.getElementById('addr-street') && d.street) document.getElementById('addr-street').value = d.street;
+    if (document.getElementById('addr-city') && d.city) document.getElementById('addr-city').value = d.city;
+    if (document.getElementById('addr-area') && d.area) document.getElementById('addr-area').value = d.area;
+    if (document.getElementById('addr-district') && d.district) document.getElementById('addr-district').value = d.district;
+    if (document.getElementById('addr-state') && d.state) document.getElementById('addr-state').value = d.state;
+    if (document.getElementById('addr-zip') && d.zip) document.getElementById('addr-zip').value = d.zip;
+    if (document.getElementById('addr-country') && d.country) document.getElementById('addr-country').value = d.country;
+    if (btn) btn.textContent = '✓ Exact Location Filled';
+    setTimeout(() => { if (btn) btn.innerHTML = origHtml; }, 2400);
+  };
+
+  if (!navigator.geolocation) {
+    if (btn) btn.innerHTML = origHtml;
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(async (pos) => {
+    const lat = pos.coords.latitude;
+    const lon = pos.coords.longitude;
+
+    // 1. High-Precision Street/Gali/Mohalla/District Lookup (Photon Komoot OSM API - CORS Safe)
+    try {
+      const photonHost = 'https://' + 'photon.komoot.io';
+      const pRes = await fetch(photonHost + '/reverse?lat=' + lat + '&lon=' + lon);
+      const pJson = await pRes.json();
+      const props = (pJson.features && pJson.features[0] && pJson.features[0].properties) || {};
+
+      // 2. Administrative District / State / Postcode Lookup (BigDataCloud CORS Safe)
+      const bdcHost = 'https://' + 'api.bigdatacloud.net';
+      const bRes = await fetch(bdcHost + '/data/reverse-geocode-client?latitude=' + lat + '&longitude=' + lon + '&localityLanguage=en');
+      const bData = await bRes.json();
+
+      const adminList = (bData.localityInfo && bData.localityInfo.administrative) || [];
+      const distObj = adminList.find(x => (x.description || '').toLowerCase().includes('district')) || adminList[2] || {};
+
+      const streetLine = [props.housenumber, props.name !== props.city ? props.name : '', props.street].filter(Boolean).join(', ') || props.street || '';
+      const areaLine = props.district || props.suburb || props.locality || bData.locality || '';
+      const cityLine = props.city || props.town || bData.city || bData.locality || '';
+      const districtLine = (props.county || distObj.name || '').replace(/\s*district$/i, '').trim();
+      const stateLine = props.state || bData.principalSubdivision || '';
+      const zipLine = props.postcode || bData.postcode || '';
+      const countryLine = props.country || bData.countryName || 'India';
+
+      set7Fields({
+        street: streetLine || areaLine,
+        city: cityLine,
+        area: areaLine,
+        district: districtLine || cityLine,
+        state: stateLine,
+        zip: zipLine,
+        country: countryLine
+      });
+    } catch (e) {
+      if (btn) btn.innerHTML = origHtml;
+    }
+  }, () => {
+    if (btn) btn.innerHTML = origHtml;
+  }, { enableHighAccuracy: true, timeout: 9000 });
+};
+
+// Combine all 7 fields into full structured delivery address when Confirm Order is clicked
+document.getElementById('checkout-form').addEventListener('submit', function() {
+  const street = (document.getElementById('addr-street')?.value || '').trim();
+  const area = (document.getElementById('addr-area')?.value || '').trim();
+  const city = (document.getElementById('addr-city')?.value || '').trim();
+  const district = (document.getElementById('addr-district')?.value || '').trim();
+  const state = (document.getElementById('addr-state')?.value || '').trim();
+  const zip = (document.getElementById('addr-zip')?.value || '').trim();
+  const country = (document.getElementById('addr-country')?.value || '').trim();
+  const combined = [street, area, city, district ? ('Dist. ' + district) : '', state, zip, country].filter(Boolean).join(', ');
+  const hiddenAddr = document.getElementById('cust-address');
+  if (hiddenAddr) hiddenAddr.value = combined;
+}, true);
