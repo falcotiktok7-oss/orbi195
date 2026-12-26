@@ -2434,3 +2434,58 @@ loadUserProfile = function() {
     }
   }, { passive: true });
 })();
+
+/* === SYNC TOP-HALF COUNTRY CODE SELECTOR WITH EDIT PROFILE SHEET === */
+let activeDialTarget = 'checkout';
+
+const baseOpenCountryCodeSheet = openCountryCodeSheet;
+openCountryCodeSheet = function(targetMode) {
+  activeDialTarget = targetMode || 'checkout';
+  baseOpenCountryCodeSheet();
+};
+
+const baseSelectCountryDialCode = selectCountryDialCode;
+selectCountryDialCode = function(iso, dial, countryName) {
+  if (activeDialTarget === 'profile') {
+    const hidden = document.getElementById('prof-country-code');
+    const lbl = document.getElementById('prof-country-code-label');
+    if (hidden) hidden.value = dial;
+    if (lbl) lbl.textContent = iso + ' ' + dial;
+    closeCountryCodeSheet();
+    return;
+  }
+  baseSelectCountryDialCode(iso, dial, countryName);
+};
+
+// Auto-sync Profile Dial Code & Digits-Only Phone on Load / Open / Save
+const baseOpenEditProfileModal = openEditProfileModal;
+openEditProfileModal = function() {
+  baseOpenEditProfileModal();
+  const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}');
+  const dial = saved.dialCode || (document.getElementById('cust-country-code')?.value || '+91');
+  const match = ALL_COUNTRY_DIAL_CODES_AZ.find(c => c.dial === dial) || { iso: 'IN', dial: '+91' };
+  const hidden = document.getElementById('prof-country-code');
+  const lbl = document.getElementById('prof-country-code-label');
+  const phoneInp = document.getElementById('prof-input-phone');
+  if (hidden) hidden.value = match.dial;
+  if (lbl) lbl.textContent = match.iso + ' ' + match.dial;
+  if (phoneInp && saved.rawPhone) phoneInp.value = saved.rawPhone;
+  else if (phoneInp && saved.phone) phoneInp.value = String(saved.phone).replace(/^\+\d+\s*/, '').replace(/[^0-9]/g, '');
+};
+
+document.getElementById('edit-profile-form').onsubmit = function(e) {
+  e.preventDefault();
+  const dialCode = document.getElementById('prof-country-code')?.value || '+91';
+  const rawPhone = (document.getElementById('prof-input-phone').value || '').replace(/[^0-9]/g, '');
+  localStorage.setItem(PROFILE_KEY, JSON.stringify({
+    name: document.getElementById('prof-input-name').value.trim(),
+    dialCode: dialCode,
+    rawPhone: rawPhone,
+    phone: rawPhone ? (dialCode + ' ' + rawPhone) : '',
+    email: document.getElementById('prof-input-email').value.trim(),
+    address: document.getElementById('prof-input-address').value.trim(),
+    photo: selectedProfilePhotoData || ''
+  }));
+  loadUserProfile();
+  closeEditProfileModal();
+};
