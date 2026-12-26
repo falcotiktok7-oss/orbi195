@@ -706,6 +706,62 @@
       <div class="sheet-handle" style="margin:8px auto 0 auto;"></div>
     </div>
   </div>
+
+  <!-- REAL LIVE PAYMENT GATEWAY SHEET (UPI APP DEEP-LINK + QR + CARD/PAYPAL) -->
+  <div id="real-payment-modal" class="modal-backdrop" style="z-index:10070;" onclick="if(event.target===this) closeRealPaymentModal()">
+    <div class="bottom-sheet" style="max-height:86vh;overflow-y:auto;">
+      <div class="sheet-handle"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div>
+          <span style="font-size:10px;font-weight:800;letter-spacing:1.1px;color:#059669;">● LIVE PAYMENT GATEWAY</span>
+          <h3 id="rpm-title" style="font-size:18px;font-weight:900;color:#3E140F;">Complete UPI Payment</h3>
+        </div>
+        <button type="button" class="icon-btn" onclick="closeRealPaymentModal()" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+      </div>
+
+      <!-- Amount Pill -->
+      <div style="padding:12px 14px;border-radius:16px;background:#FAF6F2;border:1px solid rgba(92,29,22,0.12);display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span style="font-size:12px;font-weight:700;color:#686B78;">Payable Amount</span>
+        <span id="rpm-amount" style="font-size:19px;font-weight:900;color:#3E140F;">₹0</span>
+      </div>
+
+      <!-- UPI Apps Direct Launch Section -->
+      <div id="rpm-upi-section" style="display:flex;flex-direction:column;gap:10px;">
+        <a id="rpm-upi-deep-link" href="#" class="primary-cta-btn" style="text-align:center;text-decoration:none;display:block;">
+          Open UPI App (GPay / PhonePe / Paytm)
+        </a>
+
+        <div style="text-align:center;padding:12px;border-radius:16px;background:#FFFFFF;border:1px solid rgba(92,29,22,0.12);">
+          <img id="rpm-upi-qr" src="" alt="Scan UPI QR" style="width:156px;height:156px;margin:0 auto;border-radius:12px;" />
+          <div style="font-size:11px;font-weight:700;color:#686B78;margin-top:6px;">Scan with any UPI app or pay to UPI ID:</div>
+          <div style="display:inline-flex;align-items:center;gap:8px;margin-top:4px;padding:5px 12px;border-radius:999px;background:#FAF6F2;border:1px dashed rgba(62,20,15,0.25);">
+            <span id="rpm-upi-id-text" style="font-size:12px;font-weight:800;color:#3E140F;">zexaqstore@upi</span>
+            <button type="button" onclick="copyMerchantUpiId(this)" style="border:none;background:#3E140F;color:#FDE047;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;cursor:pointer;">COPY</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card / International Express Section -->
+      <div id="rpm-card-section" style="display:none;flex-direction:column;gap:9px;">
+        <input type="text" id="rpm-card-num" inputmode="numeric" maxlength="19" placeholder="Card Number (XXXX XXXX XXXX XXXX)" oninput="this.value=this.value.replace(/[^0-9]/g,'').replace(/(.{4})/g,'$1 ').trim()" style="width:100%;padding:12px;border-radius:14px;border:1px solid rgba(92,29,22,0.16);background:#FAF6F2;font-size:13px;font-weight:700;" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input type="text" id="rpm-card-exp" maxlength="5" placeholder="MM / YY" style="padding:12px;border-radius:14px;border:1px solid rgba(92,29,22,0.16);background:#FAF6F2;font-size:13px;font-weight:700;" />
+          <input type="password" id="rpm-card-cvv" inputmode="numeric" maxlength="4" placeholder="CVV" style="padding:12px;border-radius:14px;border:1px solid rgba(92,29,22,0.16);background:#FAF6F2;font-size:13px;font-weight:700;" />
+        </div>
+        <a id="rpm-external-gateway-btn" href="#" target="_blank" style="display:none;text-align:center;padding:11px;border-radius:14px;background:#0D0E12;color:#FDE047;font-size:12px;font-weight:800;text-decoration:none;">
+          Pay via External International Gateway ↗
+        </a>
+      </div>
+
+      <button type="button" onclick="finalizePaidOrder()" style="width:100%;margin-top:12px;padding:13px;border-radius:999px;border:none;background:#059669;color:#FFFFFF;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 8px 20px rgba(5,150,105,0.28);">
+        ✓ Payment Completed • Confirm My Order
+      </button>
+    </div>
+  </div>
+  
   
 </body>
 </html>
+
