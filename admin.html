@@ -27,6 +27,12 @@
         </button>
       </div>
 
+      <!-- Live Front Camera Face Unlock Box -->
+      <div id="face-unlock-cam-box" style="display:none;margin-top:10px;padding:10px;border-radius:16px;background:rgba(0,0,0,0.45);border:1px solid rgba(253,224,71,0.35);">
+        <video id="face-unlock-video" autoplay playsinline muted style="width:130px;height:130px;border-radius:50%;object-fit:cover;border:2.5px solid #FDE047;margin:0 auto;display:block;transform:scaleX(-1);"></video>
+        <div id="face-unlock-status" style="font-size:11px;font-weight:800;color:#FDE047;margin-top:6px;">Align face in circle...</div>
+      </div>
+      
       <input type="tel" id="owner-verify-phone" inputmode="numeric" maxlength="10" placeholder="Registered Mobile Number" class="pin-input" style="display:none;font-size:14px;letter-spacing:2px;" />
       <input type="tel" id="totp-unlock-inp" inputmode="numeric" maxlength="6" placeholder="Google Authenticator 6-Digit Code" class="pin-input" style="display:none;font-size:14px;letter-spacing:3px;" />
       <input type="password" id="admin-pin-inp" inputmode="numeric" maxlength="8" placeholder="Secret Access PIN" class="pin-input" style="font-size:15px;letter-spacing:4px;" />
