@@ -2554,3 +2554,133 @@ document.getElementById('checkout-form').addEventListener('submit', function() {
   const hiddenAddr = document.getElementById('cust-address');
   if (hiddenAddr) hiddenAddr.value = combined;
 }, true);
+
+/* === REAL UPI APP DEEP-LINK (GPAY / PHONEPE / PAYTM) & PAYMENT GATEWAY === */
+let pendingCheckoutOrder = null;
+
+function getMerchantPaymentSettings() {
+  try {
+    const cfg = JSON.parse(localStorage.getItem('zexaq_admin_payment') || 'null');
+    if (cfg && cfg.upiId) return cfg;
+  } catch (e) {}
+  return {
+    upiId: 'zexaqstore@upi',
+    merchantName: 'ZEXAQ Worldwide',
+    externalLink: ''
+  };
+}
+
+function copyMerchantUpiId(btn) {
+  const upi = document.getElementById('rpm-upi-id-text')?.textContent || 'zexaqstore@upi';
+  if (navigator.clipboard) navigator.clipboard.writeText(upi);
+  if (btn) { btn.textContent = 'COPIED ✓'; setTimeout(() => { btn.textContent = 'COPY'; }, 2000); }
+}
+
+function closeRealPaymentModal() {
+  const m = document.getElementById('real-payment-modal');
+  if (m) m.classList.remove('open');
+}
+
+// Intercept Checkout Submit -> Launch Real UPI App / Payment Gateway Sheet First!
+const checkoutFormEl = document.getElementById('checkout-form');
+if (checkoutFormEl) {
+  checkoutFormEl.onsubmit = function(e) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const name = (document.getElementById('cust-name')?.value || '').trim();
+    const dial = document.getElementById('cust-country-code')?.value || '+91';
+    const rawPhone = (document.getElementById('cust-phone')?.value || '').trim();
+    const street = (document.getElementById('addr-street')?.value || '').trim();
+    const area = (document.getElementById('addr-area')?.value || '').trim();
+    const city = (document.getElementById('addr-city')?.value || '').trim();
+    const district = (document.getElementById('addr-district')?.value || '').trim();
+    const state = (document.getElementById('addr-state')?.value || '').trim();
+    const zip = (document.getElementById('addr-zip')?.value || '').trim();
+    const country = (document.getElementById('addr-country')?.value || '').trim();
+    const fullAddr = [street, area, city, district ? ('Dist. ' + district) : '', state, zip, country].filter(Boolean).join(', ');
+    const payMethod = document.getElementById('checkout-payment-method')?.value || 'UPI Instant Pay';
+
+    const fin = typeof getCartFinancials === 'function' ? getCartFinancials() : { finalUsd: 10, totalQty: 1 };
+    const inrAmount = Math.max(1, Math.round(fin.finalUsd * 84.5));
+    const displayTotal = typeof formatPrice === 'function' ? formatPrice(fin.finalUsd) : ('₹' + inrAmount);
+
+    pendingCheckoutOrder = {
+      id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
+      name: name,
+      phone: dial + ' ' + rawPhone,
+      address: fullAddr,
+      paymentMethod: payMethod,
+      total: displayTotal + ' (' + payMethod + ')',
+      inrAmount: inrAmount,
+      itemsSummary: (cart || []).map(i => i.title + ' ×' + (i.qty || 1)).join(', '),
+      date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+    };
+
+    closeCheckoutModal();
+
+    const payCfg = getMerchantPaymentSettings();
+    const rpmTitle = document.getElementById('rpm-title');
+    const rpmAmt = document.getElementById('rpm-amount');
+    const upiSec = document.getElementById('rpm-upi-section');
+    const cardSec = document.getElementById('rpm-card-section');
+
+    if (rpmAmt) rpmAmt.textContent = displayTotal;
+
+    if (payMethod === 'UPI Instant Pay') {
+      if (rpmTitle) rpmTitle.textContent = 'Pay via UPI App';
+      if (upiSec) upiSec.style.display = 'flex';
+      if (cardSec) cardSec.style.display = 'none';
+
+      const upiUri = 'upi://pay?pa=' + encodeURIComponent(payCfg.upiId) +
+                     '&pn=' + encodeURIComponent(payCfg.merchantName || 'ZEXAQ') +
+                     '&am=' + inrAmount +
+                     '&cu=INR&tn=' + encodeURIComponent('ZEXAQ Order ' + pendingCheckoutOrder.id);
+
+      const linkBtn = document.getElementById('rpm-upi-deep-link');
+      const upiTxt = document.getElementById('rpm-upi-id-text');
+      const qrImg = document.getElementById('rpm-upi-qr');
+      if (linkBtn) linkBtn.href = upiUri;
+      if (upiTxt) upiTxt.textContent = payCfg.upiId;
+      if (qrImg) qrImg.src = 'https://qrserver.com' + encodeURIComponent(upiUri);
+
+      // Automatically trigger phone UPI app chooser (GPay / PhonePe / Paytm)
+      window.location.href = upiUri;
+    } else {
+      if (rpmTitle) rpmTitle.textContent = payMethod;
+      if (upiSec) upiSec.style.display = 'none';
+      if (cardSec) cardSec.style.display = 'flex';
+      const extBtn = document.getElementById('rpm-external-gateway-btn');
+      if (extBtn) {
+        if (payCfg.externalLink) {
+          extBtn.href = payCfg.externalLink;
+          extBtn.style.display = 'block';
+        } else {
+          extBtn.style.display = 'none';
+        }
+      }
+    }
+
+    const rpmModal = document.getElementById('real-payment-modal');
+    if (rpmModal) rpmModal.classList.add('open');
+  };
+}
+
+function finalizePaidOrder() {
+  if (!pendingCheckoutOrder) return;
+  const orders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
+  orders.unshift(pendingCheckoutOrder);
+  localStorage.setItem('vexa_orders', JSON.stringify(orders));
+
+  const confirmedId = pendingCheckoutOrder.id;
+  pendingCheckoutOrder = null;
+
+  cart = [];
+  if (typeof saveCart === 'function') saveCart();
+  if (typeof renderCart === 'function') renderCart();
+  closeRealPaymentModal();
+
+  if (typeof triggerWorldwideOrderSuccess === 'function') {
+    triggerWorldwideOrderSuccess(confirmedId);
+  }
+}
