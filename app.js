@@ -2748,3 +2748,25 @@ function finalizePaidOrder() {
     triggerWorldwideOrderSuccess(confirmedId);
   }
 }
+
+/* === AUTO-LOAD REAL HD PRODUCT THUMBNAILS FOR EXPLORE CATEGORY CARDS === */
+(async function loadExploreCategoryThumbnails() {
+  const cards = document.querySelectorAll('#explore-cat-grid .cat-card[data-cats]');
+  if (!cards.length) return;
+  const apiHost = 'https://' + 'dummyjson.com';
+
+  cards.forEach(async (card) => {
+    const imgEl = card.querySelector('.cat-thumb-img');
+    if (!imgEl) return;
+    const firstCat = (card.dataset.cats || '').split(',')[0].trim();
+    if (!firstCat) return;
+    try {
+      const res = await fetch(apiHost + '/products/category/' + encodeURIComponent(firstCat) + '?limit=1');
+      const data = await res.json();
+      const prod = data.products && data.products[0];
+      if (prod && prod.thumbnail) {
+        imgEl.src = prod.thumbnail;
+      }
+    } catch (e) {}
+  });
+})();
