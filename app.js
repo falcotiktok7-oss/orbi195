@@ -3068,9 +3068,13 @@ loadProducts = async function(reset = true) {
 
 detectRealVpnOrUserCountry();
 
-/* === 24-HOUR ONCE-PER-DAY SMART APP INSTALL PILL === */
+/* === NATIVE PWA INSTALL (SERVICE WORKER) + DISMISS ONLY ON CROSS (X) === */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+
 let deferredZexaqPrompt = null;
-const ZEXAQ_24H_KEY = 'zexaq_app_pill_last_shown';
+const ZEXAQ_24H_KEY = 'zexaq_app_pill_dismissed_at';
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
 window.addEventListener('beforeinstallprompt', (e) => {
@@ -3090,31 +3094,30 @@ function dismissZexaq24hPill() {
 }
 
 async function triggerZexaqAppInstall() {
-  localStorage.setItem(ZEXAQ_24H_KEY, String(Date.now()));
   if (deferredZexaqPrompt) {
     deferredZexaqPrompt.prompt();
     const choice = await deferredZexaqPrompt.userChoice;
-    if (choice && choice.outcome === 'accepted') dismissZexaq24hPill();
+    if (choice && choice.outcome === 'accepted') {
+      dismissZexaq24hPill();
+    }
     deferredZexaqPrompt = null;
     return;
   }
-  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  alert(isIos
-    ? 'To install ZEXAQ App: Tap the Share icon at the bottom of Safari, then select "Add to Home Screen".'
-    : 'To install ZEXAQ App: Tap your browser menu (⋮) at top-right and select "Install app" or "Add to Home screen".');
-  dismissZexaq24hPill();
+  // If browser hasn't fired native prompt yet, guide user cleanly via toast without closing pill
+  const subEl = document.querySelector('#zexaq-24h-app-pill div div:last-child');
+  if (subEl) {
+    subEl.textContent = 'Tap browser menu (⋮) → "Install app" or "Add to Home screen"';
+    subEl.style.color = '#FDE047';
+  }
 }
 
 (function init24HourAppPill() {
   if (window.matchMedia('(display-mode: standalone)').matches) return;
-  const lastShown = Number(localStorage.getItem(ZEXAQ_24H_KEY) || 0);
-  if (Date.now() - lastShown < ONE_DAY_MS) return;
+  const dismissedAt = Number(localStorage.getItem(ZEXAQ_24H_KEY) || 0);
+  if (dismissedAt && (Date.now() - dismissedAt < ONE_DAY_MS)) return;
 
   setTimeout(() => {
     const pill = document.getElementById('zexaq-24h-app-pill');
-    if (pill && !document.body.classList.contains('overlay-locked')) {
-      pill.classList.add('show-pill');
-      localStorage.setItem(ZEXAQ_24H_KEY, String(Date.now()));
-    }
-  }, 3500);
+    if (pill) pill.classList.add('show-pill');
+  }, 2500);
 })();
