@@ -3068,46 +3068,53 @@ loadProducts = async function(reset = true) {
 
 detectRealVpnOrUserCountry();
 
-/* === 1-TAP DIRECT ZEXAQ APP INSTALL (PWA PROMPT + HOME SCREEN) === */
+/* === 24-HOUR ONCE-PER-DAY SMART APP INSTALL PILL === */
 let deferredZexaqPrompt = null;
+const ZEXAQ_24H_KEY = 'zexaq_app_pill_last_shown';
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredZexaqPrompt = e;
-  const btn = document.getElementById('zexaq-app-install-btn');
-  if (btn) btn.textContent = 'Install';
 });
 
 window.addEventListener('appinstalled', () => {
   deferredZexaqPrompt = null;
-  dismissZexaqAppBanner();
+  dismissZexaq24hPill();
 });
 
-function dismissZexaqAppBanner() {
-  const bar = document.getElementById('zexaq-app-banner');
-  if (bar) bar.classList.add('hidden-bar');
-  sessionStorage.setItem('zexaq_app_bar_closed', '1');
+function dismissZexaq24hPill() {
+  const pill = document.getElementById('zexaq-24h-app-pill');
+  if (pill) pill.classList.remove('show-pill');
+  localStorage.setItem(ZEXAQ_24H_KEY, String(Date.now()));
 }
 
 async function triggerZexaqAppInstall() {
+  localStorage.setItem(ZEXAQ_24H_KEY, String(Date.now()));
   if (deferredZexaqPrompt) {
     deferredZexaqPrompt.prompt();
     const choice = await deferredZexaqPrompt.userChoice;
-    if (choice && choice.outcome === 'accepted') {
-      dismissZexaqAppBanner();
-    }
+    if (choice && choice.outcome === 'accepted') dismissZexaq24hPill();
     deferredZexaqPrompt = null;
     return;
   }
-  // Clean fallback instruction if opened in iOS Safari or in-app browser
   const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
   alert(isIos
     ? 'To install ZEXAQ App: Tap the Share icon at the bottom of Safari, then select "Add to Home Screen".'
     : 'To install ZEXAQ App: Tap your browser menu (⋮) at top-right and select "Install app" or "Add to Home screen".');
+  dismissZexaq24hPill();
 }
 
-// Hide top app bar if already running as installed standalone app or dismissed
-if (window.matchMedia('(display-mode: standalone)').matches || sessionStorage.getItem('zexaq_app_bar_closed') === '1') {
-  const bar = document.getElementById('zexaq-app-banner');
-  if (bar) bar.classList.add('hidden-bar');
-}
+(function init24HourAppPill() {
+  if (window.matchMedia('(display-mode: standalone)').matches) return;
+  const lastShown = Number(localStorage.getItem(ZEXAQ_24H_KEY) || 0);
+  if (Date.now() - lastShown < ONE_DAY_MS) return;
+
+  setTimeout(() => {
+    const pill = document.getElementById('zexaq-24h-app-pill');
+    if (pill && !document.body.classList.contains('overlay-locked')) {
+      pill.classList.add('show-pill');
+      localStorage.setItem(ZEXAQ_24H_KEY, String(Date.now()));
+    }
+  }, 3500);
+})();
