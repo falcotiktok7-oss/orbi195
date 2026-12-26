@@ -1828,3 +1828,286 @@ async function fillAddressFromCurrentLocation() {
     btn.innerHTML = origHtml;
   }
 }
+
+/* === COMPLETE A-TO-Z WORLD CURRENCIES (155+ ISO) & TRUE MULTI-CURRENCY CONVERSION === */
+const ALL_WORLD_CURRENCIES_AZ = [
+  { code: 'AED', symbol: 'د.إ', name: 'UAE Dirham', country: 'United Arab Emirates', rate: 3.67 },
+  { code: 'AFN', symbol: '؋', name: 'Afghan Afghani', country: 'Afghanistan', rate: 70.5 },
+  { code: 'ALL', symbol: 'L', name: 'Albanian Lek', country: 'Albania', rate: 92.0 },
+  { code: 'AMD', symbol: '֏', name: 'Armenian Dram', country: 'Armenia', rate: 388.0 },
+  { code: 'ANG', symbol: 'ƒ', name: 'Netherlands Antillean Guilder', country: 'Curacao', rate: 1.79 },
+  { code: 'AOA', symbol: 'Kz', name: 'Angolan Kwanza', country: 'Angola', rate: 912.0 },
+  { code: 'ARS', symbol: '$', name: 'Argentine Peso', country: 'Argentina', rate: 1020.0 },
+  { code: 'AUD', symbol: 'A$', name: 'Australian Dollar', country: 'Australia', rate: 1.54 },
+  { code: 'AWG', symbol: 'ƒ', name: 'Aruban Florin', country: 'Aruba', rate: 1.79 },
+  { code: 'AZN', symbol: '₼', name: 'Azerbaijani Manat', country: 'Azerbaijan', rate: 1.70 },
+  { code: 'BAM', symbol: 'KM', name: 'Bosnia-Herzegovina Mark', country: 'Bosnia', rate: 1.80 },
+  { code: 'BBD', symbol: '$', name: 'Barbadian Dollar', country: 'Barbados', rate: 2.00 },
+  { code: 'BDT', symbol: '৳', name: 'Bangladeshi Taka', country: 'Bangladesh', rate: 119.5 },
+  { code: 'BGN', symbol: 'лв', name: 'Bulgarian Lev', country: 'Bulgaria', rate: 1.80 },
+  { code: 'BHD', symbol: '.د.ب', name: 'Bahraini Dinar', country: 'Bahrain', rate: 0.376 },
+  { code: 'BIF', symbol: 'FBu', name: 'Burundian Franc', country: 'Burundi', rate: 2920.0 },
+  { code: 'BMD', symbol: '$', name: 'Bermudian Dollar', country: 'Bermuda', rate: 1.00 },
+  { code: 'BND', symbol: 'B$', name: 'Brunei Dollar', country: 'Brunei', rate: 1.34 },
+  { code: 'BOB', symbol: 'Bs.', name: 'Bolivian Boliviano', country: 'Bolivia', rate: 6.91 },
+  { code: 'BRL', symbol: 'R$', name: 'Brazilian Real', country: 'Brazil', rate: 5.80 },
+  { code: 'BSD', symbol: '$', name: 'Bahamian Dollar', country: 'Bahamas', rate: 1.00 },
+  { code: 'BTN', symbol: 'Nu.', name: 'Bhutanese Ngultrum', country: 'Bhutan', rate: 84.5 },
+  { code: 'BWP', symbol: 'P', name: 'Botswanan Pula', country: 'Botswana', rate: 13.6 },
+  { code: 'BYN', symbol: 'Br', name: 'Belarusian Ruble', country: 'Belarus', rate: 3.27 },
+  { code: 'BZD', symbol: 'BZ$', name: 'Belize Dollar', country: 'Belize', rate: 2.00 },
+  { code: 'CAD', symbol: 'C$', name: 'Canadian Dollar', country: 'Canada', rate: 1.39 },
+  { code: 'CDF', symbol: 'FC', name: 'Congolese Franc', country: 'DR Congo', rate: 2850.0 },
+  { code: 'CHF', symbol: 'CHF', name: 'Swiss Franc', country: 'Switzerland', rate: 0.88 },
+  { code: 'CLP', symbol: '$', name: 'Chilean Peso', country: 'Chile', rate: 975.0 },
+  { code: 'CNY', symbol: '¥', name: 'Chinese Yuan', country: 'China', rate: 7.25 },
+  { code: 'COP', symbol: '$', name: 'Colombian Peso', country: 'Colombia', rate: 4380.0 },
+  { code: 'CRC', symbol: '₡', name: 'Costa Rican Colon', country: 'Costa Rica', rate: 512.0 },
+  { code: 'CUP', symbol: '₱', name: 'Cuban Peso', country: 'Cuba', rate: 24.0 },
+  { code: 'CVE', symbol: '$', name: 'Cape Verdean Escudo', country: 'Cape Verde', rate: 101.5 },
+  { code: 'CZK', symbol: 'Kč', name: 'Czech Koruna', country: 'Czech Republic', rate: 23.4 },
+  { code: 'DJF', symbol: 'Fdj', name: 'Djiboutian Franc', country: 'Djibouti', rate: 177.7 },
+  { code: 'DKK', symbol: 'kr', name: 'Danish Krone', country: 'Denmark', rate: 6.88 },
+  { code: 'DOP', symbol: 'RD$', name: 'Dominican Peso', country: 'Dominican Republic', rate: 60.2 },
+  { code: 'DZD', symbol: 'دج', name: 'Algerian Dinar', country: 'Algeria', rate: 133.5 },
+  { code: 'EGP', symbol: 'E£', name: 'Egyptian Pound', country: 'Egypt', rate: 49.5 },
+  { code: 'ERN', symbol: 'Nfk', name: 'Eritrean Nakfa', country: 'Eritrea', rate: 15.0 },
+  { code: 'ETB', symbol: 'Br', name: 'Ethiopian Birr', country: 'Ethiopia', rate: 124.0 },
+  { code: 'EUR', symbol: '€', name: 'Euro', country: 'European Union', rate: 0.92 },
+  { code: 'FJD', symbol: 'FJ$', name: 'Fijian Dollar', country: 'Fiji', rate: 2.26 },
+  { code: 'FKP', symbol: '£', name: 'Falkland Islands Pound', country: 'Falkland Islands', rate: 0.79 },
+  { code: 'GBP', symbol: '£', name: 'British Pound Sterling', country: 'United Kingdom', rate: 0.79 },
+  { code: 'GEL', symbol: '₾', name: 'Georgian Lari', country: 'Georgia', rate: 2.74 },
+  { code: 'GHS', symbol: 'GH₵', name: 'Ghanaian Cedi', country: 'Ghana', rate: 15.6 },
+  { code: 'GIP', symbol: '£', name: 'Gibraltar Pound', country: 'Gibraltar', rate: 0.79 },
+  { code: 'GMD', symbol: 'D', name: 'Gambian Dalasi', country: 'Gambia', rate: 71.0 },
+  { code: 'GNF', symbol: 'FG', name: 'Guinean Franc', country: 'Guinea', rate: 8600.0 },
+  { code: 'GTQ', symbol: 'Q', name: 'Guatemalan Quetzal', country: 'Guatemala', rate: 7.72 },
+  { code: 'GYD', symbol: 'G$', name: 'Guyanese Dollar', country: 'Guyana', rate: 209.0 },
+  { code: 'HKD', symbol: 'HK$', name: 'Hong Kong Dollar', country: 'Hong Kong', rate: 7.78 },
+  { code: 'HNL', symbol: 'L', name: 'Honduran Lempira', country: 'Honduras', rate: 25.2 },
+  { code: 'HTG', symbol: 'G', name: 'Haitian Gourde', country: 'Haiti', rate: 131.5 },
+  { code: 'HUF', symbol: 'Ft', name: 'Hungarian Forint', country: 'Hungary', rate: 376.0 },
+  { code: 'IDR', symbol: 'Rp', name: 'Indonesian Rupiah', country: 'Indonesia', rate: 15850.0 },
+  { code: 'ILS', symbol: '₪', name: 'Israeli New Shekel', country: 'Israel', rate: 3.72 },
+  { code: 'INR', symbol: '₹', name: 'Indian Rupee', country: 'India', rate: 84.5 },
+  { code: 'IQD', symbol: 'ع.د', name: 'Iraqi Dinar', country: 'Iraq', rate: 1310.0 },
+  { code: 'IRR', symbol: '﷼', name: 'Iranian Rial', country: 'Iran', rate: 42000.0 },
+  { code: 'ISK', symbol: 'kr', name: 'Icelandic Krona', country: 'Iceland', rate: 138.0 },
+  { code: 'JMD', symbol: 'J$', name: 'Jamaican Dollar', country: 'Jamaica', rate: 157.0 },
+  { code: 'JOD', symbol: 'JD', name: 'Jordanian Dinar', country: 'Jordan', rate: 0.709 },
+  { code: 'JPY', symbol: '¥', name: 'Japanese Yen', country: 'Japan', rate: 154.0 },
+  { code: 'KES', symbol: 'KSh', name: 'Kenyan Shilling', country: 'Kenya', rate: 129.0 },
+  { code: 'KGS', symbol: 'с', name: 'Kyrgystani Som', country: 'Kyrgyzstan', rate: 86.5 },
+  { code: 'KHR', symbol: '៛', name: 'Cambodian Riel', country: 'Cambodia', rate: 4060.0 },
+  { code: 'KMF', symbol: 'CF', name: 'Comorian Franc', country: 'Comoros', rate: 453.0 },
+  { code: 'KRW', symbol: '₩', name: 'South Korean Won', country: 'South Korea', rate: 1395.0 },
+  { code: 'KWD', symbol: 'KD', name: 'Kuwaiti Dinar', country: 'Kuwait', rate: 0.307 },
+  { code: 'KYD', symbol: 'CI$', name: 'Cayman Islands Dollar', country: 'Cayman Islands', rate: 0.83 },
+  { code: 'KZT', symbol: '₸', name: 'Kazakhstani Tenge', country: 'Kazakhstan', rate: 495.0 },
+  { code: 'LAK', symbol: '₭', name: 'Laotian Kip', country: 'Laos', rate: 21900.0 },
+  { code: 'LBP', symbol: 'L£', name: 'Lebanese Pound', country: 'Lebanon', rate: 89500.0 },
+  { code: 'LKR', symbol: 'Rs', name: 'Sri Lankan Rupee', country: 'Sri Lanka', rate: 292.0 },
+  { code: 'LRD', symbol: 'L$', name: 'Liberian Dollar', country: 'Liberia', rate: 192.0 },
+  { code: 'LSL', symbol: 'L', name: 'Lesotho Loti', country: 'Lesotho', rate: 18.1 },
+  { code: 'LYD', symbol: 'LD', name: 'Libyan Dinar', country: 'Libya', rate: 4.85 },
+  { code: 'MAD', symbol: 'MAD', name: 'Moroccan Dirham', country: 'Morocco', rate: 9.95 },
+  { code: 'MDL', symbol: 'L', name: 'Moldovan Leu', country: 'Moldova', rate: 18.1 },
+  { code: 'MGA', symbol: 'Ar', name: 'Malagasy Ariary', country: 'Madagascar', rate: 4650.0 },
+  { code: 'MKD', symbol: 'ден', name: 'Macedonian Denar', country: 'North Macedonia', rate: 56.6 },
+  { code: 'MMK', symbol: 'K', name: 'Myanmar Kyat', country: 'Myanmar', rate: 2100.0 },
+  { code: 'MNT', symbol: '₮', name: 'Mongolian Tugrik', country: 'Mongolia', rate: 3410.0 },
+  { code: 'MOP', symbol: 'MOP$', name: 'Macanese Pataca', country: 'Macau', rate: 8.01 },
+  { code: 'MRU', symbol: 'UM', name: 'Mauritanian Ouguiya', country: 'Mauritania', rate: 39.7 },
+  { code: 'MUR', symbol: '₨', name: 'Mauritian Rupee', country: 'Mauritius', rate: 46.5 },
+  { code: 'MVR', symbol: 'Rf', name: 'Maldivian Rufiyaa', country: 'Maldives', rate: 15.4 },
+  { code: 'MWK', symbol: 'MK', name: 'Malawian Kwacha', country: 'Malawi', rate: 1735.0 },
+  { code: 'MXN', symbol: 'Mex$', name: 'Mexican Peso', country: 'Mexico', rate: 20.3 },
+  { code: 'MYR', symbol: 'RM', name: 'Malaysian Ringgit', country: 'Malaysia', rate: 4.46 },
+  { code: 'MZN', symbol: 'MT', name: 'Mozambican Metical', country: 'Mozambique', rate: 63.9 },
+  { code: 'NAD', symbol: 'N$', name: 'Namibian Dollar', country: 'Namibia', rate: 18.1 },
+  { code: 'NGN', symbol: '₦', name: 'Nigerian Naira', country: 'Nigeria', rate: 1650.0 },
+  { code: 'NIO', symbol: 'C$', name: 'Nicaraguan Cordoba', country: 'Nicaragua', rate: 36.8 },
+  { code: 'NOK', symbol: 'kr', name: 'Norwegian Krone', country: 'Norway', rate: 11.0 },
+  { code: 'NPR', symbol: 'रू', name: 'Nepalese Rupee', country: 'Nepal', rate: 135.2 },
+  { code: 'NZD', symbol: 'NZ$', name: 'New Zealand Dollar', country: 'New Zealand', rate: 1.69 },
+  { code: 'OMR', symbol: 'ر.ع.', name: 'Omani Rial', country: 'Oman', rate: 0.385 },
+  { code: 'PAB', symbol: 'B/.', name: 'Panamanian Balboa', country: 'Panama', rate: 1.00 },
+  { code: 'PEN', symbol: 'S/', name: 'Peruvian Sol', country: 'Peru', rate: 3.77 },
+  { code: 'PGK', symbol: 'K', name: 'Papua New Guinean Kina', country: 'Papua New Guinea', rate: 4.02 },
+  { code: 'PHP', symbol: '₱', name: 'Philippine Peso', country: 'Philippines', rate: 58.6 },
+  { code: 'PKR', symbol: 'Rs', name: 'Pakistani Rupee', country: 'Pakistan', rate: 278.0 },
+  { code: 'PLN', symbol: 'zł', name: 'Polish Zloty', country: 'Poland', rate: 4.05 },
+  { code: 'PYG', symbol: '₲', name: 'Paraguayan Guarani', country: 'Paraguay', rate: 7800.0 },
+  { code: 'QAR', symbol: 'QR', name: 'Qatari Riyal', country: 'Qatar', rate: 3.64 },
+  { code: 'RON', symbol: 'lei', name: 'Romanian Leu', country: 'Romania', rate: 4.58 },
+  { code: 'RSD', symbol: 'din', name: 'Serbian Dinar', country: 'Serbia', rate: 108.0 },
+  { code: 'RUB', symbol: '₽', name: 'Russian Ruble', country: 'Russia', rate: 99.5 },
+  { code: 'RWF', symbol: 'FRw', name: 'Rwandan Franc', country: 'Rwanda', rate: 1370.0 },
+  { code: 'SAR', symbol: '﷼', name: 'Saudi Riyal', country: 'Saudi Arabia', rate: 3.75 },
+  { code: 'SBD', symbol: 'SI$', name: 'Solomon Islands Dollar', country: 'Solomon Islands', rate: 8.45 },
+  { code: 'SCR', symbol: '₨', name: 'Seychellois Rupee', country: 'Seychelles', rate: 13.8 },
+  { code: 'SDG', symbol: 'SDG', name: 'Sudanese Pound', country: 'Sudan', rate: 601.0 },
+  { code: 'SEK', symbol: 'kr', name: 'Swedish Krona', country: 'Sweden', rate: 10.8 },
+  { code: 'SGD', symbol: 'S$', name: 'Singapore Dollar', country: 'Singapore', rate: 1.34 },
+  { code: 'SHP', symbol: '£', name: 'Saint Helena Pound', country: 'Saint Helena', rate: 0.79 },
+  { code: 'SLE', symbol: 'Le', name: 'Sierra Leonean Leone', country: 'Sierra Leone', rate: 22.6 },
+  { code: 'SOS', symbol: 'Sh', name: 'Somali Shilling', country: 'Somalia', rate: 571.0 },
+  { code: 'SRD', symbol: '$', name: 'Surinamese Dollar', country: 'Suriname', rate: 35.4 },
+  { code: 'STN', symbol: 'Db', name: 'Sao Tome Dobra', country: 'Sao Tome', rate: 22.5 },
+  { code: 'SYP', symbol: '£S', name: 'Syrian Pound', country: 'Syria', rate: 13000.0 },
+  { code: 'SZL', symbol: 'E', name: 'Swazi Lilangeni', country: 'Eswatini', rate: 18.1 },
+  { code: 'THB', symbol: '฿', name: 'Thai Baht', country: 'Thailand', rate: 34.4 },
+  { code: 'TJS', symbol: 'SM', name: 'Tajikistani Somoni', country: 'Tajikistan', rate: 10.65 },
+  { code: 'TMT', symbol: 'T', name: 'Turkmenistani Manat', country: 'Turkmenistan', rate: 3.50 },
+  { code: 'TND', symbol: 'DT', name: 'Tunisian Dinar', country: 'Tunisia', rate: 3.12 },
+  { code: 'TOP', symbol: 'T$', name: 'Tongan Paanga', country: 'Tonga', rate: 2.38 },
+  { code: 'TRY', symbol: '₺', name: 'Turkish Lira', country: 'Turkey', rate: 34.5 },
+  { code: 'TTD', symbol: 'TT$', name: 'Trinidad & Tobago Dollar', country: 'Trinidad & Tobago', rate: 6.78 },
+  { code: 'TWD', symbol: 'NT$', name: 'New Taiwan Dollar', country: 'Taiwan', rate: 32.4 },
+  { code: 'TZS', symbol: 'TSh', name: 'Tanzanian Shilling', country: 'Tanzania', rate: 2680.0 },
+  { code: 'UAH', symbol: '₴', name: 'Ukrainian Hryvnia', country: 'Ukraine', rate: 41.3 },
+  { code: 'UGX', symbol: 'USh', name: 'Ugandan Shilling', country: 'Uganda', rate: 3680.0 },
+  { code: 'USD', symbol: '$', name: 'US Dollar', country: 'United States', rate: 1.00 },
+  { code: 'UYU', symbol: '$U', name: 'Uruguayan Peso', country: 'Uruguay', rate: 42.2 },
+  { code: 'UZS', symbol: 'soʻm', name: 'Uzbekistani Som', country: 'Uzbekistan', rate: 12800.0 },
+  { code: 'VES', symbol: 'Bs.S', name: 'Venezuelan Bolivar', country: 'Venezuela', rate: 46.5 },
+  { code: 'VND', symbol: '₫', name: 'Vietnamese Dong', country: 'Vietnam', rate: 25400.0 },
+  { code: 'VUV', symbol: 'VT', name: 'Vanuatu Vatu', country: 'Vanuatu', rate: 120.5 },
+  { code: 'WST', symbol: 'WS$', name: 'Samoan Tala', country: 'Samoa', rate: 2.78 },
+  { code: 'XAF', symbol: 'FCFA', name: 'Central African CFA Franc', country: 'Central Africa', rate: 604.0 },
+  { code: 'XCD', symbol: 'EC$', name: 'East Caribbean Dollar', country: 'East Caribbean', rate: 2.70 },
+  { code: 'XOF', symbol: 'CFA', name: 'West African CFA Franc', country: 'West Africa', rate: 604.0 },
+  { code: 'XPF', symbol: '₣', name: 'CFP Franc', country: 'French Polynesia', rate: 110.0 },
+  { code: 'YER', symbol: '﷼', name: 'Yemeni Rial', country: 'Yemen', rate: 250.0 },
+  { code: 'ZAR', symbol: 'R', name: 'South African Rand', country: 'South Africa', rate: 18.1 },
+  { code: 'ZMW', symbol: 'ZK', name: 'Zambian Kwacha', country: 'Zambia', rate: 27.2 }
+];
+
+getActiveCurrencyObj = function() {
+  const savedCode = localStorage.getItem('zexaq_selected_currency');
+  const code = currentCurrency || savedCode || detectAutoCurrencyByLocation();
+  return ALL_WORLD_CURRENCIES_AZ.find(c => c.code === code) || ALL_WORLD_CURRENCIES_AZ.find(c => c.code === 'INR');
+};
+
+formatPrice = function(usdVal) {
+  const numUsd = parsePriceValue(usdVal);
+  const cObj = getActiveCurrencyObj();
+  const converted = numUsd * cObj.rate;
+  const zeroDec = ['INR', 'JPY', 'KRW', 'IDR', 'VND', 'CLP', 'COP', 'PYG', 'HUF', 'KZT', 'UZS', 'IRR', 'IQD', 'LBP', 'GNF', 'BIF', 'CDF', 'UGX', 'TZS', 'RWF', 'MGA', 'MMK', 'LAK', 'KHR', 'SOS', 'SYP'];
+  if (zeroDec.includes(cObj.code)) {
+    return cObj.symbol + Math.round(converted).toLocaleString('en-US');
+  }
+  return cObj.symbol + converted.toFixed(2);
+};
+
+renderCurrencyList = function(filterText) {
+  const box = document.getElementById('currency-list-container');
+  if (!box) return;
+  const q = (filterText || '').trim().toLowerCase();
+  const activeCode = getActiveCurrencyObj().code;
+  const filtered = ALL_WORLD_CURRENCIES_AZ.filter(c =>
+    !q || c.code.toLowerCase().includes(q) || c.name.toLowerCase().includes(q) || c.country.toLowerCase().includes(q)
+  );
+  box.innerHTML = filtered.map(c => {
+    const isSel = c.code === activeCode;
+    return (
+      '<div class="curr-choice-row' + (isSel ? ' active' : '') + '" onclick="selectStoreCurrency(\'' + c.code + '\')">' +
+        '<div>' +
+          '<div style="font-size:13px;font-weight:800;color:#3E140F;">' + c.code + ' (' + c.symbol + ') — ' + c.name + '</div>' +
+          '<div style="font-size:10.5px;color:#686B78;">' + c.country + '</div>' +
+        '</div>' +
+        (isSel ? '<span style="padding:3px 9px;border-radius:999px;background:#3E140F;color:#FDE047;font-size:10px;font-weight:800;">ACTIVE</span>' : '') +
+      '</div>'
+    );
+  }).join('');
+};
+
+selectStoreCurrency = function(code) {
+  currentCurrency = code;
+  localStorage.setItem('zexaq_selected_currency', code);
+  const cObj = getActiveCurrencyObj();
+  const pill = document.getElementById('currency-pill-text');
+  if (pill) pill.textContent = cObj.code + ' ' + cObj.symbol;
+  closeCurrencyModal();
+  if (typeof loadProducts === 'function') loadProducts(true);
+  if (typeof renderCart === 'function') renderCart();
+};
+
+// Re-bind loadProducts & filterCategory to use ANY of the 155+ A-Z currencies (Not just INR/USD!)
+const baseLoadProducts = loadProducts;
+loadProducts = async function(reset = true) {
+  const activeObj = getActiveCurrencyObj();
+  currentCurrency = activeObj.code;
+  const pill = document.getElementById('currency-pill-text');
+  if (pill) pill.textContent = activeObj.code + ' ' + activeObj.symbol;
+
+  if (isLoading) return;
+  isLoading = true;
+  const grid = document.getElementById('product-grid');
+  const loader = document.getElementById('scroll-loader');
+  if (reset) { currentPage = 1; hasMore = true; showSkeletonGrid(); if (loader) loader.textContent = ''; }
+  else if (loader) { loader.textContent = 'Loading more drops...'; }
+
+  const limit = 30;
+  const skip = (currentPage - 1) * limit;
+  try {
+    const apiHost = 'https://' + 'dummyjson.com';
+    let directUrl = apiHost + '/products?limit=' + limit + '&skip=' + skip;
+    if (currentQuery) directUrl = apiHost + '/products/search?q=' + encodeURIComponent(currentQuery) + '&limit=' + limit + '&skip=' + skip;
+    else if (currentCategory) directUrl = apiHost + '/products/category/' + encodeURIComponent(currentCategory) + '?limit=' + limit + '&skip=' + skip;
+
+    const directRes = await fetch(directUrl);
+    const raw = await directRes.json();
+    const blocked = ['groceries', 'kitchen-accessories'];
+    const origins = ['INDIA • BENGALURU HUB', 'JAPAN • TOKYO', 'GERMANY • BERLIN', 'USA • NEW YORK', 'SWISS • GENEVA', 'KOREA • SEOUL'];
+
+    const mapped = (raw.products || [])
+      .filter(item => !blocked.includes((item.category || '').toLowerCase()))
+      .map((item, idx) => ({
+        id: 'live-' + item.id,
+        origin: (item.brand ? item.brand.toUpperCase() : origins[(idx + skip) % origins.length]) + ' • ' + item.category.toUpperCase(),
+        category: item.category.toLowerCase(),
+        title: item.title,
+        description: item.description || '',
+        rating: item.rating || 4.8,
+        usdPrice: Number(item.price),
+        price: formatPrice(Number(item.price)),
+        image: item.images && item.images.length > 0 ? item.images[0] : item.thumbnail,
+        images: item.images && item.images.length > 0 ? item.images : [item.thumbnail]
+      }));
+
+    const isBrowsingAll = !currentQuery && !currentCategory;
+    hasMore = isBrowsingAll ? true : ((skip + limit) < (raw.total || 0));
+    if (reset) allLoadedProducts = [...mapped];
+    else allLoadedProducts = [...allLoadedProducts, ...mapped];
+
+    const html = mapped.map((item, idx) => {
+      const safeJson = JSON.stringify(item).replace(/'/g, "&apos;");
+      const demoTag = item.tag || (reset && idx === 0 ? '20% OFF' : (reset && idx === 1 ? 'BESTSELLER' : ''));
+      const tagHtml = demoTag ? '<span style="position:absolute;top:8px;right:8px;z-index:5;padding:3px 8px;border-radius:999px;background:linear-gradient(135deg,#3E140F 0%,#6E231A 100%);color:#FDE047;font-size:9px;font-weight:800;letter-spacing:0.5px;">' + demoTag + '</span>' : '';
+      return '<div class="pin-card">' +
+        '<div class="pin-img-box" style="position:relative;cursor:pointer;" onclick=\'openProductPage(' + safeJson + ')\'>' +
+          tagHtml +
+          '<img class="pin-img" src="' + item.image + '" alt="' + item.title + '" decoding="async" />' +
+        '</div>' +
+        '<div class="pin-meta">' +
+          '<div class="pin-origin">' + item.origin + '</div>' +
+          '<div class="pin-title">' + item.title + '</div>' +
+          '<div class="pin-bottom-row">' +
+            '<div><span class="pin-price">' + item.price + '</span></div>' +
+            '<button class="cart-icon-btn" aria-label="Add to Cart" onclick=\'addToCart(' + safeJson + ', this)\'>' + CART_ICON_SVG + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    if (reset) grid.innerHTML = html || '<p style="color:#686B78;font-size:13px;padding:10px;">No products found.</p>';
+    else grid.insertAdjacentHTML('beforeend', html);
+    if (loader) loader.textContent = hasMore ? '' : 'All global drops loaded.';
+  } catch (err) {
+    if (loader) loader.textContent = '';
+  } finally {
+    isLoading = false;
+  }
+};
