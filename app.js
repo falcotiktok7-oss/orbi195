@@ -2962,12 +2962,25 @@ window.addEventListener('DOMContentLoaded', applyCountrySpecificCategories);
 
 /* === CLEAN SINGLE VPN / IP COUNTRY DETECTOR (ZERO DUPLICATES) === */
 const COUNTRY_TO_CURRENCY_MAP = {
-  IN: 'INR', US: 'USD', NL: 'EUR', DE: 'EUR', FR: 'EUR', IT: 'EUR', ES: 'EUR', BE: 'EUR', AT: 'EUR', IE: 'EUR',
-  GB: 'GBP', AE: 'AED', SA: 'SAR', QA: 'QAR', KW: 'KWD', OM: 'OMR', BH: 'BHD',
-  JP: 'JPY', KR: 'KRW', CN: 'CNY', SG: 'SGD', AU: 'AUD', CA: 'CAD', CH: 'CHF',
-  PK: 'PKR', BD: 'BDT', NP: 'NPR', LK: 'LKR', MY: 'MYR', TH: 'THB', ID: 'IDR', PH: 'PHP', VN: 'VND',
-  TR: 'TRY', RU: 'RUB', BR: 'BRL', MX: 'MXN', ZA: 'ZAR', NG: 'NGN', EG: 'EGP', SE: 'SEK', NO: 'NOK', DK: 'DKK'
+  AF:'AFN', AL:'ALL', DZ:'DZD', AD:'EUR', AO:'AOA', AR:'ARS', AM:'AMD', AU:'AUD', AT:'EUR', AZ:'AZN',
+  BS:'BSD', BH:'BHD', BD:'BDT', BB:'BBD', BY:'BYN', BE:'EUR', BZ:'BZD', BJ:'XOF', BT:'BTN', BO:'BOB',
+  BA:'BAM', BW:'BWP', BR:'BRL', BN:'BND', BG:'BGN', BF:'XOF', BI:'BIF', KH:'KHR', CM:'XAF', CA:'CAD',
+  CV:'CVE', CF:'XAF', TD:'XAF', CL:'CLP', CN:'CNY', CO:'COP', KM:'KMF', CG:'XAF', CD:'CDF', CR:'CRC',
+  HR:'EUR', CU:'CUP', CY:'EUR', CZ:'CZK', DK:'DKK', DJ:'DJF', DO:'DOP', EC:'USD', EG:'EGP', SV:'USD',
+  EE:'EUR', ET:'ETB', FJ:'FJD', FI:'EUR', FR:'EUR', GA:'XAF', GM:'GMD', GE:'GEL', DE:'EUR', GH:'GHS',
+  GR:'EUR', GT:'GTQ', GN:'GNF', GY:'GYD', HT:'HTG', HN:'HNL', HK:'HKD', HU:'HUF', IS:'ISK', IN:'INR',
+  ID:'IDR', IR:'IRR', IQ:'IQD', IE:'EUR', IL:'ILS', IT:'EUR', JM:'JMD', JP:'JPY', JO:'JOD', KZ:'KZT',
+  KE:'KES', KW:'KWD', KG:'KGS', LA:'LAK', LV:'EUR', LB:'LBP', LS:'LSL', LR:'LRD', LY:'LYD', LT:'EUR',
+  LU:'EUR', MO:'MOP', MG:'MGA', MW:'MWK', MY:'MYR', MV:'MVR', ML:'XOF', MT:'EUR', MR:'MRU', MU:'MUR',
+  MX:'MXN', MD:'MDL', MC:'EUR', MN:'MNT', ME:'EUR', MA:'MAD', MZ:'MZN', MM:'MMK', NA:'NAD', NP:'NPR',
+  NL:'EUR', NZ:'NZD', NI:'NIO', NE:'XOF', NG:'NGN', MK:'MKD', NO:'NOK', OM:'OMR', PK:'PKR', PA:'PAB',
+  PY:'PYG', PE:'PEN', PH:'PHP', PL:'PLN', PT:'EUR', QA:'QAR', RO:'RON', RU:'RUB', RW:'RWF', SA:'SAR',
+  SN:'XOF', RS:'RSD', SC:'SCR', SL:'SLE', SG:'SGD', SK:'EUR', SI:'EUR', SO:'SOS', ZA:'ZAR', KR:'KRW',
+  ES:'EUR', LK:'LKR', SD:'SDG', SR:'SRD', SE:'SEK', CH:'CHF', SY:'SYP', TW:'TWD', TJ:'TJS', TZ:'TZS',
+  TH:'THB', TG:'XOF', TT:'TTD', TN:'TND', TR:'TRY', TM:'TMT', UG:'UGX', UA:'UAH', AE:'AED', GB:'GBP',
+  US:'USD', UY:'UYU', UZ:'UZS', VE:'VES', VN:'VND', YE:'YER', ZM:'ZMW', ZW:'ZWL'
 };
+
 
 let detectedLiveCountryCode = '';
 let detectedLiveCountryName = '';
