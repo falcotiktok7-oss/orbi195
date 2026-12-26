@@ -2367,3 +2367,70 @@ loadUserProfile = function() {
     }
   }
 };
+
+/* === INSTAGRAM-STYLE LEFT <-> RIGHT HORIZONTAL TAB SWIPE (HOME <-> CATEGORIES <-> PROFILE) === */
+(function initInstagramTabSwipe() {
+  const mainTabs = ['home', 'categories', 'profile'];
+  let startX = 0;
+  let startY = 0;
+  let isTracking = false;
+
+  document.addEventListener('touchstart', function(e) {
+    // Ignore swipe if any modal, half-sheet, or overlay is currently open
+    if (document.body.classList.contains('overlay-locked')) {
+      isTracking = false;
+      return;
+    }
+    // Ignore horizontal swipes inside hero flip banner or horizontal carousels
+    if (e.target.closest('.hero-flip-stage, .hero-banner, .trending-row, .recent-chips-row, input, select, textarea')) {
+      isTracking = false;
+      return;
+    }
+    if (e.touches && e.touches.length === 1) {
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      isTracking = true;
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchend', function(e) {
+    if (!isTracking || !e.changedTouches || !e.changedTouches.length) return;
+    isTracking = false;
+
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+
+    // Trigger only on clear horizontal swipe (minimum 65px & stronger than vertical scroll)
+    if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+
+    const activeTabEl = document.querySelector('.tab-view.active');
+    const currentId = activeTabEl ? activeTabEl.id.replace('tab-', '') : 'home';
+    const idx = mainTabs.indexOf(currentId);
+    if (idx === -1) return;
+
+    let nextIdx = idx;
+    if (dx < 0 && idx < mainTabs.length - 1) {
+      // Swipe Left -> Next Tab (Home -> Categories -> Profile)
+      nextIdx = idx + 1;
+    } else if (dx > 0 && idx > 0) {
+      // Swipe Right -> Previous Tab (Profile -> Categories -> Home)
+      nextIdx = idx - 1;
+    }
+
+    if (nextIdx !== idx && typeof switchTab === 'function') {
+      const nextTabName = mainTabs[nextIdx];
+      switchTab(nextTabName);
+      const nextEl = document.getElementById('tab-' + nextTabName);
+      if (nextEl) {
+        nextEl.style.transition = 'none';
+        nextEl.style.transform = dx < 0 ? 'translateX(28px)' : 'translateX(-28px)';
+        nextEl.style.opacity = '0.85';
+        requestAnimationFrame(() => {
+          nextEl.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease';
+          nextEl.style.transform = 'translateX(0)';
+          nextEl.style.opacity = '1';
+        });
+      }
+    }
+  }, { passive: true });
+})();
