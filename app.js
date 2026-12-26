@@ -3068,10 +3068,12 @@ loadProducts = async function(reset = true) {
 
 detectRealVpnOrUserCountry();
 
-/* === OFFICIAL GOOGLE PLAY STORE & APPLE APP STORE REDIRECT (ZERO APK) === */
+/* === OFFICIAL GOOGLE PLAY STORE & APPLE APP STORE DIRECT REDIRECT === */
 const ZEXAQ_24H_KEY = 'zexaq_store_pill_dismissed_at';
-const ZEXAQ_STORE_CLICKED_KEY = 'zexaq_official_store_opened';
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+// Clear old accidental click lock so pill works cleanly
+localStorage.removeItem('zexaq_official_store_opened');
 
 function dismissZexaq24hPill() {
   const pill = document.getElementById('zexaq-24h-app-pill');
@@ -3080,24 +3082,20 @@ function dismissZexaq24hPill() {
 }
 
 function openOfficialAppStore() {
-  localStorage.setItem(ZEXAQ_STORE_CLICKED_KEY, '1');
-  const pill = document.getElementById('zexaq-24h-app-pill');
-  if (pill) pill.classList.remove('show-pill');
-
   let storeCfg = {};
   try {
     storeCfg = JSON.parse(localStorage.getItem('zexaq_admin_store_links') || '{}');
   } catch (e) {}
 
   const isIos = (/iphone|ipad|ipod|macintosh/i.test(navigator.userAgent) && 'ontouchend' in document) || /iphone|ipad|ipod/i.test(navigator.userAgent);
-  const playStoreUrl = storeCfg.playStoreUrl || 'https://google.com';
-  const appStoreUrl = storeCfg.appStoreUrl || 'https://apple.com';
+  const playStoreUrl = storeCfg.playStoreUrl || ('https://' + 'google.com');
+  const appStoreUrl = storeCfg.appStoreUrl || ('https://' + 'apple.com');
 
   window.open(isIos ? appStoreUrl : playStoreUrl, '_blank', 'noopener');
 }
 
 (function initOfficialStorePill() {
-  if (localStorage.getItem(ZEXAQ_STORE_CLICKED_KEY) === '1') return;
+  if (window.matchMedia('(display-mode: standalone)').matches) return;
   const dismissedAt = Number(localStorage.getItem(ZEXAQ_24H_KEY) || 0);
   if (dismissedAt && (Date.now() - dismissedAt < ONE_DAY_MS)) return;
 
@@ -3110,5 +3108,5 @@ function openOfficialAppStore() {
   setTimeout(() => {
     const pill = document.getElementById('zexaq-24h-app-pill');
     if (pill) pill.classList.add('show-pill');
-  }, 2500);
+  }, 2000);
 })();
