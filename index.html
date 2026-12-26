@@ -249,6 +249,22 @@
       <button id="explore-back-btn" class="view-all-btn" onclick="resetExploreCollections()">View All</button>
     </div>
 
+    <!-- COUNTRY-AWARE TOP DEALS BANNER CARD -->
+    <div id="explore-top-deals-card" class="top-deals-glass-banner" onclick="openCountryTopDeals()">
+      <div style="flex:1;min-width:0;">
+        <div style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:rgba(253,224,71,0.18);border:1px solid rgba(253,224,71,0.45);color:#FDE047;font-size:9.5px;font-weight:800;letter-spacing:0.8px;">
+          <span>⚡</span> <span id="top-deals-country-tag">INDIA TOP DEALS</span>
+        </div>
+        <div style="font-size:17px;font-weight:900;color:#FFFFFF;margin-top:6px;line-height:1.2;">Flash Drops &amp; Top Deals</div>
+        <div id="top-deals-sub" style="font-size:11px;color:rgba(255,255,255,0.78);margin-top:2px;">Up to 40% OFF • Curated for India</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:#FDE047;color:#3E140F;font-size:11px;font-weight:900;flex-shrink:0;">
+        <span>Explore</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+    
+    
     <!-- 12 Luxury Visual Glass Category Cards -->
     <div id="explore-cat-grid" class="cat-grid">
       <div class="cat-card glass-visual-cat" data-cats="smartphones,laptops,mobile-accessories" data-label="Tech & Pro Gadgets">
