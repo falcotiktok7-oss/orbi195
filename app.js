@@ -2338,3 +2338,10 @@ detectAutoCountryDialCode = function() {
     if (match) selectCountryDialCode(match.iso, match.dial, match.name);
   } catch (e) {}
 };
+
+/* Allow Touch Scrolling Inside Top-Half Country Sheet */
+document.addEventListener('touchmove', function(e) {
+  if (e.target.closest('#country-code-list, .top-half-sheet, #currency-list-container')) {
+    e.stopPropagation();
+  }
+}, true);
