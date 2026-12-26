@@ -1097,3 +1097,37 @@ h1, h2, h3,
   -webkit-overflow-scrolling: touch !important;
   overflow-y: auto !important;
 }
+
+/* === FROSTED LIQUID-GLASS LUXURY CATEGORY CARDS === */
+.glass-visual-cat {
+  position: relative;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 11px !important;
+  border-radius: 20px !important;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.88) 0%, rgba(250, 246, 242, 0.68) 100%) !important;
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(92, 29, 22, 0.13) !important;
+  box-shadow: 0 8px 22px rgba(62, 20, 15, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.glass-visual-cat:active { transform: scale(0.97); }
+.cat-text-col { flex: 1; min-width: 0; z-index: 2; }
+.cat-sub-count { font-size: 10px; font-weight: 600; color: #686B78; margin-top: 2px; }
+.cat-thumb-img { width: 52px; height: 52px; border-radius: 14px; object-fit: cover; flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.85); box-shadow: 0 6px 14px rgba(62, 20, 15, 0.14); background: #FAF6F2; }
+
+.view-all-btn {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(92, 29, 22, 0.18);
+  background: #FFFFFF;
+  color: #3E140F;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
