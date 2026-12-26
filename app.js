@@ -2958,3 +2958,103 @@ selectStoreCurrency = function(code) {
 };
 
 window.addEventListener('DOMContentLoaded', applyCountrySpecificCategories);
+
+/* === REAL VPN / IP / VERCEL EDGE COUNTRY DETECTOR (RESTORES NL/IN LIVE BADGE, AUTO-CURRENCY & TOP DEALS) === */
+const COUNTRY_TO_CURRENCY_MAP = {
+  IN: 'INR', US: 'USD', NL: 'EUR', DE: 'EUR', FR: 'EUR', IT: 'EUR', ES: 'EUR', BE: 'EUR', AT: 'EUR', IE: 'EUR',
+  GB: 'GBP', AE: 'AED', SA: 'SAR', QA: 'QAR', KW: 'KWD', OM: 'OMR', BH: 'BHD',
+  JP: 'JPY', KR: 'KRW', CN: 'CNY', SG: 'SGD', AU: 'AUD', CA: 'CAD', CH: 'CHF',
+  PK: 'PKR', BD: 'BDT', NP: 'NPR', LK: 'LKR', MY: 'MYR', TH: 'THB', ID: 'IDR', PH: 'PHP', VN: 'VND',
+  TR: 'TRY', RU: 'RUB', BR: 'BRL', MX: 'MXN', ZA: 'ZAR', NG: 'NGN', EG: 'EGP', SE: 'SEK', NO: 'NOK', DK: 'DKK'
+};
+
+let detectedLiveCountryCode = '';
+let detectedLiveCountryName = '';
+
+async function detectRealVpnOrUserCountry() {
+  let code = '';
+  let name = '';
+
+  // 1. Check Vercel Edge Geo via /api/mart first
+  try {
+    const res = await fetch('/api/mart?page=1');
+    if (res.ok) {
+      const d = await res.json();
+      if (d && d.country) code = String(d.country).toUpperCase().trim();
+    }
+  } catch (e) {}
+
+  // 2. Check Live IP Geolocation (Works instantly with VPN like Netherlands NL, US, AE, etc.)
+  if (!code || code === 'XX') {
+    try {
+      const ipHost = 'https://' + 'ipwho.is';
+      const r = await fetch(ipHost + '/');
+      const j = await r.json();
+      if (j && j.country_code) {
+        code = String(j.country_code).toUpperCase().trim();
+        name = j.country || '';
+      }
+    } catch (e) {}
+  }
+
+  if (!code) code = 'IN';
+  if (!name) {
+    try {
+      name = new Intl.DisplayNames(['en'], { type: 'region' }).of(code) || code;
+    } catch (e) {
+      name = code;
+    }
+  }
+
+  detectedLiveCountryCode = code;
+  detectedLiveCountryName = name;
+
+  // Update "NL • LIVE" or "IN • LIVE" Badge on Home Screen
+  const badge = document.getElementById('region-badge');
+  if (badge) badge.textContent = code + ' • LIVE';
+
+  // Auto-select Currency if user hasn't manually overridden it in this session
+  const manualLocked = sessionStorage.getItem('zexaq_manual_curr_session');
+  const mappedCurr = COUNTRY_TO_CURRENCY_MAP[code] || 'USD';
+  if (!manualLocked && mappedCurr) {
+    currentCurrency = mappedCurr;
+    localStorage.setItem('zexaq_selected_currency', mappedCurr);
+    const cObj = typeof getActiveCurrencyObj === 'function' ? getActiveCurrencyObj() : { code: mappedCurr, symbol: '' };
+    const pill = document.getElementById('currency-pill-text');
+    if (pill) pill.textContent = cObj.code + ' ' + cObj.symbol;
+  }
+
+  // Update Top Deals Banner & Country Categories with Real Detected Country Name (e.g. NETHERLANDS TOP DEALS)
+  const tagEl = document.getElementById('top-deals-country-tag');
+  const subEl = document.getElementById('top-deals-sub');
+  if (tagEl) tagEl.textContent = name.toUpperCase() + ' TOP DEALS';
+  if (subEl) subEl.textContent = 'Up to 40% OFF • Express Dispatch to ' + name;
+
+  if (typeof applyCountrySpecificCategories === 'function') {
+    applyCountrySpecificCategories();
+    if (tagEl) tagEl.textContent = name.toUpperCase() + ' TOP DEALS';
+    if (subEl) subEl.textContent = 'Up to 40% OFF • Express Dispatch to ' + name;
+  }
+
+  if (typeof loadProducts === 'function') loadProducts(true);
+  if (typeof renderCart === 'function') renderCart();
+}
+
+// Mark manual currency selection for current session so user choice stays respected
+const prevSelectCurrForVpn = selectStoreCurrency;
+selectStoreCurrency = function(code) {
+  sessionStorage.setItem('zexaq_manual_curr_session', '1');
+  prevSelectCurrForVpn(code);
+};
+
+// Keep badge "NL • LIVE" / "IN • LIVE" visible after loadProducts runs
+const prevLoadProdWithBadge = loadProducts;
+loadProducts = async function(reset = true) {
+  await prevLoadProdWithBadge(reset);
+  if (detectedLiveCountryCode) {
+    const badge = document.getElementById('region-badge');
+    if (badge) badge.textContent = detectedLiveCountryCode + ' • LIVE';
+  }
+};
+
+window.addEventListener('DOMContentLoaded', detectRealVpnOrUserCountry);
