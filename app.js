@@ -3088,9 +3088,8 @@ function openOfficialAppStore() {
   } catch (e) {}
 
   const isIos = (/iphone|ipad|ipod|macintosh/i.test(navigator.userAgent) && 'ontouchend' in document) || /iphone|ipad|ipod/i.test(navigator.userAgent);
-  const playStoreUrl = storeCfg.playStoreUrl || ('https://' + 'google.com');
-  const appStoreUrl = storeCfg.appStoreUrl || ('https://' + 'apple.com');
-
+    const playStoreUrl = storeCfg.playStoreUrl || 'market://search?q=ZEXAQ';
+  const appStoreUrl = storeCfg.appStoreUrl || 'itms-apps://apple.com';
   window.open(isIos ? appStoreUrl : playStoreUrl, '_blank', 'noopener');
 }
 
