@@ -164,7 +164,6 @@ async function verifyBiometricKey(storageKey, label) {
 }
 
 document.getElementById('finger-unlock-btn').addEventListener('click', () => verifyBiometricKey(SEC_FINGER_KEY, 'Fingerprint'));
-document.getElementById('face-unlock-btn').addEventListener('click', () => verifyBiometricKey(SEC_FACE_KEY, 'Face ID'));
 
 async function registerBiometricKey(storageKey, label) {
   const statusEl = document.getElementById('bio-status-text');
@@ -209,7 +208,124 @@ function updateBioStatusLabel() {
 }
 
 document.getElementById('register-finger-btn').addEventListener('click', () => registerBiometricKey(SEC_FINGER_KEY, 'Fingerprint'));
-document.getElementById('register-face-btn').addEventListener('click', () => registerBiometricKey(SEC_FACE_KEY, 'Face ID'));
+// === REAL FRONT-CAMERA FACE ID REGISTRATION & LIVE FACE UNLOCK ===
+let activeCamStream = null;
+
+function stopActiveFaceCam() {
+  if (activeCamStream) {
+    activeCamStream.getTracks().forEach(t => t.stop());
+    activeCamStream = null;
+  }
+}
+
+function computeFaceSignature(videoEl) {
+  const c = document.createElement('canvas');
+  c.width = 16; c.height = 16;
+  const ctx = c.getContext('2d');
+  const vw = videoEl.videoWidth || 320;
+  const vh = videoEl.videoHeight || 240;
+  const s = Math.min(vw, vh) * 0.55;
+  ctx.drawImage(videoEl, (vw - s) / 2, (vh - s) / 2, s, s, 0, 0, 16, 16);
+  const data = ctx.getImageData(0, 0, 16, 16).data;
+  const sig = [];
+  for (let i = 0; i < data.length; i += 4) {
+    sig.push(Math.round(data[i] * 0.3 + data[i + 1] * 0.59 + data[i + 2] * 0.11));
+  }
+  return sig;
+}
+
+function compareFaceSignatures(sigA, sigB) {
+  if (!Array.isArray(sigA) || !Array.isArray(sigB) || sigA.length !== sigB.length) return 0;
+  let diff = 0;
+  for (let i = 0; i < sigA.length; i++) diff += Math.abs(sigA[i] - sigB[i]);
+  return Math.max(0, 100 - (diff / sigA.length) * 1.4);
+}
+
+document.getElementById('register-face-btn').addEventListener('click', async function() {
+  const box = document.getElementById('face-reg-cam-box');
+  const vid = document.getElementById('face-reg-video');
+  const statusEl = document.getElementById('bio-status-text');
+  try {
+    stopActiveFaceCam();
+    activeCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+    vid.srcObject = activeCamStream;
+    box.style.display = 'block';
+  } catch (e) {
+    statusEl.textContent = 'Camera permission blocked! Allow Camera in browser settings.';
+  }
+});
+
+document.getElementById('capture-face-btn').addEventListener('click', async function() {
+  const vid = document.getElementById('face-reg-video');
+  const box = document.getElementById('face-reg-cam-box');
+  if (!vid || vid.readyState < 2) return;
+
+  if ('FaceDetector' in window) {
+    try {
+      const detector = new FaceDetector({ fastMode: true });
+      const faces = await detector.detect(vid);
+      if (!faces || faces.length === 0) {
+        document.getElementById('face-reg-hint').textContent = 'No face detected! Bring your face closer in light.';
+        return;
+      }
+    } catch (fe) {}
+  }
+
+  const sig = computeFaceSignature(vid);
+  localStorage.setItem(SEC_FACE_KEY, JSON.stringify(sig));
+  stopActiveFaceCam();
+  box.style.display = 'none';
+  updateBioStatusLabel();
+});
+
+document.getElementById('face-unlock-btn').addEventListener('click', async function() {
+  const box = document.getElementById('face-unlock-cam-box');
+  const vid = document.getElementById('face-unlock-video');
+  const st = document.getElementById('face-unlock-status');
+  const savedSig = JSON.parse(localStorage.getItem(SEC_FACE_KEY) || 'null');
+  if (!savedSig) return;
+
+  try {
+    stopActiveFaceCam();
+    activeCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+    vid.srcObject = activeCamStream;
+    box.style.display = 'block';
+    st.textContent = 'Scanning Face... Hold Steady';
+
+    setTimeout(async () => {
+      if ('FaceDetector' in window) {
+        try {
+          const detector = new FaceDetector({ fastMode: true });
+          const faces = await detector.detect(vid);
+          if (!faces || faces.length === 0) {
+            st.textContent = 'Face not detected • Try again or use PIN';
+            stopActiveFaceCam();
+            setTimeout(() => { box.style.display = 'none'; }, 1800);
+            return;
+          }
+        } catch (fe) {}
+      }
+
+      const liveSig = computeFaceSignature(vid);
+      const matchScore = compareFaceSignatures(savedSig, liveSig);
+      stopActiveFaceCam();
+      if (matchScore >= 52) {
+        st.textContent = '✓ Face Verified!';
+        setTimeout(() => {
+          box.style.display = 'none';
+          openVaultSuccess();
+        }, 450);
+      } else {
+        st.textContent = 'Face Mismatch • Use Fingerprint or PIN';
+        setTimeout(() => { box.style.display = 'none'; }, 1800);
+      }
+    }, 1600);
+  } catch (e) {
+    document.getElementById('pin-err').textContent = 'Camera blocked • Use Fingerprint or PIN';
+    document.getElementById('pin-err').style.display = 'block';
+  }
+});
+
 
 function showSecToast(msg, isErr) {
   const toast = document.getElementById('sec-saved-toast');
