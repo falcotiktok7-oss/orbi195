@@ -3109,3 +3109,92 @@ function openOfficialAppStore() {
     if (pill) pill.classList.add('show-pill');
   }, 2000);
 })();
+
+/* === AI 1,080+ GLOBAL CATALOG & APPROVED SELLER PRODUCTS SYNC === */
+function buildAi1000GlobalProducts() {
+  if (localStorage.getItem('zexaq_ai_1000_enabled') === '0') return [];
+  const hubs = ['TOKYO • JAPAN', 'MILAN • ITALY', 'GENEVA • SWISS', 'NEW YORK • USA', 'SEOUL • KOREA', 'PARIS • FRANCE', 'DUBAI • UAE', 'MUMBAI • INDIA'];
+  const templates = [
+    { cat: 'mens-watches', name: 'Chronograph Sapphire Edition', base: 145, img: 'https://dummyjson.com' },
+    { cat: 'smartphones', name: 'Ultra Pro 5G Titanium Flagship', base: 699, img: 'https://dummyjson.com' },
+    { cat: 'mens-shoes', name: 'Air Velocity Carbon Runner', base: 118, img: 'https://dummyjson.com' },
+    { cat: 'womens-bags', name: 'Atelier Quilted Leather Tote', base: 240, img: 'https://dummyjson.com' },
+    { cat: 'sunglasses', name: 'Polarized Titanium Aviator', base: 79, img: 'https://dummyjson.com' },
+    { cat: 'fragrances', name: 'Oud Royal Elixir Eau De Parfum', base: 95, img: 'https://dummyjson.com' },
+    { cat: 'mens-shirts', name: 'Egyptian Cotton Tailored Shirt', base: 54, img: 'https://dummyjson.com' },
+    { cat: 'womens-dresses', name: 'Silk Evening Runway Dress', base: 135, img: 'https://dummyjson.com' },
+    { cat: 'womens-jewellery', name: '18K Vermeil Emerald Drop', base: 165, img: 'https://dummyjson.com' },
+    { cat: 'beauty', name: 'Botanical Peptide Glow Serum', base: 42, img: 'https://dummyjson.com' },
+    { cat: 'home-decoration', name: 'Nordic Sculptural Lounge Piece', base: 189, img: 'https://dummyjson.com' },
+    { cat: 'sports-accessories', name: 'Pro Tour Carbon Match Gear', base: 68, img: 'https://dummyjson.com' }
+  ];
+  const editions = ['Series I', 'Atelier Pro', 'Limited Drop', 'Gold Crest', 'Studio Edition', 'Signature X', 'Heritage', 'Apex', 'Noir Edition', 'Vanguard'];
+  const list = [];
+  for (let i = 1; i <= 1080; i++) {
+    const t = templates[i % templates.length];
+    const ed = editions[i % editions.length];
+    const hub = hubs[i % hubs.length];
+    const usd = Number((t.base + (i % 19) * 7).toFixed(2));
+    list.push({
+      id: 'ai-' + i,
+      origin: hub + ' • ' + t.cat.toUpperCase(),
+      category: t.cat,
+      title: 'ZEXAQ ' + t.name + ' (' + ed + ' #' + i + ')',
+      description: 'Factory-direct global edition with 12-point ZEXAQ quality verification & worldwide insured air-express delivery.',
+      rating: Number((4.7 + (i % 4) * 0.1).toFixed(1)),
+      tag: i % 5 === 0 ? '20% OFF' : (i % 7 === 0 ? 'BESTSELLER' : ''),
+      usdPrice: usd,
+      price: formatPrice(usd),
+      image: t.img,
+      images: [t.img]
+    });
+  }
+  return list;
+}
+
+const prevLoadMarketplaceFinal = loadProducts;
+loadProducts = async function(reset = true) {
+  const realAndSeller = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]').map(item => ({
+    ...item,
+    price: formatPrice(Number(item.usdPrice || 0))
+  }));
+  const aiCatalog = buildAi1000GlobalProducts();
+  const combined = [...realAndSeller, ...aiCatalog];
+
+  if (combined.length > 0) {
+    const q = (currentQuery || '').toLowerCase();
+    const cat = (currentCategory || '').toLowerCase();
+    const filtered = combined.filter(p =>
+      (!q || p.title.toLowerCase().includes(q) || p.origin.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)) &&
+      (!cat || p.category.toLowerCase() === cat)
+    );
+
+    const pageSize = 24;
+    if (reset) currentPage = 1;
+    const start = (currentPage - 1) * pageSize;
+    const slice = filtered.slice(start, start + pageSize);
+    hasMore = (start + pageSize) < filtered.length;
+    if (reset) allLoadedProducts = [...slice];
+    else allLoadedProducts = [...allLoadedProducts, ...slice];
+
+    const grid = document.getElementById('product-grid');
+    const html = slice.map(item => {
+      const safeJson = JSON.stringify(item).replace(/'/g, "&apos;");
+      const tagHtml = item.tag ? '<span style="position:absolute;top:8px;right:8px;z-index:5;padding:3px 8px;border-radius:999px;background:linear-gradient(135deg,#3E140F 0%,#6E231A 100%);color:#FDE047;font-size:9px;font-weight:800;">' + item.tag + '</span>' : '';
+      return '<div class="pin-card">' +
+        '<div class="pin-img-box" style="position:relative;cursor:pointer;" onclick=\'openProductPage(' + safeJson + ')\'>' + tagHtml + '<img class="pin-img" src="' + item.image + '" alt="' + item.title + '" /></div>' +
+        '<div class="pin-meta"><div class="pin-origin">' + item.origin + '</div><div class="pin-title">' + item.title + '</div><div class="pin-bottom-row"><span class="pin-price">' + item.price + '</span><button class="cart-icon-btn" onclick=\'addToCart(' + safeJson + ', this)\'>' + CART_ICON_SVG + '</button></div></div>' +
+      '</div>';
+    }).join('');
+
+    if (grid) {
+      if (reset) grid.innerHTML = html || '<p style="color:#686B78;font-size:13px;padding:12px;">No matching products found.</p>';
+      else grid.insertAdjacentHTML('beforeend', html);
+    }
+    const loader = document.getElementById('scroll-loader');
+    if (loader) loader.textContent = hasMore ? '' : 'All ' + filtered.length + ' marketplace drops loaded.';
+    return;
+  }
+
+  return prevLoadMarketplaceFinal(reset);
+};
