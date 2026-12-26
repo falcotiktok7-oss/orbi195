@@ -3103,15 +3103,21 @@ async function triggerZexaqAppInstall() {
     deferredZexaqPrompt = null;
     return;
   }
-  const pill = document.getElementById('zexaq-24h-app-pill');
-  if (pill) {
-    const textCol = pill.children[1];
-    if (textCol && textCol.children[1]) {
-      textCol.children[1].textContent = 'Tap ⋮ (Top-Right) → "Install app"';
-      textCol.children[1].style.color = '#FDE047';
+  // If browser hasn't fired prompt yet, wait 600ms & retry or show Play Store / App Store style sheet
+  const btn = document.querySelector('#zexaq-24h-app-pill button');
+  if (btn) btn.textContent = 'Opening...';
+  setTimeout(async () => {
+    if (deferredZexaqPrompt) {
+      deferredZexaqPrompt.prompt();
+      const choice = await deferredZexaqPrompt.userChoice;
+      if (choice && choice.outcome === 'accepted') dismissZexaq24hPill();
+      deferredZexaqPrompt = null;
+    } else if (btn) {
+      btn.textContent = 'Install';
     }
-  }
+  }, 600);
 }
+
 
 (function init24HourAppPill() {
   if (window.matchMedia('(display-mode: standalone)').matches) return;
