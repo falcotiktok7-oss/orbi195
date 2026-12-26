@@ -66,6 +66,21 @@
 
   <!-- FROSTED GLASS HEADER WITH LIVE ANIMATED ZEXAQ LOGO -->
   <header>
+      <!-- AMAZON-STYLE TOP SMART APP DOWNLOAD BANNER -->
+  <div id="zexaq-app-banner" class="zexaq-smart-app-bar">
+    <button type="button" class="app-bar-close" onclick="dismissZexaqAppBanner()" aria-label="Close">✕</button>
+    <div class="app-bar-icon">
+      <svg width="22" height="22" viewBox="0 0 36 36" fill="none">
+        <path d="M7 9H29L13 27H29" stroke="#FDE047" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:12px;font-weight:800;color:#FFFFFF;line-height:1.2;">Fast. Luxury. Borderless.</div>
+      <div style="font-size:10.5px;color:rgba(255,255,255,0.78);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Install free ZEXAQ App on your phone</div>
+    </div>
+    <button type="button" id="zexaq-app-install-btn" class="app-bar-cta" onclick="triggerZexaqAppInstall()">Install</button>
+  </div>
+    
     <div class="brand-lockup" onclick="switchTab('home')">
       <div class="zexaq-luxury-brand">
         <svg class="zexaq-clean-wordmark" width="132" height="18" viewBox="0 0 360 46" fill="none" aria-label="ZEXAQ">
