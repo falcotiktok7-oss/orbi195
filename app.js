@@ -2959,7 +2959,7 @@ selectStoreCurrency = function(code) {
 
 window.addEventListener('DOMContentLoaded', applyCountrySpecificCategories);
 
-/* === REAL VPN / IP / VERCEL EDGE COUNTRY DETECTOR (RESTORES NL/IN LIVE BADGE, AUTO-CURRENCY & TOP DEALS) === */
+/* === CLEAN SINGLE VPN / IP COUNTRY DETECTOR (ZERO DUPLICATES) === */
 const COUNTRY_TO_CURRENCY_MAP = {
   IN: 'INR', US: 'USD', NL: 'EUR', DE: 'EUR', FR: 'EUR', IT: 'EUR', ES: 'EUR', BE: 'EUR', AT: 'EUR', IE: 'EUR',
   GB: 'GBP', AE: 'AED', SA: 'SAR', QA: 'QAR', KW: 'KWD', OM: 'OMR', BH: 'BHD',
@@ -2971,102 +2971,26 @@ const COUNTRY_TO_CURRENCY_MAP = {
 let detectedLiveCountryCode = '';
 let detectedLiveCountryName = '';
 
+function syncLiveBannerWithCountry() {
+  if (!detectedLiveCountryName) return;
+  const tagEl = document.getElementById('top-deals-country-tag');
+  const subEl = document.getElementById('top-deals-sub');
+  if (tagEl) tagEl.textContent = detectedLiveCountryName.toUpperCase() + ' TOP DEALS';
+  if (subEl) subEl.textContent = 'Up to 40% OFF • Express Dispatch to ' + detectedLiveCountryName;
+}
+
+const cleanApplyCats = applyCountrySpecificCategories;
+applyCountrySpecificCategories = function() {
+  cleanApplyCats();
+  syncLiveBannerWithCountry();
+};
+
 async function detectRealVpnOrUserCountry() {
   let code = '';
   let name = '';
 
-  // 1. Check Vercel Edge Geo via /api/mart first
   try {
-    const res = await fetch('/api/mart?page=1');
-    if (res.ok) {
-      const d = await res.json();
-      if (d && d.country) code = String(d.country).toUpperCase().trim();
-    }
-  } catch (e) {}
-
-  // 2. Check Live IP Geolocation (Works instantly with VPN like Netherlands NL, US, AE, etc.)
-  if (!code || code === 'XX') {
-    try {
-      const ipHost = 'https://' + 'ipwho.is';
-      const r = await fetch(ipHost + '/');
-      const j = await r.json();
-      if (j && j.country_code) {
-        code = String(j.country_code).toUpperCase().trim();
-        name = j.country || '';
-      }
-    } catch (e) {}
-  }
-
-  if (!code) code = 'IN';
-  if (!name) {
-    try {
-      name = new Intl.DisplayNames(['en'], { type: 'region' }).of(code) || code;
-    } catch (e) {
-      name = code;
-    }
-  }
-
-  detectedLiveCountryCode = code;
-  detectedLiveCountryName = name;
-
-  // Update "NL • LIVE" or "IN • LIVE" Badge on Home Screen
-  const badge = document.getElementById('region-badge');
-  if (badge) badge.textContent = code + ' • LIVE';
-
-  // Auto-select Currency if user hasn't manually overridden it in this session
-  const manualLocked = sessionStorage.getItem('zexaq_manual_curr_session');
-  const mappedCurr = COUNTRY_TO_CURRENCY_MAP[code] || 'USD';
-  if (!manualLocked && mappedCurr) {
-    currentCurrency = mappedCurr;
-    localStorage.setItem('zexaq_selected_currency', mappedCurr);
-    const cObj = typeof getActiveCurrencyObj === 'function' ? getActiveCurrencyObj() : { code: mappedCurr, symbol: '' };
-    const pill = document.getElementById('currency-pill-text');
-    if (pill) pill.textContent = cObj.code + ' ' + cObj.symbol;
-  }
-
-  // Update Top Deals Banner & Country Categories with Real Detected Country Name (e.g. NETHERLANDS TOP DEALS)
-  const tagEl = document.getElementById('top-deals-country-tag');
-  const subEl = document.getElementById('top-deals-sub');
-  if (tagEl) tagEl.textContent = name.toUpperCase() + ' TOP DEALS';
-  if (subEl) subEl.textContent = 'Up to 40% OFF • Express Dispatch to ' + name;
-
-  if (typeof applyCountrySpecificCategories === 'function') {
-    applyCountrySpecificCategories();
-    if (tagEl) tagEl.textContent = name.toUpperCase() + ' TOP DEALS';
-    if (subEl) subEl.textContent = 'Up to 40% OFF • Express Dispatch to ' + name;
-  }
-
-  if (typeof loadProducts === 'function') loadProducts(true);
-  if (typeof renderCart === 'function') renderCart();
-}
-
-// Mark manual currency selection for current session so user choice stays respected
-const prevSelectCurrForVpn = selectStoreCurrency;
-selectStoreCurrency = function(code) {
-  sessionStorage.setItem('zexaq_manual_curr_session', '1');
-  prevSelectCurrForVpn(code);
-};
-
-// Keep badge "NL • LIVE" / "IN • LIVE" visible after loadProducts runs
-const prevLoadProdWithBadge = loadProducts;
-loadProducts = async function(reset = true) {
-  await prevLoadProdWithBadge(reset);
-  if (detectedLiveCountryCode) {
-    const badge = document.getElementById('region-badge');
-    if (badge) badge.textContent = detectedLiveCountryCode + ' • LIVE';
-  }
-};
-
-window.addEventListener('DOMContentLoaded', detectRealVpnOrUserCountry);
-
-/* === DIRECT VPN IP COUNTRY OVERRIDE (UPDATES TOP DEALS TO LIVE VPN COUNTRY LIKE SINGAPORE / NETHERLANDS) === */
-detectRealVpnOrUserCountry = async function() {
-  let code = '';
-  let name = '';
-
-  try {
-    const cHost = 'https://' + 'api.country.is';
-    const r1 = await fetch(cHost);
+    const r1 = await fetch('https://country.is');
     if (r1.ok) {
       const d1 = await r1.json();
       if (d1 && d1.country) code = String(d1.country).toUpperCase().trim();
@@ -3075,8 +2999,7 @@ detectRealVpnOrUserCountry = async function() {
 
   if (!code) {
     try {
-      const ipHost = 'https://' + 'ipwho.is';
-      const r2 = await fetch(ipHost + '/');
+      const r2 = await fetch('https://ipwho.is');
       if (r2.ok) {
         const d2 = await r2.json();
         if (d2 && d2.country_code) {
@@ -3089,11 +3012,8 @@ detectRealVpnOrUserCountry = async function() {
 
   if (!code) code = 'IN';
   if (!name) {
-    try {
-      name = new Intl.DisplayNames(['en'], { type: 'region' }).of(code) || code;
-    } catch (e) {
-      name = code;
-    }
+    try { name = new Intl.DisplayNames(['en'], { type: 'region' }).of(code) || code; }
+    catch (e) { name = code; }
   }
 
   detectedLiveCountryCode = code;
@@ -3112,16 +3032,24 @@ detectRealVpnOrUserCountry = async function() {
     if (pill) pill.textContent = cObj.code + ' ' + cObj.symbol;
   }
 
-  if (typeof applyCountrySpecificCategories === 'function') {
-    applyCountrySpecificCategories();
-  }
-  const tagEl = document.getElementById('top-deals-country-tag');
-  const subEl = document.getElementById('top-deals-sub');
-  if (tagEl) tagEl.textContent = name.toUpperCase() + ' TOP DEALS';
-  if (subEl) subEl.textContent = 'Up to 40% OFF • Express Dispatch to ' + name;
-
+  applyCountrySpecificCategories();
   if (typeof loadProducts === 'function') loadProducts(true);
   if (typeof renderCart === 'function') renderCart();
+}
+
+const cleanSelectCurr = selectStoreCurrency;
+selectStoreCurrency = function(code) {
+  sessionStorage.setItem('zexaq_manual_curr_session', '1');
+  cleanSelectCurr(code);
+};
+
+const cleanLoadProd = loadProducts;
+loadProducts = async function(reset = true) {
+  await cleanLoadProd(reset);
+  if (detectedLiveCountryCode) {
+    const badge = document.getElementById('region-badge');
+    if (badge) badge.textContent = detectedLiveCountryCode + ' • LIVE';
+  }
 };
 
 detectRealVpnOrUserCountry();
