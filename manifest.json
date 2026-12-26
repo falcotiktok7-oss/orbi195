@@ -2,7 +2,7 @@
   "name": "ZEXAQ — Borderless Luxury Store",
   "short_name": "ZEXAQ",
   "description": "Factory-direct global luxury shopping with worldwide express delivery.",
-  "start_url": "/?source=pwa",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#07080B",
@@ -10,13 +10,13 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "https://flaticon.com",
+      "src": "https://dummyjson.com",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://flaticon.com",
+      "src": "https://dummyjson.com",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
