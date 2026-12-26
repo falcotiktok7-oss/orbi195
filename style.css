@@ -786,7 +786,8 @@ body.overlay-locked {
 /* Smooth Bottom-Sheet Slide Up & Slide Down for Support, Checkout & Profile Modals */
 #support-modal,
 #checkout-modal,
-#edit-profile-modal {
+#edit-profile-modal,
+#real-payment-modal {
   display: flex !important;
   opacity: 0;
   visibility: hidden;
@@ -796,6 +797,7 @@ body.overlay-locked {
 
 #support-modal.open,
 #checkout-modal.open,
+#real-payment-modal.open,
 #edit-profile-modal.open {
   opacity: 1;
   visibility: visible;
@@ -804,6 +806,7 @@ body.overlay-locked {
 
 #support-modal .bottom-sheet,
 #checkout-modal .bottom-sheet,
+#real-payment-modal .bottom-sheet,
 #edit-profile-modal .bottom-sheet {
   transform: translateY(105%);
   transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
@@ -812,6 +815,7 @@ body.overlay-locked {
 
 #support-modal.open .bottom-sheet,
 #checkout-modal.open .bottom-sheet,
+#real-payment-modal.open .bottom-sheet,
 #edit-profile-modal.open .bottom-sheet {
   transform: translateY(0%);
 }
