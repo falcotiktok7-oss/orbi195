@@ -3067,3 +3067,47 @@ loadProducts = async function(reset = true) {
 };
 
 detectRealVpnOrUserCountry();
+
+/* === 1-TAP DIRECT ZEXAQ APP INSTALL (PWA PROMPT + HOME SCREEN) === */
+let deferredZexaqPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredZexaqPrompt = e;
+  const btn = document.getElementById('zexaq-app-install-btn');
+  if (btn) btn.textContent = 'Install';
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredZexaqPrompt = null;
+  dismissZexaqAppBanner();
+});
+
+function dismissZexaqAppBanner() {
+  const bar = document.getElementById('zexaq-app-banner');
+  if (bar) bar.classList.add('hidden-bar');
+  sessionStorage.setItem('zexaq_app_bar_closed', '1');
+}
+
+async function triggerZexaqAppInstall() {
+  if (deferredZexaqPrompt) {
+    deferredZexaqPrompt.prompt();
+    const choice = await deferredZexaqPrompt.userChoice;
+    if (choice && choice.outcome === 'accepted') {
+      dismissZexaqAppBanner();
+    }
+    deferredZexaqPrompt = null;
+    return;
+  }
+  // Clean fallback instruction if opened in iOS Safari or in-app browser
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  alert(isIos
+    ? 'To install ZEXAQ App: Tap the Share icon at the bottom of Safari, then select "Add to Home Screen".'
+    : 'To install ZEXAQ App: Tap your browser menu (⋮) at top-right and select "Install app" or "Add to Home screen".');
+}
+
+// Hide top app bar if already running as installed standalone app or dismissed
+if (window.matchMedia('(display-mode: standalone)').matches || sessionStorage.getItem('zexaq_app_bar_closed') === '1') {
+  const bar = document.getElementById('zexaq-app-banner');
+  if (bar) bar.classList.add('hidden-bar');
+}
