@@ -3058,3 +3058,70 @@ loadProducts = async function(reset = true) {
 };
 
 window.addEventListener('DOMContentLoaded', detectRealVpnOrUserCountry);
+
+/* === DIRECT VPN IP COUNTRY OVERRIDE (UPDATES TOP DEALS TO LIVE VPN COUNTRY LIKE SINGAPORE / NETHERLANDS) === */
+detectRealVpnOrUserCountry = async function() {
+  let code = '';
+  let name = '';
+
+  try {
+    const cHost = 'https://' + 'api.country.is';
+    const r1 = await fetch(cHost);
+    if (r1.ok) {
+      const d1 = await r1.json();
+      if (d1 && d1.country) code = String(d1.country).toUpperCase().trim();
+    }
+  } catch (e) {}
+
+  if (!code) {
+    try {
+      const ipHost = 'https://' + 'ipwho.is';
+      const r2 = await fetch(ipHost + '/');
+      if (r2.ok) {
+        const d2 = await r2.json();
+        if (d2 && d2.country_code) {
+          code = String(d2.country_code).toUpperCase().trim();
+          name = d2.country || '';
+        }
+      }
+    } catch (e) {}
+  }
+
+  if (!code) code = 'IN';
+  if (!name) {
+    try {
+      name = new Intl.DisplayNames(['en'], { type: 'region' }).of(code) || code;
+    } catch (e) {
+      name = code;
+    }
+  }
+
+  detectedLiveCountryCode = code;
+  detectedLiveCountryName = name;
+
+  const badge = document.getElementById('region-badge');
+  if (badge) badge.textContent = code + ' • LIVE';
+
+  const manualLocked = sessionStorage.getItem('zexaq_manual_curr_session');
+  const mappedCurr = COUNTRY_TO_CURRENCY_MAP[code] || 'USD';
+  if (!manualLocked && mappedCurr) {
+    currentCurrency = mappedCurr;
+    localStorage.setItem('zexaq_selected_currency', mappedCurr);
+    const cObj = typeof getActiveCurrencyObj === 'function' ? getActiveCurrencyObj() : { code: mappedCurr, symbol: '' };
+    const pill = document.getElementById('currency-pill-text');
+    if (pill) pill.textContent = cObj.code + ' ' + cObj.symbol;
+  }
+
+  if (typeof applyCountrySpecificCategories === 'function') {
+    applyCountrySpecificCategories();
+  }
+  const tagEl = document.getElementById('top-deals-country-tag');
+  const subEl = document.getElementById('top-deals-sub');
+  if (tagEl) tagEl.textContent = name.toUpperCase() + ' TOP DEALS';
+  if (subEl) subEl.textContent = 'Up to 40% OFF • Express Dispatch to ' + name;
+
+  if (typeof loadProducts === 'function') loadProducts(true);
+  if (typeof renderCart === 'function') renderCart();
+};
+
+detectRealVpnOrUserCountry();
