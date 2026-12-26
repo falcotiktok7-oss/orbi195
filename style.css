@@ -1131,3 +1131,23 @@ h1, h2, h3,
   font-weight: 800;
   cursor: pointer;
 }
+
+/* Country-Aware Top Deals Glass Banner in Explore Collections */
+.top-deals-glass-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 16px;
+  border-radius: 22px;
+  margin-bottom: 14px;
+  background: linear-gradient(135deg, #2B0D09 0%, #5C1D16 58%, #3E140F 100%);
+  border: 1px solid rgba(253, 224, 71, 0.38);
+  box-shadow: 0 12px 28px rgba(62, 20, 15, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.top-deals-glass-banner:active {
+  transform: scale(0.98);
+}
