@@ -1,9 +1,19 @@
 {
-  "name": "VEXA Global Store",
-  "short_name": "VEXA",
-  "start_url": "/",
+  "name": "ZEXAQ — Borderless Luxury Store",
+  "short_name": "ZEXAQ",
+  "description": "Factory-direct global luxury shopping with worldwide express delivery.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#0D0E12",
-  "theme_color": "#0D0E12",
-  "orientation": "portrait"
+  "background_color": "#07080B",
+  "theme_color": "#3E140F",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231E0A07'/%3E%3Crect x='14' y='14' width='484' height='484' rx='100' fill='none' stroke='%23F59E0B' stroke-width='14'/%3E%3Cpath d='M132 146H380L192 366H380' fill='none' stroke='%23FDE047' stroke-width='52' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
