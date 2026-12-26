@@ -1066,20 +1066,84 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   e.stopImmediatePropagation();
 
-  const titleEl = card.querySelector('.pin-title');
-  const label = titleEl ? titleEl.textContent.trim() : '';
-  const map = {
-    'Smartphones': 'smartphones',
-    'Laptops': 'laptops',
-    'Luxury Watches': 'mens-watches',
-    'Designer Bags': 'womens-bags',
-    'Sneakers & Shoes': 'mens-shoes',
-    'Sunglasses': 'sunglasses',
-    'Fragrances': 'fragrances',
-    'Home Decor': 'home-decoration'
-  };
-  if (map[label]) filterCategory(map[label], label);
+  const catsCsv = card.dataset.cats || '';
+  const label = card.dataset.label || card.querySelector('.pin-title')?.textContent.trim() || '';
+  if (catsCsv) filterMultiCategoryInExplore(catsCsv, label);
 }, true);
+
+async function filterMultiCategoryInExplore(catsCsv, label) {
+  const tab = document.getElementById('tab-categories');
+  if (!tab) return;
+
+  const h2 = tab.querySelector('h2');
+  const btn = tab.querySelector('.section-header button');
+  const catGrid = tab.querySelector('.cat-grid');
+
+  if (h2) h2.textContent = label;
+  if (btn) {
+    btn.textContent = '← All Collections';
+    btn.style.display = 'inline-flex';
+    btn.style.color = '#3E140F';
+    btn.onclick = resetExploreCollections;
+  }
+  if (catGrid) catGrid.style.display = 'none';
+
+  let prodGrid = document.getElementById('category-product-grid');
+  if (!prodGrid) {
+    prodGrid = document.createElement('div');
+    prodGrid.id = 'category-product-grid';
+    prodGrid.className = 'pinterest-masonry';
+    tab.appendChild(prodGrid);
+  }
+
+  prodGrid.style.display = 'block';
+  prodGrid.innerHTML = [210, 165, 220, 180].map(h =>
+    '<div class="skeleton-card"><div class="skeleton-box" style="height:' + h + 'px;width:100%;"></div><div class="sk-meta"><div class="skeleton-box sk-line short"></div><div class="skeleton-box sk-line title"></div><div class="skeleton-box sk-line price"></div></div></div>'
+  ).join('');
+
+  try {
+    const cats = catsCsv.split(',').map(s => s.trim()).filter(Boolean);
+    const apiHost = 'https://' + 'dummyjson.com';
+    const results = await Promise.all(
+      cats.map(c => fetch(apiHost + '/products/category/' + encodeURIComponent(c) + '?limit=20').then(r => r.json()).catch(() => ({ products: [] })))
+    );
+    const merged = results.flatMap(r => r.products || []);
+
+    const mapped = merged.map(item => ({
+      id: 'live-' + item.id,
+      origin: (item.brand ? item.brand.toUpperCase() : 'ZEXAQ DIRECT') + ' • ' + item.category.toUpperCase(),
+      category: item.category.toLowerCase(),
+      title: item.title,
+      description: item.description || '',
+      rating: item.rating || 4.8,
+      usdPrice: Number(item.price),
+      price: formatPrice(Number(item.price)),
+      image: item.images && item.images.length > 0 ? item.images[0] : item.thumbnail,
+      images: item.images && item.images.length > 0 ? item.images : [item.thumbnail]
+    }));
+
+    allLoadedProducts = [...allLoadedProducts, ...mapped];
+
+    prodGrid.innerHTML = mapped.map((item, idx) => {
+      const safeJson = JSON.stringify(item).replace(/'/g, "&apos;");
+      return '<div class="pin-card" style="animation-delay:' + Math.min(idx * 35, 350) + 'ms">' +
+        '<div class="pin-img-box" style="position:relative;cursor:pointer;" onclick=\'openProductPage(' + safeJson + ')\'>' +
+          '<img class="pin-img" src="' + item.image + '" alt="' + item.title + '" decoding="async" />' +
+        '</div>' +
+        '<div class="pin-meta">' +
+          '<div class="pin-origin">' + item.origin + '</div>' +
+          '<div class="pin-title">' + item.title + '</div>' +
+          '<div class="pin-bottom-row">' +
+            '<span class="pin-price">' + item.price + '</span>' +
+            '<button class="cart-icon-btn" aria-label="Add to Cart" onclick=\'addToCart(' + safeJson + ', this)\'>' + CART_ICON_SVG + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  } catch (e) {
+    prodGrid.innerHTML = '<p style="color:#686B78;font-size:13px;">Could not load category.</p>';
+  }
+}
 
 const homeSecHeader = document.querySelector('#tab-home .section-header');
 if (homeSecHeader) {
