@@ -2491,85 +2491,55 @@ document.getElementById('edit-profile-form').onsubmit = function(e) {
 };
 
 
-/* === CLEAN FINAL: 7-FIELD GPS + IP AUTO-FILL === */
-window.fillAddressFromCurrentLocation = async function() {
+/* === PURE HIGH-ACCURACY GPS EXACT ADDRESS (ROAD/GALI, MOHALLA, CITY, DISTRICT, STATE, PIN) === */
+window.fillAddressFromCurrentLocation = function() {
   const btn = document.getElementById('detect-gps-btn');
   const origHtml = btn ? btn.innerHTML : '';
-  if (btn) btn.textContent = 'Locating...';
+  if (btn) btn.textContent = 'Locking GPS...';
 
-  const fill7 = (d) => {
-    const fields = {
-      'addr-street': d.street,
-      'addr-city': d.city,
-      'addr-area': d.area,
-      'addr-district': d.district,
-      'addr-state': d.state,
-      'addr-zip': d.zip,
-      'addr-country': d.country
-    };
-    Object.keys(fields).forEach(id => {
-      const el = document.getElementById(id);
-      if (el && fields[id]) el.value = fields[id];
-    });
-    if (btn) btn.textContent = '✓ Location Filled';
-    setTimeout(() => { if (btn) btn.innerHTML = origHtml; }, 2200);
-  };
-
-  const ipBackup = async () => {
-    try {
-      const r = await fetch('https://ipwho.is');
-      const j = await r.json();
-      if (j && j.success !== false) {
-        fill7({
-          street: j.city || '',
-          city: j.city || '',
-          area: j.region || '',
-          district: j.city || '',
-          state: j.region || '',
-          zip: j.postal || '',
-          country: j.country || 'India'
-        });
-        return;
-      }
-    } catch (e) {}
+  if (!navigator.geolocation) {
     if (btn) btn.innerHTML = origHtml;
-  };
-
-  if (!navigator.geolocation) { await ipBackup(); return; }
+    return;
+  }
 
   navigator.geolocation.getCurrentPosition(async (pos) => {
     const lat = pos.coords.latitude;
     const lon = pos.coords.longitude;
     try {
-      const bRes = await fetch('https://bigdatacloud.net' + lat + '&longitude=' + lon + '&localityLanguage=en');
-      const bData = await bRes.json();
-      let pProps = {};
-      try {
-        const pRes = await fetch('https://komoot.io' + lat + '&lon=' + lon);
-        const pJson = await pRes.json();
-        pProps = (pJson.features && pJson.features[0] && pJson.features[0].properties) || {};
-      } catch (pe) {}
+      const osmHost = 'https://' + 'nominatim.openstreetmap.org';
+      const url = osmHost + '/reverse?format=jsonv2&lat=' + lat + '&lon=' + lon + '&zoom=18&addressdetails=1';
+      const res = await fetch(url, { headers: { 'Accept-Language': 'en' } });
+      const data = await res.json();
+      const a = data.address || {};
 
-      const adminList = (bData.localityInfo && bData.localityInfo.administrative) || [];
-      const distObj = adminList.find(x => (x.description || '').toLowerCase().includes('district')) || adminList[2] || {};
+      const streetVal = [a.house_number, a.building, a.road || a.pedestrian || a.footway || a.path].filter(Boolean).join(', ') || (data.name || '');
+      const areaVal = a.neighbourhood || a.suburb || a.quarter || a.residential || a.hamlet || a.village || '';
+      const cityVal = a.town || a.city || a.municipality || a.village || '';
+      const distVal = (a.state_district || a.county || '').replace(/\s*district$/i, '').trim();
+      const stateVal = a.state || '';
+      const zipVal = a.postcode || '';
+      const countryVal = a.country || 'India';
 
-      const streetVal = [pProps.housenumber, pProps.name !== pProps.city ? pProps.name : '', pProps.street].filter(Boolean).join(', ') || pProps.street || bData.locality || '';
-      const areaVal = pProps.district || pProps.suburb || pProps.locality || bData.locality || '';
-      const cityVal = pProps.city || pProps.town || bData.city || bData.locality || '';
-      const distVal = (pProps.county || distObj.name || cityVal || '').replace(/\s*district$/i, '').trim();
-      const stateVal = pProps.state || bData.principalSubdivision || '';
-      const zipVal = pProps.postcode || bData.postcode || '';
-      const countryVal = pProps.country || bData.countryName || 'India';
+      if (document.getElementById('addr-street')) document.getElementById('addr-street').value = streetVal || areaVal;
+      if (document.getElementById('addr-city')) document.getElementById('addr-city').value = cityVal;
+      if (document.getElementById('addr-area')) document.getElementById('addr-area').value = areaVal;
+      if (document.getElementById('addr-district')) document.getElementById('addr-district').value = distVal || cityVal;
+      if (document.getElementById('addr-state')) document.getElementById('addr-state').value = stateVal;
+      if (document.getElementById('addr-zip')) document.getElementById('addr-zip').value = zipVal;
+      if (document.getElementById('addr-country')) document.getElementById('addr-country').value = countryVal;
 
-      fill7({ street: streetVal, city: cityVal, area: areaVal, district: distVal, state: stateVal, zip: zipVal, country: countryVal });
-    } catch (e) {
-      await ipBackup();
+      if (btn) btn.textContent = '✓ GPS Exact Filled';
+      setTimeout(() => { if (btn) btn.innerHTML = origHtml; }, 2200);
+    } catch (err) {
+      if (btn) btn.innerHTML = origHtml;
     }
-  }, async () => {
-    await ipBackup();
-  }, { enableHighAccuracy: true, timeout: 6000, maximumAge: 0 });
+  }, (err) => {
+    if (btn) {
+      btn.textContent = 'Enable Phone GPS';
+      setTimeout(() => { btn.innerHTML = origHtml; }, 2400);
+    }
+  }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
 };
-
 
 // Combine all 7 fields into full structured delivery address when Confirm Order is clicked
 document.getElementById('checkout-form').addEventListener('submit', function() {
