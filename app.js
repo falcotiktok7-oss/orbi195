@@ -2770,3 +2770,191 @@ function finalizePaidOrder() {
     } catch (e) {}
   });
 })();
+
+/* === COUNTRY-SPECIFIC CATEGORIES & LIVE TOP DEALS ENGINE === */
+const COUNTRY_CATEGORY_PROFILES = {
+  IN: {
+    countryName: 'India',
+    dealSub: 'Up to 40% OFF • Express Dispatch Across India',
+    order: ['smartphones,laptops,mobile-accessories', 'mens-watches,womens-watches', 'mens-shoes,womens-shoes', 'beauty,skin-care', 'mens-shirts', 'womens-bags', 'womens-jewellery', 'fragrances', 'sunglasses', 'womens-dresses,tops', 'home-decoration,furniture', 'sports-accessories'],
+    localNames: {
+      'smartphones,laptops,mobile-accessories': 'Smart Tech & Gadgets',
+      'beauty,skin-care': 'Skincare & Glow'
+    }
+  },
+  AE: {
+    countryName: 'UAE & Middle East',
+    dealSub: 'VIP Luxury Drops • Fast Air-Express to Dubai & GCC',
+    order: ['fragrances', 'womens-jewellery', 'mens-watches,womens-watches', 'womens-bags', 'smartphones,laptops,mobile-accessories', 'sunglasses', 'mens-shoes,womens-shoes', 'womens-dresses,tops', 'mens-shirts', 'beauty,skin-care', 'home-decoration,furniture', 'sports-accessories'],
+    localNames: {
+      'fragrances': 'Oud & Luxury Perfumes',
+      'womens-jewellery': '18K Gold & Fine Jewelry'
+    }
+  },
+  US: {
+    countryName: 'United States',
+    dealSub: 'Factory-Direct Prices • Priority Express to USA',
+    order: ['smartphones,laptops,mobile-accessories', 'mens-shoes,womens-shoes', 'sports-accessories', 'home-decoration,furniture', 'mens-watches,womens-watches', 'sunglasses', 'womens-bags', 'mens-shirts', 'womens-dresses,tops', 'fragrances', 'beauty,skin-care', 'womens-jewellery'],
+    localNames: {
+      'mens-shoes,womens-shoes': 'Streetwear & Sneakers',
+      'sports-accessories': 'Pro Fitness & Gear'
+    }
+  },
+  EU: {
+    countryName: 'UK & Europe',
+    dealSub: 'Duty-Cleared Luxury • Fast Delivery Across Europe',
+    order: ['womens-bags', 'mens-watches,womens-watches', 'womens-dresses,tops', 'mens-shirts', 'sunglasses', 'fragrances', 'mens-shoes,womens-shoes', 'home-decoration,furniture', 'smartphones,laptops,mobile-accessories', 'beauty,skin-care', 'womens-jewellery', 'sports-accessories'],
+    localNames: {
+      'womens-bags': 'Designer Atelier Bags',
+      'home-decoration,furniture': 'Architectural Interior'
+    }
+  }
+};
+
+function getDetectedUserCountryProfile() {
+  const curr = (typeof currentCurrency === 'string' && currentCurrency) || localStorage.getItem('zexaq_selected_currency') || '';
+  if (curr === 'INR' || curr === 'NPR' || curr === 'BDT' || curr === 'LKR') return COUNTRY_CATEGORY_PROFILES.IN;
+  if (curr === 'AED' || curr === 'SAR' || curr === 'QAR' || curr === 'KWD' || curr === 'OMR' || curr === 'BHD') return COUNTRY_CATEGORY_PROFILES.AE;
+  if (curr === 'EUR' || curr === 'GBP' || curr === 'CHF' || curr === 'SEK' || curr === 'NOK') return COUNTRY_CATEGORY_PROFILES.EU;
+  if (curr === 'USD' || curr === 'CAD' || curr === 'AUD') return COUNTRY_CATEGORY_PROFILES.US;
+
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    if (tz.includes('Calcutta') || tz.includes('Kolkata')) return COUNTRY_CATEGORY_PROFILES.IN;
+    if (tz.includes('Dubai') || tz.includes('Riyadh') || tz.includes('Qatar')) return COUNTRY_CATEGORY_PROFILES.AE;
+    if (tz.startsWith('Europe/')) return COUNTRY_CATEGORY_PROFILES.EU;
+  } catch (e) {}
+  return COUNTRY_CATEGORY_PROFILES.IN;
+}
+
+function applyCountrySpecificCategories() {
+  const prof = getDetectedUserCountryProfile();
+  const tagEl = document.getElementById('top-deals-country-tag');
+  const subEl = document.getElementById('top-deals-sub');
+  if (tagEl) tagEl.textContent = prof.countryName.toUpperCase() + ' TOP DEALS';
+  if (subEl) subEl.textContent = prof.dealSub;
+
+  const grid = document.getElementById('explore-cat-grid');
+  if (!grid) return;
+  const cards = Array.from(grid.querySelectorAll('.cat-card[data-cats]'));
+  cards.forEach(card => {
+    const key = card.dataset.cats;
+    if (prof.localNames && prof.localNames[key]) {
+      const titleEl = card.querySelector('.pin-title');
+      if (titleEl) titleEl.textContent = prof.localNames[key];
+      card.dataset.label = prof.localNames[key];
+    }
+  });
+
+  cards.sort((a, b) => {
+    const ia = prof.order.indexOf(a.dataset.cats);
+    const ib = prof.order.indexOf(b.dataset.cats);
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+  });
+  cards.forEach(c => grid.appendChild(c));
+}
+
+window.openCountryTopDeals = async function() {
+  const prof = getDetectedUserCountryProfile();
+  const tab = document.getElementById('tab-categories');
+  if (!tab) return;
+
+  const h2 = tab.querySelector('h2');
+  const btn = tab.querySelector('.section-header button');
+  const catGrid = tab.querySelector('.cat-grid');
+  const dealBanner = document.getElementById('explore-top-deals-card');
+
+  if (h2) h2.textContent = prof.countryName + ' Top Deals';
+  if (btn) {
+    btn.textContent = '← All Collections';
+    btn.style.display = 'inline-flex';
+    btn.style.color = '#3E140F';
+    btn.onclick = resetExploreCollections;
+  }
+  if (catGrid) catGrid.style.display = 'none';
+  if (dealBanner) dealBanner.style.display = 'none';
+
+  let prodGrid = document.getElementById('category-product-grid');
+  if (!prodGrid) {
+    prodGrid = document.createElement('div');
+    prodGrid.id = 'category-product-grid';
+    prodGrid.className = 'pinterest-masonry';
+    tab.appendChild(prodGrid);
+  }
+  prodGrid.style.display = 'block';
+  prodGrid.innerHTML = [210, 165, 220, 180].map(h =>
+    '<div class="skeleton-card"><div class="skeleton-box" style="height:' + h + 'px;width:100%;"></div><div class="sk-meta"><div class="skeleton-box sk-line short"></div><div class="skeleton-box sk-line title"></div><div class="skeleton-box sk-line price"></div></div></div>'
+  ).join('');
+
+  try {
+    const apiHost = 'https://' + 'dummyjson.com';
+    const res = await fetch(apiHost + '/products?limit=40&skip=0');
+    const raw = await res.json();
+    const blocked = ['groceries', 'kitchen-accessories'];
+    const topDeals = (raw.products || [])
+      .filter(p => !blocked.includes((p.category || '').toLowerCase()) && (p.discountPercentage || 0) >= 10)
+      .sort((a, b) => (b.discountPercentage || 0) - (a.discountPercentage || 0))
+      .slice(0, 20)
+      .map(item => {
+        const disc = Math.round(item.discountPercentage || 20);
+        const origUsd = Number(item.price) / (1 - disc / 100);
+        return {
+          id: 'deal-' + item.id,
+          origin: prof.countryName.toUpperCase() + ' DEAL • ' + item.category.toUpperCase(),
+          category: item.category.toLowerCase(),
+          title: item.title,
+          description: item.description || '',
+          rating: item.rating || 4.9,
+          tag: disc + '% OFF',
+          usdPrice: Number(item.price),
+          price: formatPrice(Number(item.price)),
+          comparePrice: formatPrice(origUsd),
+          image: item.images && item.images.length > 0 ? item.images[0] : item.thumbnail,
+          images: item.images && item.images.length > 0 ? item.images : [item.thumbnail]
+        };
+      });
+
+    allLoadedProducts = [...allLoadedProducts, ...topDeals];
+    prodGrid.innerHTML = topDeals.map(item => {
+      const safeJson = JSON.stringify(item).replace(/'/g, "&apos;");
+      return '<div class="pin-card">' +
+        '<div class="pin-img-box" style="position:relative;cursor:pointer;" onclick=\'openProductPage(' + safeJson + ')\'>' +
+          '<span style="position:absolute;top:8px;right:8px;z-index:5;padding:3px 8px;border-radius:999px;background:linear-gradient(135deg,#3E140F 0%,#6E231A 100%);color:#FDE047;font-size:9px;font-weight:800;">' + item.tag + '</span>' +
+          '<img class="pin-img" src="' + item.image + '" alt="' + item.title + '" />' +
+        '</div>' +
+        '<div class="pin-meta">' +
+          '<div class="pin-origin">' + item.origin + '</div>' +
+          '<div class="pin-title">' + item.title + '</div>' +
+          '<div class="pin-bottom-row">' +
+            '<div><span class="pin-price">' + item.price + '</span><span class="pin-compare-price">' + item.comparePrice + '</span></div>' +
+            '<button class="cart-icon-btn" onclick=\'addToCart(' + safeJson + ', this)\'>' + CART_ICON_SVG + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  } catch (e) {}
+};
+
+// Hide Top Deals card when opening any category & restore it on All Collections
+const baseFilterMultiExplore = filterMultiCategoryInExplore;
+filterMultiCategoryInExplore = async function(catsCsv, label) {
+  const dealBanner = document.getElementById('explore-top-deals-card');
+  if (dealBanner) dealBanner.style.display = 'none';
+  return baseFilterMultiExplore(catsCsv, label);
+};
+
+const baseResetExplore = resetExploreCollections;
+resetExploreCollections = function() {
+  baseResetExplore();
+  const dealBanner = document.getElementById('explore-top-deals-card');
+  if (dealBanner) dealBanner.style.display = 'flex';
+  applyCountrySpecificCategories();
+};
+
+const baseSelectStoreCurrency = selectStoreCurrency;
+selectStoreCurrency = function(code) {
+  baseSelectStoreCurrency(code);
+  applyCountrySpecificCategories();
+};
+
+window.addEventListener('DOMContentLoaded', applyCountrySpecificCategories);
