@@ -59,13 +59,24 @@ function loadScriptOnce(src) {
   };
 
   window.triggerRealFirebasePhoneOtp = async function(fullPhoneWithCode) {
-    if (!firebaseRecaptchaVerifier) {
-      firebaseRecaptchaVerifier = new firebase.auth.RecaptchaVerifier('firebase-recaptcha-box', {
-        size: 'invisible'
-      });
+    try {
+      if (!firebaseRecaptchaVerifier) {
+        firebaseRecaptchaVerifier = new firebase.auth.RecaptchaVerifier('firebase-recaptcha-box', {
+          size: 'invisible'
+        });
+      }
+      firebaseSmsConfirmation = await auth.signInWithPhoneNumber(fullPhoneWithCode, firebaseRecaptchaVerifier);
+      return true;
+    } catch (err) {
+      alert(
+        'EXACT FIREBASE DIAGNOSTIC:\n' +
+        'Error Code: ' + (err.code || 'none') + '\n' +
+        'Message: ' + (err.message || err) + '\n' +
+        'Key Used: ' + ZEXAQ_FIREBASE_CONFIG.apiKey + '\n' +
+        'Domain: ' + ZEXAQ_FIREBASE_CONFIG.authDomain
+      );
+      throw err;
     }
-    firebaseSmsConfirmation = await auth.signInWithPhoneNumber(fullPhoneWithCode, firebaseRecaptchaVerifier);
-    return true;
   };
 
   window.verifyRealFirebasePhoneOtp = async function(sixDigitCode) {
