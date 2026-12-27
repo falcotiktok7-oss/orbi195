@@ -11,12 +11,15 @@
 </head>
 <body>
 
-  <!-- HIGH-SECURITY VAULT LOCK SCREEN (TRUSTED 1-TAP + NEW MOBILE 2FA + SMS FORGOT PIN) -->
+  <!-- HIGH-SECURITY VAULT LOCK SCREEN (TRUSTED 1-TAP + NEW MOBILE 2FA + GMAIL OTP RESET) -->
   <div id="pin-gate">
     <div class="pin-box">
       <span class="pill">ZEXAQ COMMAND VAULT</span>
       <h2 class="pin-heading">Owner Verification</h2>
       <p id="vault-gate-sub" class="pin-sub">Unlock via Fingerprint, Face ID, or Secret PIN</p>
+
+      <!-- Invisible Anti-Bot Honeypot Trap -->
+      <input type="text" id="bot-trap-field" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;height:0;width:0;" />
 
       <!-- Step 1: Trusted Device Direct Unlock -->
       <div id="step1-unlock-area">
@@ -50,17 +53,16 @@
       <div id="pin-err" class="pin-error">Access Denied • Invalid Verification</div>
 
       <button type="button" id="open-forgot-pin-btn" style="background:none;border:none;color:#FDE047;font-size:11.5px;font-weight:700;margin-top:10px;text-decoration:underline;cursor:pointer;">
-        Forgot Secret PIN? (SMS OTP Reset)
+        Forgot Secret PIN? (Gmail OTP Reset)
       </button>
 
-      <!-- Forgot PIN Recovery Box (Strictly Registered Mobile SMS OTP Only) -->
+      <!-- Forgot PIN Recovery Box (Strictly Registered Owner Gmail OTP Only) -->
       <div id="forgot-pin-box" style="display:none;margin-top:10px;padding:10px;border-radius:14px;background:rgba(255,255,255,0.08);border:1px solid rgba(253,224,71,0.3);">
-        <div style="font-size:11px;color:#FDE047;font-weight:800;margin-bottom:4px;">Select Registered Mobile for SMS OTP:</div>
-        <select id="forgot-phone-select" style="background:rgba(255,255,255,0.14);color:#FFF;border-color:rgba(255,255,255,0.2);font-size:12px;"></select>
-        <button type="button" id="forgot-send-sms-btn" class="btn-primary" style="margin-top:8px;">Send SMS OTP</button>
-        <input type="tel" id="forgot-sms-otp-inp" inputmode="numeric" maxlength="6" placeholder="Enter 6-Digit SMS OTP" class="pin-input" style="font-size:14px;letter-spacing:3px;" />
+        <div style="font-size:11px;color:#FDE047;font-weight:800;margin-bottom:4px;">OTP will be sent to Registered Owner Gmail</div>
+        <button type="button" id="forgot-send-sms-btn" class="btn-primary" style="margin-top:6px;">Send Gmail OTP</button>
+        <input type="tel" id="forgot-sms-otp-inp" inputmode="numeric" maxlength="6" placeholder="Enter 6-Digit Gmail OTP" class="pin-input" style="font-size:14px;letter-spacing:3px;" />
         <input type="password" id="forgot-new-pin" inputmode="numeric" maxlength="8" placeholder="Set New Secret PIN (4–8 digits)" class="pin-input" style="font-size:14px;letter-spacing:3px;" />
-        <button type="button" id="submit-forgot-pin-btn" class="btn-gold" style="margin-top:8px;">Verify SMS OTP &amp; Reset PIN</button>
+        <button type="button" id="submit-forgot-pin-btn" class="btn-gold" style="margin-top:8px;">Verify Gmail OTP &amp; Reset PIN</button>
       </div>
     </div>
   </div>
@@ -177,7 +179,7 @@
     </section>
   </main>
 
-  <!-- TAB 4: OWNER SECURITY VAULT (MULTI-FINGERPRINT + MULTI-FACE + MULTI-MOBILE + AUTHENTICATOR + SMS PIN) -->
+  <!-- TAB 4: OWNER SECURITY VAULT -->
   <main id="admin-tab-security" class="admin-view">
     <section class="card ai-hero-card">
       <span class="pill ai-pill">MULTI-BIOMETRIC VAULT</span>
@@ -189,19 +191,17 @@
         <button type="button" id="register-face-btn" class="btn-gold">+ Add Face ID</button>
       </div>
 
-      <!-- Live Front Camera Auto-Green Face Capture Box -->
       <div id="face-reg-cam-box" style="display:none;margin-top:12px;padding:10px;border-radius:16px;background:rgba(0,0,0,0.35);border:1px solid rgba(253,224,71,0.35);text-align:center;">
         <video id="face-reg-video" autoplay playsinline muted style="width:140px;height:140px;border-radius:50%;object-fit:cover;border:2.5px solid #FDE047;margin:0 auto;display:block;transform:scaleX(-1);"></video>
         <div id="face-reg-hint" style="font-size:11px;color:#FDE047;margin-top:6px;">Align face in circle for auto-green capture...</div>
       </div>
 
-      <!-- Saved Biometric Profiles List -->
       <div id="saved-bio-list" style="margin-top:10px;"></div>
     </section>
 
     <section class="card">
       <h3 class="card-heading">1. Owner Mobile Numbers (Primary &amp; Backup)</h3>
-      <p class="card-sub">Add or manage registered 10-digit mobile numbers inside Admin for SMS OTP PIN changes.</p>
+      <p class="card-sub">Add or manage registered 10-digit mobile numbers inside Admin.</p>
       <div class="grid-2">
         <input type="text" id="sec-phone-label" placeholder="Label (e.g. Primary / Backup)" />
         <input type="tel" id="sec-owner-phone" inputmode="numeric" maxlength="10" placeholder="10-Digit Mobile" />
@@ -211,8 +211,8 @@
     </section>
 
     <section class="card">
-      <h3 class="card-heading">2. Google Authenticator (New Mobile 2FA)</h3>
-      <p class="card-sub">Required on new phones after Secret PIN (or use new phone's Fingerprint).</p>
+      <h3 class="card-heading">2. Google Authenticator &amp; Owner Gmail</h3>
+      <p class="card-sub">Required on new phones after Secret PIN (also receives Gmail OTP for PIN changes).</p>
       <input type="email" id="sec-owner-gmail" placeholder="Enter Owner Gmail (e.g. you@gmail.com)" />
       <button type="button" id="gen-totp-btn" class="btn-primary">Generate Authenticator Setup</button>
 
@@ -223,20 +223,28 @@
         <input type="tel" id="totp-verify-setup-inp" inputmode="numeric" maxlength="6" placeholder="Enter 6-Digit Code from App" style="text-align:center;background:#FFF;" />
         <button type="button" id="activate-totp-btn" class="btn-primary">Verify &amp; Activate Authenticator</button>
       </div>
-      <div id="totp-active-badge" style="display:none;margin-top:8px;font-size:11.5px;font-weight:800;color:#059669;">✓ Google Authenticator Active (Synced to Cloud)</div>
+      <div id="totp-active-badge" style="display:none;margin-top:8px;font-size:11.5px;font-weight:800;color:#059669;">✓ Google Authenticator &amp; Gmail Synced to Cloud</div>
     </section>
 
     <section class="card">
-      <h3 class="card-heading">3. Change Secret PIN (Registered Mobile SMS OTP)</h3>
-      <p class="card-sub">Select a registered mobile number to receive SMS OTP and update your Secret PIN.</p>
-      <select id="sec-otp-phone-select"></select>
+      <h3 class="card-heading">3. Change Secret PIN (Registered Gmail OTP)</h3>
+      <p class="card-sub">Receive a real 6-digit OTP on your registered Owner Gmail to update your Secret PIN.</p>
       <div class="grid-2">
-        <button type="button" id="send-pin-otp-btn" class="btn-primary" style="margin-top:6px;">Send SMS OTP</button>
-        <input type="tel" id="sec-pin-otp-inp" inputmode="numeric" maxlength="6" placeholder="6-Digit SMS OTP" />
+        <button type="button" id="send-pin-otp-btn" class="btn-primary" style="margin-top:6px;">Send Gmail OTP</button>
+        <input type="tel" id="sec-pin-otp-inp" inputmode="numeric" maxlength="6" placeholder="6-Digit Gmail OTP" />
       </div>
       <input type="password" id="sec-new-pin" inputmode="numeric" maxlength="8" placeholder="Enter New Secret PIN (4–8 digits)" />
-      <button type="button" id="save-security-btn" class="btn-primary">Verify SMS OTP &amp; Change PIN</button>
+      <button type="button" id="save-security-btn" class="btn-primary">Verify Gmail OTP &amp; Change PIN</button>
       <div id="sec-saved-toast" class="saved-toast"></div>
+    </section>
+
+    <section class="card">
+      <div class="row-between">
+        <h3 class="card-heading">4. Anti-Bot &amp; Intruder Alerts</h3>
+        <button type="button" id="clear-intruder-log-btn" class="mini-btn btn-del">Clear Log</button>
+      </div>
+      <p class="card-sub">Logs any failed PIN/OTP attempts or automated bot attacks.</p>
+      <div id="intruder-log-box" class="list-gap"></div>
     </section>
   </main>
 
@@ -249,7 +257,7 @@
   </nav>
 
   <div id="firebase-recaptcha-box"></div>
-  <script src="/firebase-otp.js?v=4"></script>
-  <script src="/admin.js?v=10"></script>
+  <script src="/firebase-otp.js?v=5"></script>
+  <script src="/admin.js?v=11"></script>
 </body>
 </html>
