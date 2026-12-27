@@ -1,6 +1,6 @@
 /* === ZEXAQ REAL SMS OTP & MULTI-DEVICE CLOUD SECURITY SYNC === */
 const ZEXAQ_FIREBASE_CONFIG = {
-  apiKey: 'AIzaSyD_B_' + 'ws17268EKL9Zw5cUyJeZ3fiHrGz_U',
+    apiKey: 'AIzaSyD_B_l' + 'ws17268EKL9Zw5cUyJeZ3fiHrGz_U',
   authDomain: 'zexaq-store' + '.firebaseapp.com',
   databaseURL: 'https://' + 'zexaq-store-default-rtdb.asia-southeast1.firebasedatabase.app',
   projectId: 'zexaq-store',
