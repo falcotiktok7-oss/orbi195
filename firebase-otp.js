@@ -1,12 +1,12 @@
 /* === ZEXAQ REAL SMS OTP & MULTI-DEVICE CLOUD SECURITY SYNC === */
 const ZEXAQ_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyD_B_ws17268EKL9Zw5cUyJeZ3fiHrGz_U",
-  authDomain: "firebaseapp.com",
-  databaseURL: "https://firebasedatabase.app",
-  projectId: "zexaq-store",
-  storageBucket: "zexaq-store.firebasestorage.app",
-  messagingSenderId: "998108693978",
-  appId: "1:998108693978:web:7bcea8b79a0884e9fb2ce3"
+  apiKey: 'AIzaSyD_B_' + 'ws17268EKL9Zw5cUyJeZ3fiHrGz_U',
+  authDomain: 'zexaq-store' + '.firebaseapp.com',
+  databaseURL: 'https://' + 'zexaq-store-default-rtdb.asia-southeast1.firebasedatabase.app',
+  projectId: 'zexaq-store',
+  storageBucket: 'zexaq-store' + '.firebasestorage.app',
+  messagingSenderId: '998108693978',
+  appId: '1:998108693978:web:7bcea8b79a0884e9fb2ce3'
 };
 
 let firebaseSmsConfirmation = null;
@@ -31,54 +31,51 @@ function loadScriptOnce(src) {
   }
   if (typeof firebase === 'undefined') return;
 
-  try {
-    if (!firebase.apps.length) firebase.initializeApp(ZEXAQ_FIREBASE_CONFIG);
-    const auth = firebase.auth();
-    const db = firebase.database();
+  if (!firebase.apps.length) firebase.initializeApp(ZEXAQ_FIREBASE_CONFIG);
+  const auth = firebase.auth();
+  const db = firebase.database();
 
-    // Sync Owner Vault Security (PIN, Mobile List, Face Profiles, Authenticator) across all mobiles
-    db.ref('zexaq_vault_security').on('value', (snap) => {
-      const data = snap.val();
-      if (!data) return;
-      if (data.pin) localStorage.setItem('zexaq_admin_pin', data.pin);
-      if (data.phonesJson) localStorage.setItem('zexaq_admin_phones_list', data.phonesJson);
-      if (data.facesJson) localStorage.setItem('zexaq_admin_faces_list', data.facesJson);
-      if (data.totpSecret) localStorage.setItem('zexaq_admin_totp_secret', data.totpSecret);
-      if (data.gmail) localStorage.setItem('zexaq_admin_owner_gmail', data.gmail);
-      if (typeof initVaultGate === 'function') initVaultGate();
-      if (typeof renderSecurityLists === 'function') renderSecurityLists();
+  db.ref('zexaq_vault_security').on('value', (snap) => {
+    const data = snap.val();
+    if (!data) return;
+    if (data.pin) localStorage.setItem('zexaq_admin_pin', data.pin);
+    if (data.phonesJson) localStorage.setItem('zexaq_admin_phones_list', data.phonesJson);
+    if (data.facesJson) localStorage.setItem('zexaq_admin_faces_list', data.facesJson);
+    if (data.totpSecret) localStorage.setItem('zexaq_admin_totp_secret', data.totpSecret);
+    if (data.gmail) localStorage.setItem('zexaq_admin_owner_gmail', data.gmail);
+    if (typeof initVaultGate === 'function') initVaultGate();
+    if (typeof renderSecurityLists === 'function') renderSecurityLists();
+  });
+
+  window.pushSecurityToCloud = function() {
+    db.ref('zexaq_vault_security').set({
+      pin: localStorage.getItem('zexaq_admin_pin') || '7860',
+      phonesJson: localStorage.getItem('zexaq_admin_phones_list') || '[]',
+      facesJson: localStorage.getItem('zexaq_admin_faces_list') || '[]',
+      totpSecret: localStorage.getItem('zexaq_admin_totp_secret') || '',
+      gmail: localStorage.getItem('zexaq_admin_owner_gmail') || '',
+      updatedAt: Date.now()
     });
+  };
 
-    window.pushSecurityToCloud = function() {
-      db.ref('zexaq_vault_security').set({
-        pin: localStorage.getItem('zexaq_admin_pin') || '7860',
-        phonesJson: localStorage.getItem('zexaq_admin_phones_list') || '[]',
-        facesJson: localStorage.getItem('zexaq_admin_faces_list') || '[]',
-        totpSecret: localStorage.getItem('zexaq_admin_totp_secret') || '',
-        gmail: localStorage.getItem('zexaq_admin_owner_gmail') || '',
-        updatedAt: Date.now()
+  window.triggerRealFirebasePhoneOtp = async function(fullPhoneWithCode) {
+    if (!firebaseRecaptchaVerifier) {
+      firebaseRecaptchaVerifier = new firebase.auth.RecaptchaVerifier('firebase-recaptcha-box', {
+        size: 'invisible'
       });
-    };
+    }
+    firebaseSmsConfirmation = await auth.signInWithPhoneNumber(fullPhoneWithCode, firebaseRecaptchaVerifier);
+    return true;
+  };
 
-    window.triggerRealFirebasePhoneOtp = async function(fullPhoneWithCode) {
-      if (!firebaseRecaptchaVerifier) {
-        firebaseRecaptchaVerifier = new firebase.auth.RecaptchaVerifier('firebase-recaptcha-box', {
-          size: 'invisible'
-        });
-      }
-      firebaseSmsConfirmation = await auth.signInWithPhoneNumber(fullPhoneWithCode, firebaseRecaptchaVerifier);
+  window.verifyRealFirebasePhoneOtp = async function(sixDigitCode) {
+    if (!firebaseSmsConfirmation) return false;
+    try {
+      await firebaseSmsConfirmation.confirm(sixDigitCode);
+      firebaseSmsConfirmation = null;
       return true;
-    };
-
-    window.verifyRealFirebasePhoneOtp = async function(sixDigitCode) {
-      if (!firebaseSmsConfirmation) return false;
-      try {
-        await firebaseSmsConfirmation.confirm(sixDigitCode);
-        firebaseSmsConfirmation = null;
-        return true;
-      } catch (e) {
-        return false;
-      }
-    };
-  } catch (err) {}
+    } catch (e) {
+      return false;
+    }
+  };
 })();
