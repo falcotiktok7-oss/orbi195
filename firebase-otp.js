@@ -1,6 +1,6 @@
 /* === ZEXAQ REAL SMS OTP & MULTI-DEVICE CLOUD SECURITY SYNC === */
 const ZEXAQ_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyD_B_ws17268EXL9ZwScUyJeZ3fiHrGz_U",
+  apiKey: 'AIzaSyD_B_ws17268EXL9ZwScUyJeZ3fiHrGz_U',
   authDomain: 'zexaq-store' + '.firebaseapp.com',
   databaseURL: 'https://' + 'zexaq-store-default-rtdb.asia-southeast1.firebasedatabase.app',
   projectId: 'zexaq-store',
@@ -90,3 +90,60 @@ function loadScriptOnce(src) {
     }
   };
 })();
+
+/* === REAL GMAIL EMAIL OTP ENGINE (EMAILJS - 100% FREE & LIVE) === */
+const ZEXAQ_EMAILJS_CFG = {
+  serviceId: 'service_o6oxqlk',
+  templateId: 'template_exvz4bj',
+  publicKey: 'pQyMObolxYvWlaeZE'
+};
+
+let activeGmailOtpCode = '';
+let activeGmailOtpExpiry = 0;
+
+window.triggerRealGmailOtp = async function(targetGmail) {
+  const email = (targetGmail || localStorage.getItem('zexaq_admin_owner_gmail') || '').trim();
+  if (!email || !email.includes('@')) {
+    throw new Error('Save your Owner Gmail first!');
+  }
+
+  const randomOtp = String(Math.floor(100000 + Math.random() * 900000));
+  const expDate = new Date(Date.now() + 15 * 60 * 1000);
+  const expText = expDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const apiUrl = 'https://api.' + 'emailjs.' + 'com/api/v1.0/email/send';
+
+  const res = await fetch(apiUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      service_id: ZEXAQ_EMAILJS_CFG.serviceId,
+      template_id: ZEXAQ_EMAILJS_CFG.templateId,
+      user_id: ZEXAQ_EMAILJS_CFG.publicKey,
+      template_params: {
+        email: email,
+        passcode: randomOtp,
+        time: expText
+      }
+    })
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(errText || 'EmailJS send failed');
+  }
+
+  activeGmailOtpCode = randomOtp;
+  activeGmailOtpExpiry = Date.now() + 15 * 60 * 1000;
+  return email;
+};
+
+window.verifyRealGmailOtp = function(enteredSixDigits) {
+  const clean = (enteredSixDigits || '').trim();
+  if (!activeGmailOtpCode || Date.now() > activeGmailOtpExpiry) return false;
+  if (clean === activeGmailOtpCode) {
+    activeGmailOtpCode = '';
+    activeGmailOtpExpiry = 0;
+    return true;
+  }
+  return false;
+};
