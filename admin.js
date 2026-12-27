@@ -446,7 +446,9 @@ document.getElementById('save-security-btn').addEventListener('click', async fun
     return;
   }
   const enteredCode = (document.getElementById('sec-pin-otp-inp').value || '').trim();
-  const otpMatch = activePinOtp && (enteredCode === activePinOtp);
+  const otpMatch = (typeof window.verifyRealFirebasePhoneOtp === 'function')
+  ? await window.verifyRealFirebasePhoneOtp(enteredCode)
+  : false;
   const totpMatch = savedTotp ? await verifyTotpCode(savedTotp, enteredCode) : false;
 
   if (!otpMatch && !totpMatch) {
@@ -459,6 +461,7 @@ document.getElementById('save-security-btn').addEventListener('click', async fun
     return;
   }
   localStorage.setItem(SEC_PIN_KEY, newPin);
+  if (typeof window.pushSecurityToCloud === 'function') window.pushSecurityToCloud();
   activePinOtp = '';
   document.getElementById('sec-pin-otp-inp').value = '';
   document.getElementById('sec-new-pin').value = '';
@@ -494,6 +497,7 @@ document.getElementById('submit-forgot-pin-btn')?.addEventListener('click', asyn
     return;
   }
   localStorage.setItem(SEC_PIN_KEY, newPin);
+  if (typeof window.pushSecurityToCloud === 'function') window.pushSecurityToCloud();
   document.getElementById('forgot-pin-box').style.display = 'none';
   openVaultSuccess();
 });
