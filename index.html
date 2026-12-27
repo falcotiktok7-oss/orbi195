@@ -13,6 +13,41 @@
   <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="/style.css?v=69" />
   <link rel="stylesheet" href="/responsive.css" />
+
+    <script>
+    (function() {
+      const origFetch = window.fetch;
+      window.fetch = function(input, init) {
+        const url = typeof input === 'string' ? input : (input && input.url) || '';
+        const payCfg = JSON.parse(localStorage.getItem('zexaq_admin_payment') || '{}');
+        const isRealOnly = (payCfg.catalogMode || 'real_only') === 'real_only';
+
+        if (isRealOnly && url.indexOf('dummyjson') !== -1) {
+          const realList = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
+          const mapped = realList.map(function(item, i) {
+            const usd = Number(item.usdPrice || 12);
+            return {
+              id: item.id || ('real-' + i),
+              title: item.title || 'ZEXAQ Official',
+              description: item.description || '',
+              category: item.category || 'mens-watches',
+              price: usd,
+              rating: Number(item.rating || 4.9),
+              brand: item.origin || 'ZEXAQ OFFICIAL',
+              thumbnail: item.image || '',
+              images: item.images || [item.image || '']
+            };
+          });
+          return Promise.resolve(new Response(JSON.stringify({ products: mapped, total: mapped.length }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' }
+          }));
+        }
+        return origFetch.apply(this, arguments);
+      };
+    })();
+    </script>
+  
 </head>
 <body>
 
