@@ -1,14 +1,36 @@
 let tempImg = '';
 const SEC_PIN_KEY = 'zexaq_admin_pin';
-const SEC_PHONE_KEY = 'zexaq_admin_owner_phone';
-const SEC_FINGER_KEY = 'zexaq_admin_finger_id';
-const SEC_FACE_KEY = 'zexaq_admin_face_id';
+const SEC_PHONES_LIST_KEY = 'zexaq_admin_phones_list';
+const SEC_FINGERS_LIST_KEY = 'zexaq_admin_fingers_list';
+const SEC_FACES_LIST_KEY = 'zexaq_admin_faces_list';
 const SEC_TOTP_KEY = 'zexaq_admin_totp_secret';
 const SEC_GMAIL_KEY = 'zexaq_admin_owner_gmail';
-let activePinOtp = '';
+const TRUSTED_DEVICE_KEY = 'zexaq_trusted_owner_device';
 let pendingTotpSecret = '';
 
-// === RFC-6238 GOOGLE AUTHENTICATOR (TOTP) ENGINE ===
+(function migrateLegacySecurity() {
+  const oldPhone = localStorage.getItem('zexaq_admin_owner_phone');
+  if (oldPhone && !localStorage.getItem(SEC_PHONES_LIST_KEY)) {
+    localStorage.setItem(SEC_PHONES_LIST_KEY, JSON.stringify([{ label: 'Primary', number: oldPhone }]));
+  }
+  const oldFace = localStorage.getItem('zexaq_admin_face_id');
+  if (oldFace && !localStorage.getItem(SEC_FACES_LIST_KEY)) {
+    try {
+      localStorage.setItem(SEC_FACES_LIST_KEY, JSON.stringify([{ name: 'Face #1', sig: JSON.parse(oldFace) }]));
+    } catch (e) {}
+  }
+})();
+
+function getPhonesList() {
+  try { return JSON.parse(localStorage.getItem(SEC_PHONES_LIST_KEY) || '[]'); } catch (e) { return []; }
+}
+function getFingersList() {
+  try { return JSON.parse(localStorage.getItem(SEC_FINGERS_LIST_KEY) || '[]'); } catch (e) { return []; }
+}
+function getFacesList() {
+  try { return JSON.parse(localStorage.getItem(SEC_FACES_LIST_KEY) || '[]'); } catch (e) { return []; }
+}
+
 function generateBase32Secret(len = 16) {
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
   const bytes = new Uint8Array(len);
@@ -58,7 +80,6 @@ async function verifyTotpCode(secret, userCode) {
   return false;
 }
 
-// 4-Tab Switcher
 document.querySelectorAll('.a-nav-btn').forEach(btn => {
   btn.addEventListener('click', function() {
     document.querySelectorAll('.a-nav-btn').forEach(b => b.classList.remove('active'));
@@ -69,7 +90,6 @@ document.querySelectorAll('.a-nav-btn').forEach(btn => {
   });
 });
 
-// Lock Now Button
 document.getElementById('lock-vault-now-btn').addEventListener('click', function() {
   document.getElementById('admin-pin-inp').value = '';
   document.getElementById('pin-err').style.display = 'none';
@@ -78,88 +98,77 @@ document.getElementById('lock-vault-now-btn').addEventListener('click', function
 });
 
 function initVaultGate() {
-  const savedPhone = localStorage.getItem(SEC_PHONE_KEY) || '';
-  const phoneInp = document.getElementById('owner-verify-phone');
-  if (phoneInp) {
-    phoneInp.style.display = savedPhone ? 'block' : 'none';
-    phoneInp.value = '';
-  }
-  const savedTotp = localStorage.getItem(SEC_TOTP_KEY) || '';
-  const totpInp = document.getElementById('totp-unlock-inp');
-  if (totpInp) {
-    totpInp.style.display = savedTotp ? 'block' : 'none';
-    totpInp.value = '';
-  }
+  const step1 = document.getElementById('step1-unlock-area');
+  const step2 = document.getElementById('new-device-2fa-box');
+  if (step1) step1.style.display = 'block';
+  if (step2) step2.style.display = 'none';
+
+  const isTrusted = localStorage.getItem(TRUSTED_DEVICE_KEY) === '1';
   const hasWebAuthn = !!window.PublicKeyCredential;
   const fingerBtn = document.getElementById('finger-unlock-btn');
   const faceBtn = document.getElementById('face-unlock-btn');
-  if (fingerBtn) fingerBtn.style.display = (localStorage.getItem(SEC_FINGER_KEY) && hasWebAuthn) ? 'block' : 'none';
-  if (faceBtn) faceBtn.style.display = (localStorage.getItem(SEC_FACE_KEY) && hasWebAuthn) ? 'block' : 'none';
+
+  if (fingerBtn) fingerBtn.style.display = (isTrusted && getFingersList().length > 0 && hasWebAuthn) ? 'block' : 'none';
+  if (faceBtn) faceBtn.style.display = (isTrusted && getFacesList().length > 0) ? 'block' : 'none';
+
+  const phones = getPhonesList();
+  const sel = document.getElementById('forgot-phone-select');
+  if (sel) {
+    sel.innerHTML = '';
+    if (phones.length === 0) {
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = 'No Registered Mobile Found';
+      sel.appendChild(opt);
+    } else {
+      phones.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.number;
+        opt.textContent = p.label + ' (+91 ******' + p.number.slice(-4) + ')';
+        sel.appendChild(opt);
+      });
+    }
+  }
 }
 initVaultGate();
 
 function openVaultSuccess() {
+  localStorage.setItem(TRUSTED_DEVICE_KEY, '1');
   document.getElementById('pin-gate').style.display = 'none';
   refreshDashboard();
 }
 
-// Unlock via (Registered Mobile + PIN) OR (6-Digit Google Authenticator Code)
-document.getElementById('unlock-admin-btn').addEventListener('click', async function() {
+document.getElementById('unlock-admin-btn').addEventListener('click', function() {
   const enteredPin = (document.getElementById('admin-pin-inp').value || '').trim();
   const realPin = localStorage.getItem(SEC_PIN_KEY) || '7860';
-  const savedPhone = localStorage.getItem(SEC_PHONE_KEY) || '';
-  const enteredPhone = (document.getElementById('owner-verify-phone').value || '').replace(/[^0-9]/g, '');
-  const savedTotp = localStorage.getItem(SEC_TOTP_KEY) || '';
-  const enteredTotp = (document.getElementById('totp-unlock-inp')?.value || '').trim();
+  const errEl = document.getElementById('pin-err');
 
-  if (savedTotp && enteredTotp.length === 6) {
-    const totpValid = await verifyTotpCode(savedTotp, enteredTotp);
-    if (totpValid) {
-      openVaultSuccess();
-      return;
-    }
+  if (!enteredPin || enteredPin !== realPin) {
+    errEl.textContent = 'Invalid Secret Access PIN';
+    errEl.style.display = 'block';
+    return;
   }
 
-  const phoneOk = !savedPhone || (enteredPhone === savedPhone);
-  if (enteredPin === realPin && phoneOk) {
+  errEl.style.display = 'none';
+  const isTrusted = localStorage.getItem(TRUSTED_DEVICE_KEY) === '1';
+  const hasTotp = !!localStorage.getItem(SEC_TOTP_KEY);
+
+  if (isTrusted || !hasTotp) {
     openVaultSuccess();
-  } else {
-    document.getElementById('pin-err').textContent = !phoneOk
-      ? 'Mobile Mismatch • Or use 6-Digit Google Authenticator Code'
-      : 'Invalid Secret Code or Authenticator';
-    document.getElementById('pin-err').style.display = 'block';
+    return;
   }
+
+  document.getElementById('step1-unlock-area').style.display = 'none';
+  document.getElementById('new-device-2fa-box').style.display = 'block';
+  const subEl = document.getElementById('vault-gate-sub');
+  if (subEl) subEl.textContent = 'PIN Verified • Complete 2nd Step on New Mobile';
 });
 
-async function verifyBiometricKey(storageKey, label) {
-  try {
-    const rawIdB64 = localStorage.getItem(storageKey);
-    if (!rawIdB64) return;
-    const rawId = Uint8Array.from(atob(rawIdB64), c => c.charCodeAt(0));
-    const challenge = new Uint8Array(32);
-    crypto.getRandomValues(challenge);
-    await navigator.credentials.get({
-      publicKey: {
-        challenge: challenge,
-        rpId: window.location.hostname,
-        allowCredentials: [{ id: rawId, type: 'public-key' }],
-        userVerification: 'required',
-        timeout: 60000
-      }
-    });
-    openVaultSuccess();
-  } catch (e) {
-    document.getElementById('pin-err').textContent = label + ' failed • Use PIN or Authenticator';
-    document.getElementById('pin-err').style.display = 'block';
-  }
-}
-
-document.getElementById('finger-unlock-btn').addEventListener('click', () => verifyBiometricKey(SEC_FINGER_KEY, 'Fingerprint'));
-
-async function registerBiometricKey(storageKey, label) {
-  const statusEl = document.getElementById('bio-status-text');
+document.getElementById('new-dev-finger-btn').addEventListener('click', async function() {
+  const errEl = document.getElementById('pin-err');
   if (!window.PublicKeyCredential) {
-    statusEl.textContent = 'Device browser does not support WebAuthn Biometric.';
+    errEl.textContent = 'Fingerprint unavailable • Use 6-Digit Google Authenticator';
+    errEl.style.display = 'block';
     return;
   }
   try {
@@ -171,51 +180,103 @@ async function registerBiometricKey(storageKey, label) {
       publicKey: {
         challenge: challenge,
         rp: { name: 'ZEXAQ Command Vault', id: window.location.hostname },
-        user: { id: userId, name: label.toLowerCase() + '@zexaq.com', displayName: 'ZEXAQ ' + label },
+        user: { id: userId, name: 'owner@zexaq.com', displayName: 'ZEXAQ Owner' },
         pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
         authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
         timeout: 60000
       }
     });
     const b64 = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
-    localStorage.setItem(storageKey, b64);
-    updateBioStatusLabel();
+    const fingers = getFingersList();
+    fingers.push({ name: 'Finger #' + (fingers.length + 1), id: b64 });
+    localStorage.setItem(SEC_FINGERS_LIST_KEY, JSON.stringify(fingers));
+    openVaultSuccess();
   } catch (e) {
-    statusEl.textContent = label + ' setup cancelled or not enabled in phone Settings.';
+    errEl.textContent = 'Fingerprint cancelled • Use 6-Digit Google Authenticator';
+    errEl.style.display = 'block';
   }
-}
+});
 
-function updateBioStatusLabel() {
-  const fOn = !!localStorage.getItem(SEC_FINGER_KEY);
-  const faceOn = !!localStorage.getItem(SEC_FACE_KEY);
-  const el = document.getElementById('bio-status-text');
-  if (el) {
-    el.textContent = 'Fingerprint: ' + (fOn ? 'ACTIVE ✓' : 'Not Set') + ' • Face ID: ' + (faceOn ? 'ACTIVE ✓' : 'Not Set');
+document.getElementById('new-dev-totp-btn').addEventListener('click', async function() {
+  const savedTotp = localStorage.getItem(SEC_TOTP_KEY) || '';
+  const code = (document.getElementById('new-dev-totp-inp').value || '').trim();
+  const errEl = document.getElementById('pin-err');
+
+  const ok = await verifyTotpCode(savedTotp, code);
+  if (ok) {
+    openVaultSuccess();
+  } else {
+    errEl.textContent = 'Invalid 6-Digit Google Authenticator Code!';
+    errEl.style.display = 'block';
   }
-  const totpBadge = document.getElementById('totp-active-badge');
-  if (totpBadge) {
-    totpBadge.style.display = localStorage.getItem(SEC_TOTP_KEY) ? 'block' : 'none';
+});
+
+document.getElementById('finger-unlock-btn').addEventListener('click', async function() {
+  const fingers = getFingersList();
+  if (fingers.length === 0) return;
+  try {
+    const challenge = new Uint8Array(32);
+    crypto.getRandomValues(challenge);
+    const allowList = fingers.map(f => ({
+      id: Uint8Array.from(atob(f.id), c => c.charCodeAt(0)),
+      type: 'public-key'
+    }));
+    await navigator.credentials.get({
+      publicKey: {
+        challenge: challenge,
+        rpId: window.location.hostname,
+        allowCredentials: allowList,
+        userVerification: 'required',
+        timeout: 60000
+      }
+    });
+    openVaultSuccess();
+  } catch (e) {
+    document.getElementById('pin-err').textContent = 'Fingerprint failed • Use Face ID or PIN';
+    document.getElementById('pin-err').style.display = 'block';
   }
-}
+});
 
-document.getElementById('register-finger-btn').addEventListener('click', () => registerBiometricKey(SEC_FINGER_KEY, 'Fingerprint'));
+document.getElementById('register-finger-btn').addEventListener('click', async function() {
+  const statusEl = document.getElementById('bio-status-text');
+  if (!window.PublicKeyCredential) {
+    statusEl.textContent = 'Device browser does not support WebAuthn Biometric.';
+    return;
+  }
+  try {
+    const challenge = new Uint8Array(32);
+    crypto.getRandomValues(challenge);
+    const userId = new Uint8Array(16);
+    crypto.getRandomValues(userId);
+    const fingers = getFingersList();
+    const label = 'Finger #' + (fingers.length + 1);
+    const cred = await navigator.credentials.create({
+      publicKey: {
+        challenge: challenge,
+        rp: { name: 'ZEXAQ Command Vault', id: window.location.hostname },
+        user: { id: userId, name: 'finger' + Date.now() + '@zexaq.com', displayName: 'ZEXAQ ' + label },
+        pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+        timeout: 60000
+      }
+    });
+    const b64 = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+    fingers.push({ name: label, id: b64 });
+    localStorage.setItem(SEC_FINGERS_LIST_KEY, JSON.stringify(fingers));
+    renderSecurityLists();
+  } catch (e) {
+    statusEl.textContent = 'Fingerprint registration cancelled.';
+  }
+});
 
-// === SMART AUTO-GREEN CIRCLE & LIGHTING-PROOF FACE ID ENGINE ===
 let activeCamStream = null;
 let faceScanTimer = null;
 
 function stopActiveFaceCam() {
-  if (faceScanTimer) {
-    clearInterval(faceScanTimer);
-    faceScanTimer = null;
-  }
-  if (activeCamStream) {
-    activeCamStream.getTracks().forEach(t => t.stop());
-    activeCamStream = null;
-  }
+  if (faceScanTimer) { clearInterval(faceScanTimer); faceScanTimer = null; }
+  if (activeCamStream) { activeCamStream.getTracks().forEach(t => t.stop()); activeCamStream = null; }
 }
 
-// Lighting-Normalized Facial Structure Signature (Works in dim & bright light)
 function computeFaceSignature(videoEl) {
   const c = document.createElement('canvas');
   c.width = 16; c.height = 16;
@@ -240,8 +301,7 @@ function compareFaceSignatures(sigA, sigB) {
   if (!Array.isArray(sigA) || !Array.isArray(sigB) || sigA.length !== sigB.length) return 0;
   let diff = 0;
   for (let i = 0; i < sigA.length; i++) diff += Math.abs(sigA[i] - sigB[i]);
-  const avgDiff = diff / sigA.length;
-  return Math.max(0, 100 - avgDiff * 0.95);
+  return Math.max(0, 100 - (diff / sigA.length) * 0.95);
 }
 
 async function isRealFaceInFrame(videoEl) {
@@ -252,18 +312,15 @@ async function isRealFaceInFrame(videoEl) {
       return Array.isArray(faces) && faces.length > 0;
     } catch (e) {}
   }
-  // Fallback motion/variance check when FaceDetector API is unavailable
   const sig = computeFaceSignature(videoEl);
   const variance = sig.reduce((a, b) => a + Math.abs(b), 0) / sig.length;
   return variance > 10;
 }
 
-// 1. Auto-Green Circle & Automatic Face Capture (No Manual Button Needed)
 document.getElementById('register-face-btn').addEventListener('click', async function() {
   const box = document.getElementById('face-reg-cam-box');
   const vid = document.getElementById('face-reg-video');
   const hint = document.getElementById('face-reg-hint');
-  const capBtn = document.getElementById('capture-face-btn');
   const statusEl = document.getElementById('bio-status-text');
 
   try {
@@ -271,8 +328,7 @@ document.getElementById('register-face-btn').addEventListener('click', async fun
     activeCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
     vid.srcObject = activeCamStream;
     vid.style.borderColor = '#FDE047';
-    if (capBtn) capBtn.style.display = 'none';
-    if (hint) hint.textContent = 'Align your face inside circle...';
+    if (hint) hint.textContent = 'Align face inside circle...';
     box.style.display = 'block';
 
     let steadyTicks = 0;
@@ -286,11 +342,14 @@ document.getElementById('register-face-btn').addEventListener('click', async fun
         if (hint) hint.textContent = 'Face Locked! Auto-capturing...';
         if (steadyTicks >= 3) {
           const sig = computeFaceSignature(vid);
-          localStorage.setItem(SEC_FACE_KEY, JSON.stringify(sig));
+          const faces = getFacesList();
+          faces.push({ name: 'Face #' + (faces.length + 1), sig: sig });
+          localStorage.setItem(SEC_FACES_LIST_KEY, JSON.stringify(faces));
+          if (typeof window.pushSecurityToCloud === 'function') window.pushSecurityToCloud();
           stopActiveFaceCam();
           setTimeout(() => {
             box.style.display = 'none';
-            updateBioStatusLabel();
+            renderSecurityLists();
           }, 400);
         }
       } else {
@@ -305,13 +364,12 @@ document.getElementById('register-face-btn').addEventListener('click', async fun
   }
 });
 
-// 2. Live Continuous Face Unlock with Green Circle Lock
 document.getElementById('face-unlock-btn').addEventListener('click', async function() {
   const box = document.getElementById('face-unlock-cam-box');
   const vid = document.getElementById('face-unlock-video');
   const st = document.getElementById('face-unlock-status');
-  const savedSig = JSON.parse(localStorage.getItem(SEC_FACE_KEY) || 'null');
-  if (!savedSig) return;
+  const faces = getFacesList();
+  if (faces.length === 0) return;
 
   try {
     stopActiveFaceCam();
@@ -319,7 +377,7 @@ document.getElementById('face-unlock-btn').addEventListener('click', async funct
     vid.srcObject = activeCamStream;
     vid.style.borderColor = '#FDE047';
     box.style.display = 'block';
-    st.textContent = 'Looking for Owner Face...';
+    st.textContent = 'Scanning Owner Face...';
 
     let attempts = 0;
     faceScanTimer = setInterval(async () => {
@@ -328,8 +386,8 @@ document.getElementById('face-unlock-btn').addEventListener('click', async funct
       const hasFace = await isRealFaceInFrame(vid);
       if (hasFace) {
         const liveSig = computeFaceSignature(vid);
-        const score = compareFaceSignatures(savedSig, liveSig);
-        if (score >= 42) {
+        const bestScore = Math.max(...faces.map(f => compareFaceSignatures(f.sig, liveSig)));
+        if (bestScore >= 42) {
           vid.style.borderColor = '#22C55E';
           vid.style.boxShadow = '0 0 18px rgba(34,197,94,0.75)';
           st.textContent = '✓ Owner Face Verified!';
@@ -353,6 +411,118 @@ document.getElementById('face-unlock-btn').addEventListener('click', async funct
   }
 });
 
+
+window.removeFingerProfile = function(idx) {
+  const list = getFingersList();
+  list.splice(idx, 1);
+  localStorage.setItem(SEC_FINGERS_LIST_KEY, JSON.stringify(list));
+  renderSecurityLists();
+};
+
+window.removeFaceProfile = function(idx) {
+  const list = getFacesList();
+  list.splice(idx, 1);
+  localStorage.setItem(SEC_FACES_LIST_KEY, JSON.stringify(list));
+  if (typeof window.pushSecurityToCloud === 'function') window.pushSecurityToCloud();
+  renderSecurityLists();
+};
+
+window.removePhoneProfile = function(idx) {
+  const list = getPhonesList();
+  list.splice(idx, 1);
+  localStorage.setItem(SEC_PHONES_LIST_KEY, JSON.stringify(list));
+  if (typeof window.pushSecurityToCloud === 'function') window.pushSecurityToCloud();
+  renderSecurityLists();
+};
+
+function renderSecurityLists() {
+  const fingers = getFingersList();
+  const faces = getFacesList();
+  const phones = getPhonesList();
+
+  const statusEl = document.getElementById('bio-status-text');
+  if (statusEl) {
+    statusEl.textContent = 'Fingerprints: ' + fingers.length + ' Active • Face Profiles: ' + faces.length + ' Active';
+  }
+
+  const bioBox = document.getElementById('saved-bio-list');
+  if (bioBox) {
+    bioBox.innerHTML = '';
+    fingers.forEach((f, i) => {
+      const chip = document.createElement('span');
+      chip.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.12);color:#FDE047;font-size:10.5px;font-weight:700;margin:3px;';
+      chip.textContent = f.name + ' ';
+      const xBtn = document.createElement('b');
+      xBtn.textContent = '✕';
+      xBtn.style.cssText = 'cursor:pointer;color:#FCA5A5;';
+      xBtn.onclick = () => window.removeFingerProfile(i);
+      chip.appendChild(xBtn);
+      bioBox.appendChild(chip);
+    });
+    faces.forEach((f, i) => {
+      const chip = document.createElement('span');
+      chip.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(34,197,94,0.2);color:#86EFAC;font-size:10.5px;font-weight:700;margin:3px;';
+      chip.textContent = f.name + ' ';
+      const xBtn = document.createElement('b');
+      xBtn.textContent = '✕';
+      xBtn.style.cssText = 'cursor:pointer;color:#FCA5A5;';
+      xBtn.onclick = () => window.removeFaceProfile(i);
+      chip.appendChild(xBtn);
+      bioBox.appendChild(chip);
+    });
+  }
+
+  const phoneListBox = document.getElementById('saved-phones-list');
+  if (phoneListBox) {
+    phoneListBox.innerHTML = '';
+    phones.forEach((p, i) => {
+      const row = document.createElement('div');
+      row.className = 'row-item';
+      const info = document.createElement('div');
+      info.style.flex = '1';
+      const t1 = document.createElement('div');
+      t1.style.cssText = 'font-size:12px;font-weight:800;';
+      t1.textContent = p.label;
+      const t2 = document.createElement('div');
+      t2.style.cssText = 'font-size:11px;color:#059669;font-weight:700;';
+      t2.textContent = '+91 ' + p.number;
+      info.appendChild(t1);
+      info.appendChild(t2);
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'mini-btn btn-del';
+      delBtn.textContent = 'Remove';
+      delBtn.onclick = () => window.removePhoneProfile(i);
+      row.appendChild(info);
+      row.appendChild(delBtn);
+      phoneListBox.appendChild(row);
+    });
+  }
+
+  const otpSel = document.getElementById('sec-otp-phone-select');
+  if (otpSel) {
+    otpSel.innerHTML = '';
+    if (phones.length === 0) {
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = 'Add a 10-digit Mobile Number first';
+      otpSel.appendChild(opt);
+    } else {
+      phones.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.number;
+        opt.textContent = p.label + ' (+91 ' + p.number + ')';
+        otpSel.appendChild(opt);
+      });
+    }
+  }
+
+  const totpBadge = document.getElementById('totp-active-badge');
+  if (totpBadge) {
+    totpBadge.style.display = localStorage.getItem(SEC_TOTP_KEY) ? 'block' : 'none';
+  }
+}
+
 function showSecToast(msg, isErr) {
   const toast = document.getElementById('sec-saved-toast');
   if (!toast) return;
@@ -367,13 +537,23 @@ document.getElementById('sec-owner-phone').addEventListener('input', function() 
 });
 
 document.getElementById('save-owner-phone-btn').addEventListener('click', function() {
-  const phone = (document.getElementById('sec-owner-phone').value || '').replace(/[^0-9]/g, '');
-  if (phone.length !== 10) {
-    showSecToast('Enter valid 10-digit mobile number!', true);
+  const num = (document.getElementById('sec-owner-phone').value || '').replace(/[^0-9]/g, '');
+  const lbl = (document.getElementById('sec-phone-label').value || '').trim() || 'Owner Mobile';
+  if (num.length !== 10) {
+    showSecToast('Enter a valid 10-digit mobile number!', true);
     return;
   }
-  localStorage.setItem(SEC_PHONE_KEY, phone);
-  showSecToast('✓ Owner Mobile (' + phone + ') Registered!', false);
+  const phones = getPhonesList();
+  const existingIdx = phones.findIndex(p => p.number === num);
+  if (existingIdx >= 0) phones[existingIdx].label = lbl;
+  else phones.push({ label: lbl, number: num });
+
+  localStorage.setItem(SEC_PHONES_LIST_KEY, JSON.stringify(phones));
+  if (typeof window.pushSecurityToCloud === 'function') window.pushSecurityToCloud();
+  document.getElementById('sec-owner-phone').value = '';
+  document.getElementById('sec-phone-label').value = '';
+  renderSecurityLists();
+  showSecToast('✓ Mobile (+91 ' + num + ') Added & Synced to Cloud!', false);
 });
 
 document.getElementById('gen-totp-btn').addEventListener('click', function() {
@@ -384,25 +564,17 @@ document.getElementById('gen-totp-btn').addEventListener('click', function() {
   }
   pendingTotpSecret = generateBase32Secret(16);
   const otpAuthUri = 'otpauth://totp/ZEXAQ:' + encodeURIComponent(gmail) + '?secret=' + pendingTotpSecret + '&issuer=ZEXAQ';
-
-  const qrImg = document.getElementById('totp-qr-img');
-  const setupBox = document.getElementById('totp-setup-box');
   document.getElementById('totp-secret-text').textContent = pendingTotpSecret;
-  setupBox.style.display = 'block';
-
-  // Render crisp local QR code directly in browser
-  let qrHolder = document.getElementById('totp-local-qr-box');
-  if (!qrHolder) {
-    qrHolder = document.createElement('div');
-    qrHolder.id = 'totp-local-qr-box';
-    qrHolder.style.cssText = 'width:168px;height:168px;margin:0 auto;padding:8px;background:#FFFFFF;border-radius:12px;display:flex;align-items:center;justify-content:center;';
-    qrImg.parentNode.insertBefore(qrHolder, qrImg);
+  const qrHolder = document.getElementById('totp-local-qr-box');
+  if (qrHolder) {
+    qrHolder.innerHTML = '';
+    const link = document.createElement('a');
+    link.href = otpAuthUri;
+    link.textContent = '1-Tap Open Google Authenticator App ↗';
+    link.style.cssText = 'display:inline-block;padding:10px 14px;border-radius:12px;background:#3E140F;color:#FDE047;font-size:11.5px;font-weight:800;text-decoration:none;';
+    qrHolder.appendChild(link);
   }
-  qrImg.style.display = 'none';
-  qrHolder.innerHTML = '';
-
-  qrHolder.style.height = 'auto';
-  qrHolder.innerHTML = '<a href="' + otpAuthUri + '" style="display:inline-block;padding:10px 14px;border-radius:12px;background:#3E140F;color:#FDE047;font-size:11.5px;font-weight:800;text-decoration:none;">1-Tap Open Google Authenticator App ↗</a>';
+  document.getElementById('totp-setup-box').style.display = 'block';
 });
 
 document.getElementById('activate-totp-btn').addEventListener('click', async function() {
@@ -416,43 +588,48 @@ document.getElementById('activate-totp-btn').addEventListener('click', async fun
   const gmail = (document.getElementById('sec-owner-gmail').value || '').trim();
   localStorage.setItem(SEC_TOTP_KEY, pendingTotpSecret);
   localStorage.setItem(SEC_GMAIL_KEY, gmail);
+  if (typeof window.pushSecurityToCloud === 'function') window.pushSecurityToCloud();
   pendingTotpSecret = '';
   document.getElementById('totp-setup-box').style.display = 'none';
   document.getElementById('totp-verify-setup-inp').value = '';
-  updateBioStatusLabel();
-  showSecToast('✓ Google Authenticator Activated & Synced to ' + gmail + '!', false);
+  renderSecurityLists();
+  showSecToast('✓ Google Authenticator Activated & Synced!', false);
 });
 
-document.getElementById('send-pin-otp-btn').addEventListener('click', function() {
-  const savedPhone = localStorage.getItem(SEC_PHONE_KEY) || '';
-  if (savedPhone.length !== 10) {
-    showSecToast('Register your 10-digit Mobile Number first!', true);
+document.getElementById('send-pin-otp-btn').addEventListener('click', async function() {
+  const selectedPhone = (document.getElementById('sec-otp-phone-select').value || '').trim();
+  if (selectedPhone.length !== 10) {
+    showSecToast('Add a 10-digit Mobile Number first!', true);
     return;
   }
-  if (typeof window.triggerRealFirebasePhoneOtp === 'function') {
-    window.triggerRealFirebasePhoneOtp('+91' + savedPhone);
+  if (typeof window.triggerRealFirebasePhoneOtp !== 'function') {
+    showSecToast('Cloud SMS loading... Wait 2 seconds & tap again!', true);
+    return;
+  }
+  try {
+    this.textContent = 'Sending SMS...';
+    await window.triggerRealFirebasePhoneOtp('+91' + selectedPhone);
     this.textContent = 'SMS OTP Sent ✓';
-    showSecToast('✓ Real SMS OTP sent to +91 ' + savedPhone, false);
-  } else {
-    showSecToast('Connect Firebase Phone Auth for SMS OTP, or use 6-Digit Google Authenticator Code!', true);
+    showSecToast('✓ Real SMS OTP sent to +91 ' + selectedPhone, false);
+  } catch (err) {
+    this.textContent = 'Send SMS OTP';
+    showSecToast('SMS Error: ' + (err.code || err.message || 'Check Firebase SMS Policy'), true);
   }
 });
 
 document.getElementById('save-security-btn').addEventListener('click', async function() {
-  const savedPhone = localStorage.getItem(SEC_PHONE_KEY) || '';
-  const savedTotp = localStorage.getItem(SEC_TOTP_KEY) || '';
-  if (savedPhone.length !== 10 && !savedTotp) {
-    showSecToast('Blocked: Register 10-digit Mobile or Google Authenticator first!', true);
+  const phones = getPhonesList();
+  if (phones.length === 0) {
+    showSecToast('Blocked: Register a 10-digit Mobile Number first!', true);
     return;
   }
   const enteredCode = (document.getElementById('sec-pin-otp-inp').value || '').trim();
-  const otpMatch = (typeof window.verifyRealFirebasePhoneOtp === 'function')
-  ? await window.verifyRealFirebasePhoneOtp(enteredCode)
-  : false;
-  const totpMatch = savedTotp ? await verifyTotpCode(savedTotp, enteredCode) : false;
+  const smsMatch = (typeof window.verifyRealFirebasePhoneOtp === 'function')
+    ? await window.verifyRealFirebasePhoneOtp(enteredCode)
+    : false;
 
-  if (!otpMatch && !totpMatch) {
-    showSecToast('Enter valid Mobile OTP or 6-Digit Google Authenticator Code!', true);
+  if (!smsMatch) {
+    showSecToast('Invalid Mobile SMS OTP! Only registered mobile OTP can change PIN.', true);
     return;
   }
   const newPin = (document.getElementById('sec-new-pin').value || '').trim();
@@ -462,32 +639,48 @@ document.getElementById('save-security-btn').addEventListener('click', async fun
   }
   localStorage.setItem(SEC_PIN_KEY, newPin);
   if (typeof window.pushSecurityToCloud === 'function') window.pushSecurityToCloud();
-  activePinOtp = '';
   document.getElementById('sec-pin-otp-inp').value = '';
   document.getElementById('sec-new-pin').value = '';
-  document.getElementById('send-pin-otp-btn').textContent = 'Send Mobile OTP';
-  showSecToast('✓ Verified! Secret PIN Updated Successfully.', false);
+  document.getElementById('send-pin-otp-btn').textContent = 'Send SMS OTP';
+  showSecToast('✓ SMS OTP Verified! Secret PIN Updated.', false);
 });
 
-document.getElementById('open-forgot-pin-btn')?.addEventListener('click', function() {
+document.getElementById('open-forgot-pin-btn').addEventListener('click', function() {
+  initVaultGate();
   const box = document.getElementById('forgot-pin-box');
   if (box) box.style.display = box.style.display === 'none' ? 'block' : 'none';
 });
 
-document.getElementById('submit-forgot-pin-btn')?.addEventListener('click', async function() {
-  const savedTotp = localStorage.getItem(SEC_TOTP_KEY) || '';
-  const code = (document.getElementById('forgot-auth-code')?.value || '').trim();
-  const newPin = (document.getElementById('forgot-new-pin')?.value || '').trim();
+document.getElementById('forgot-send-sms-btn').addEventListener('click', async function() {
+  const selectedPhone = (document.getElementById('forgot-phone-select').value || '').trim();
   const errEl = document.getElementById('pin-err');
-
-  if (!savedTotp) {
-    errEl.textContent = 'Google Authenticator not linked yet • Use Mobile + PIN';
+  if (selectedPhone.length !== 10) {
+    errEl.textContent = 'No Registered Mobile Number found!';
     errEl.style.display = 'block';
     return;
   }
-  const ok = await verifyTotpCode(savedTotp, code);
-  if (!ok) {
-    errEl.textContent = 'Invalid 6-Digit Google Authenticator Code!';
+  try {
+    this.textContent = 'Sending SMS OTP...';
+    await window.triggerRealFirebasePhoneOtp('+91' + selectedPhone);
+    this.textContent = 'SMS OTP Sent ✓';
+    errEl.style.display = 'none';
+  } catch (err) {
+    this.textContent = 'Send SMS OTP';
+    errEl.textContent = 'SMS Error: ' + (err.code || err.message || 'Check Firebase SMS Policy');
+    errEl.style.display = 'block';
+  }
+});
+
+document.getElementById('submit-forgot-pin-btn').addEventListener('click', async function() {
+  const otpCode = (document.getElementById('forgot-sms-otp-inp').value || '').trim();
+  const newPin = (document.getElementById('forgot-new-pin').value || '').trim();
+  const errEl = document.getElementById('pin-err');
+
+  const smsOk = (typeof window.verifyRealFirebasePhoneOtp === 'function')
+    ? await window.verifyRealFirebasePhoneOtp(otpCode)
+    : false;
+  if (!smsOk) {
+    errEl.textContent = 'Invalid SMS OTP from Registered Mobile!';
     errEl.style.display = 'block';
     return;
   }
@@ -502,7 +695,6 @@ document.getElementById('submit-forgot-pin-btn')?.addEventListener('click', asyn
   openVaultSuccess();
 });
 
-// === PRODUCT UPLOAD, SELLER APPROVALS, BANK & ORDERS ===
 document.getElementById('p-photo-file').addEventListener('change', function() {
   if (!this.files || !this.files[0]) return;
   const r = new FileReader();
@@ -616,39 +808,75 @@ document.getElementById('save-admin-settings-btn').addEventListener('click', fun
 });
 
 function refreshDashboard() {
-  document.getElementById('sec-owner-phone').value = localStorage.getItem(SEC_PHONE_KEY) || '';
   document.getElementById('sec-owner-gmail').value = localStorage.getItem(SEC_GMAIL_KEY) || '';
-  updateBioStatusLabel();
+  renderSecurityLists();
 
   const pending = JSON.parse(localStorage.getItem('zexaq_seller_submissions') || '[]');
   document.getElementById('seller-pend-count').textContent = pending.length + ' PENDING';
-  document.getElementById('admin-seller-list').innerHTML = pending.length === 0
-    ? '<p class="card-sub">No pending seller submissions right now.</p>'
-    : pending.map((s, i) =>
-      '<div class="row-item">' +
-        '<img src="' + s.image + '" alt="" />' +
-        '<div style="flex:1;min-width:0;">' +
-          '<div style="font-size:12.5px;font-weight:800;">' + s.title + '</div>' +
-          '<div style="font-size:10.5px;color:#686B78;">Seller: ' + s.sellerName + ' (' + s.sellerPhone + ') • ₹' + Math.round(s.usdPrice * 84.5) + '</div>' +
-        '</div>' +
-        '<button class="mini-btn btn-ok" onclick="approveSellerItem(' + i + ', false)">Approve</button>' +
-        '<button class="mini-btn" style="background:#FEF08A;color:#713F12;" onclick="approveSellerItem(' + i + ', true)">★ Sponsor</button>' +
-        '<button class="mini-btn btn-del" onclick="rejectSellerItem(' + i + ')">✕</button>' +
-      '</div>'
-    ).join('');
+  const sellerBox = document.getElementById('admin-seller-list');
+  sellerBox.innerHTML = '';
+  if (pending.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'card-sub';
+    p.textContent = 'No pending seller submissions right now.';
+    sellerBox.appendChild(p);
+  } else {
+    pending.forEach((s, i) => {
+      const row = document.createElement('div');
+      row.className = 'row-item';
+      const img = document.createElement('img');
+      img.src = s.image;
+      const mid = document.createElement('div');
+      mid.style.cssText = 'flex:1;min-width:0;';
+      mid.textContent = s.title + ' • ₹' + Math.round(s.usdPrice * 84.5);
+      const b1 = document.createElement('button');
+      b1.className = 'mini-btn btn-ok';
+      b1.textContent = 'Approve';
+      b1.onclick = () => window.approveSellerItem(i, false);
+      const b2 = document.createElement('button');
+      b2.className = 'mini-btn';
+      b2.style.cssText = 'background:#FEF08A;color:#713F12;';
+      b2.textContent = '★ Sponsor';
+      b2.onclick = () => window.approveSellerItem(i, true);
+      const b3 = document.createElement('button');
+      b3.className = 'mini-btn btn-del';
+      b3.textContent = '✕';
+      b3.onclick = () => window.rejectSellerItem(i);
+      row.appendChild(img);
+      row.appendChild(mid);
+      row.appendChild(b1);
+      row.appendChild(b2);
+      row.appendChild(b3);
+      sellerBox.appendChild(row);
+    });
+  }
 
   const myProds = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
-  document.getElementById('admin-my-prods').innerHTML = myProds.map((p, i) =>
-    '<div class="row-item">' +
-      '<img src="' + p.image + '" alt="" />' +
-      '<div style="flex:1;min-width:0;">' +
-        '<div style="font-size:12.5px;font-weight:800;">' + p.title + '</div>' +
-        '<div style="font-size:11px;color:#059669;font-weight:800;">₹' + Math.round(p.usdPrice * 84.5) + (p.sponsored ? ' • ★ SPONSORED' : '') + '</div>' +
-      '</div>' +
-      '<button class="mini-btn" style="background:#FEF08A;color:#713F12;" onclick="toggleSponsorProd(' + i + ')">' + (p.sponsored ? 'Unboost' : '★ Boost') + '</button>' +
-      '<button class="mini-btn btn-del" onclick="delCustomProd(' + i + ')">Del</button>' +
-    '</div>'
-  ).join('');
+  const myBox = document.getElementById('admin-my-prods');
+  myBox.innerHTML = '';
+  myProds.forEach((p, i) => {
+    const row = document.createElement('div');
+    row.className = 'row-item';
+    const img = document.createElement('img');
+    img.src = p.image;
+    const mid = document.createElement('div');
+    mid.style.cssText = 'flex:1;min-width:0;';
+    mid.textContent = p.title + ' • ₹' + Math.round(p.usdPrice * 84.5) + (p.sponsored ? ' ★' : '');
+    const b1 = document.createElement('button');
+    b1.className = 'mini-btn';
+    b1.style.cssText = 'background:#FEF08A;color:#713F12;';
+    b1.textContent = p.sponsored ? 'Unboost' : '★ Boost';
+    b1.onclick = () => window.toggleSponsorProd(i);
+    const b2 = document.createElement('button');
+    b2.className = 'mini-btn btn-del';
+    b2.textContent = 'Del';
+    b2.onclick = () => window.delCustomProd(i);
+    row.appendChild(img);
+    row.appendChild(mid);
+    row.appendChild(b1);
+    row.appendChild(b2);
+    myBox.appendChild(row);
+  });
 
   const pay = JSON.parse(localStorage.getItem('zexaq_admin_payment') || '{}');
   if (pay.upiId) document.getElementById('cfg-upi').value = pay.upiId;
@@ -664,17 +892,24 @@ function refreshDashboard() {
 
   const commRate = Number(pay.commissionPct || 15);
   const orders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
-  document.getElementById('admin-orders-box').innerHTML = orders.length === 0
-    ? '<p class="card-sub">No customer orders yet.</p>'
-    : orders.map(o => {
-        const amtNum = Number(o.inrAmount || String(o.total || o.amount || '0').replace(/[^0-9.]/g, '') || 0);
-        const yourProfit = Math.round((amtNum * commRate) / 100);
-        const totalLabel = o.total || o.amount || ('₹' + amtNum);
-        const itemsLabel = o.itemsSummary || (Array.isArray(o.items) ? o.items.map(x => x.title).join(', ') : 'ZEXAQ Order');
-        return '<div class="row-item" style="display:block;">' +
-          '<div style="font-size:12px;font-weight:800;color:#3E140F;">#' + (o.id || 'ORD') + ' • ' + totalLabel + ' <span style="color:#059669;">(Your ' + commRate + '% Profit: ₹' + yourProfit + ')</span></div>' +
-          '<div style="font-size:11px;font-weight:700;margin-top:2px;">' + itemsLabel + '</div>' +
-          '<div style="font-size:10.5px;color:#686B78;margin-top:2px;">' + (o.name || 'Buyer') + ' (' + (o.phone || 'Verified') + ') — ' + (o.address || '') + '</div>' +
-        '</div>';
-      }).join('');
+  const ordBox = document.getElementById('admin-orders-box');
+  ordBox.innerHTML = '';
+  if (orders.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'card-sub';
+    p.textContent = 'No customer orders yet.';
+    ordBox.appendChild(p);
+  } else {
+    orders.forEach(o => {
+      const amtNum = Number(o.inrAmount || String(o.total || o.amount || '0').replace(/[^0-9.]/g, '') || 0);
+      const yourProfit = Math.round((amtNum * commRate) / 100);
+      const totalLabel = o.total || o.amount || ('₹' + amtNum);
+      const itemsLabel = o.itemsSummary || (Array.isArray(o.items) ? o.items.map(x => x.title).join(', ') : 'ZEXAQ Order');
+      const card = document.createElement('div');
+      card.className = 'row-item';
+      card.style.display = 'block';
+      card.textContent = '#' + (o.id || 'ORD') + ' • ' + totalLabel + ' (Profit: ₹' + yourProfit + ') — ' + itemsLabel + ' | ' + (o.name || 'Buyer') + ' (' + (o.phone || '') + ')';
+      ordBox.appendChild(card);
+    });
+  }
 }
