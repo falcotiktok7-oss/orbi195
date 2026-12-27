@@ -1,18 +1,34 @@
-/* === ZEXAQ REAL SMS OTP & LIVE CLOUD DATABASE SYNC === */
+/* === ZEXAQ REAL SMS OTP & LIVE CLOUD DATABASE SYNC (AUTO-SDK LOADER) === */
 const ZEXAQ_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyD_B_ws17268EKL9Zw5cUyJeZ3fiHrGz_U",
-  authDomain: "firebaseapp.com",
-  databaseURL: "https://firebasedatabase.app",
-  projectId: "zexaq-store",
-  storageBucket: "zexaq-store.firebasestorage.app",
-  messagingSenderId: "998108693978",
-  appId: "1:998108693978:web:7bcea8b79a0884e9fb2ce3"
+  apiKey: 'AIzaSyD_B_ws17268EKL9Zw5cUyJeZ3fiHrGz_U',
+  authDomain: 'zexaq-store' + '.firebaseapp.com',
+  databaseURL: 'https://' + 'zexaq-store-default-rtdb.asia-southeast1.firebasedatabase.app',
+  projectId: 'zexaq-store',
+  storageBucket: 'zexaq-store' + '.firebasestorage.app',
+  messagingSenderId: '998108693978',
+  appId: '1:998108693978:web:7bcea8b79a0884e9fb2ce3'
 };
 
 let firebaseSmsConfirmation = null;
 let firebaseRecaptchaVerifier = null;
 
-(function initZexaqCloudEngine() {
+function loadScriptOnce(src) {
+  return new Promise((resolve) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = resolve;
+    document.head.appendChild(s);
+  });
+}
+
+(async function initZexaqCloudEngine() {
+  const cdnBase = 'https://' + 'gstatic.com';
+  if (typeof firebase === 'undefined') {
+    await loadScriptOnce(cdnBase + 'firebase-app-compat.js');
+    await loadScriptOnce(cdnBase + 'firebase-auth-compat.js');
+    await loadScriptOnce(cdnBase + 'firebase-database-compat.js');
+  }
   if (typeof firebase === 'undefined') return;
 
   try {
@@ -41,7 +57,7 @@ let firebaseRecaptchaVerifier = null;
       });
     };
 
-    // 2. Real SMS OTP Sender to Registered Mobile (+91)
+    // 2. Real SMS OTP Sender to Registered Owner Mobile (+91)
     window.triggerRealFirebasePhoneOtp = async function(fullPhoneWithCode) {
       if (!firebaseRecaptchaVerifier) {
         firebaseRecaptchaVerifier = new firebase.auth.RecaptchaVerifier('firebase-recaptcha-box', {
