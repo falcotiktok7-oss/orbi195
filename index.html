@@ -912,6 +912,17 @@
     <button type="button" onclick="openOfficialAppStore()" style="padding:6px 13px;border-radius:999px;border:none;background:linear-gradient(135deg,#FDE047 0%,#F59E0B 100%);color:#2B0D09;font-size:11px;font-weight:900;cursor:pointer;flex-shrink:0;">Get App</button>
     <button type="button" onclick="dismissZexaq24hPill()" aria-label="Close" style="width:24px;height:24px;border-radius:50%;border:none;background:rgba(255,255,255,0.14);color:#FFFFFF;font-size:11px;font-weight:800;cursor:pointer;flex-shrink:0;">✕</button>
   </div>
+    <script>
+    window.onerror = function(msg, url, lineNo, colNo) {
+      alert('EXACT BUG FOUND:\nMessage: ' + msg + '\nFile: ' + url + '\nLine Number: ' + lineNo + ' (Col: ' + colNo + ')');
+      const sp = document.getElementById('zexaq-splash');
+      if (sp) sp.style.display = 'none';
+    };
+    setTimeout(function() {
+      const sp = document.getElementById('zexaq-splash');
+      if (sp) sp.style.display = 'none';
+    }, 1500);
+    </script>
   
    <script src="/firebase-otp.js?v=8"></script>
 </body>
