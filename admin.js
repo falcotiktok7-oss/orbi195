@@ -393,8 +393,7 @@ document.getElementById('gen-totp-btn').addEventListener('click', function() {
   }
   pendingTotpSecret = generateBase32Secret(16);
   const otpAuthUri = 'otpauth://totp/ZEXAQ:' + encodeURIComponent(gmail) + '?secret=' + pendingTotpSecret + '&issuer=ZEXAQ';
-  const qrHost = 'https://' + 'qrserver.com';
-  document.getElementById('totp-qr-img').src = qrHost + '/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(otpAuthUri);
+  document.getElementById('totp-qr-img').src = 'https://qrserver.com' + encodeURIComponent(otpAuthUri);
   document.getElementById('totp-secret-text').textContent = pendingTotpSecret;
   document.getElementById('totp-setup-box').style.display = 'block';
 });
@@ -423,9 +422,13 @@ document.getElementById('send-pin-otp-btn').addEventListener('click', function()
     showSecToast('Register your 10-digit Mobile Number first!', true);
     return;
   }
-  activePinOtp = String(Math.floor(100000 + Math.random() * 900000));
-  this.textContent = 'OTP: ' + activePinOtp;
-  showSecToast('✓ 6-Digit OTP sent to +91 ' + savedPhone + ' (Code: ' + activePinOtp + ')', false);
+  if (typeof window.triggerRealFirebasePhoneOtp === 'function') {
+    window.triggerRealFirebasePhoneOtp('+91' + savedPhone);
+    this.textContent = 'SMS OTP Sent ✓';
+    showSecToast('✓ Real SMS OTP sent to +91 ' + savedPhone, false);
+  } else {
+    showSecToast('Connect Firebase Phone Auth for SMS OTP, or use 6-Digit Google Authenticator Code!', true);
+  }
 });
 
 document.getElementById('save-security-btn').addEventListener('click', async function() {
@@ -454,6 +457,38 @@ document.getElementById('save-security-btn').addEventListener('click', async fun
   document.getElementById('sec-new-pin').value = '';
   document.getElementById('send-pin-otp-btn').textContent = 'Send Mobile OTP';
   showSecToast('✓ Verified! Secret PIN Updated Successfully.', false);
+});
+
+document.getElementById('open-forgot-pin-btn')?.addEventListener('click', function() {
+  const box = document.getElementById('forgot-pin-box');
+  if (box) box.style.display = box.style.display === 'none' ? 'block' : 'none';
+});
+
+document.getElementById('submit-forgot-pin-btn')?.addEventListener('click', async function() {
+  const savedTotp = localStorage.getItem(SEC_TOTP_KEY) || '';
+  const code = (document.getElementById('forgot-auth-code')?.value || '').trim();
+  const newPin = (document.getElementById('forgot-new-pin')?.value || '').trim();
+  const errEl = document.getElementById('pin-err');
+
+  if (!savedTotp) {
+    errEl.textContent = 'Google Authenticator not linked yet • Use Mobile + PIN';
+    errEl.style.display = 'block';
+    return;
+  }
+  const ok = await verifyTotpCode(savedTotp, code);
+  if (!ok) {
+    errEl.textContent = 'Invalid 6-Digit Google Authenticator Code!';
+    errEl.style.display = 'block';
+    return;
+  }
+  if (newPin.length < 4) {
+    errEl.textContent = 'Enter a 4 to 8 digit New Secret PIN!';
+    errEl.style.display = 'block';
+    return;
+  }
+  localStorage.setItem(SEC_PIN_KEY, newPin);
+  document.getElementById('forgot-pin-box').style.display = 'none';
+  openVaultSuccess();
 });
 
 // === PRODUCT UPLOAD, SELLER APPROVALS, BANK & ORDERS ===
