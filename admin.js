@@ -8,15 +8,6 @@ const SEC_GMAIL_KEY = 'zexaq_admin_owner_gmail';
 let activePinOtp = '';
 let pendingTotpSecret = '';
 
-if (window.location.search.includes('reset=1')) {
-  localStorage.removeItem(SEC_PIN_KEY);
-  localStorage.removeItem(SEC_PHONE_KEY);
-  localStorage.removeItem(SEC_FINGER_KEY);
-  localStorage.removeItem(SEC_FACE_KEY);
-  localStorage.removeItem(SEC_TOTP_KEY);
-  localStorage.removeItem(SEC_GMAIL_KEY);
-}
-
 // === RFC-6238 GOOGLE AUTHENTICATOR (TOTP) ENGINE ===
 function generateBase32Secret(len = 16) {
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
