@@ -147,3 +147,73 @@ window.verifyRealGmailOtp = function(enteredSixDigits) {
   }
   return false;
 };
+
+/* === LIVE CLOUD BRIDGE: BANK/ADS SETTINGS + 1000+ REAL PRODUCTS + ORDERS & TRACKING === */
+(function initZexaqMarketplaceCloudSync() {
+  const waitFb = setInterval(() => {
+    if (typeof firebase === 'undefined' || !firebase.apps || !firebase.apps.length) return;
+    clearInterval(waitFb);
+    const db = firebase.database();
+
+    // 1. Live Real Products (Single + 1,000+ Bulk + Sponsored Ads)
+    db.ref('zexaq_products').on('value', (snap) => {
+      const val = snap.val();
+      if (Array.isArray(val)) {
+        localStorage.setItem('zexaq_custom_products', JSON.stringify(val));
+        if (typeof refreshDashboard === 'function') refreshDashboard();
+        if (typeof renderProducts === 'function') renderProducts();
+      }
+    });
+
+    window.pushProductsToCloud = function(list) {
+      db.ref('zexaq_products').set(Array.isArray(list) ? list : []);
+    };
+
+    // 2. Live Seller Submissions
+    db.ref('zexaq_seller_submissions').on('value', (snap) => {
+      const val = snap.val();
+      if (Array.isArray(val)) {
+        localStorage.setItem('zexaq_seller_submissions', JSON.stringify(val));
+        if (typeof refreshDashboard === 'function') refreshDashboard();
+      }
+    });
+
+    window.pushSellerSubsToCloud = function(list) {
+      db.ref('zexaq_seller_submissions').set(Array.isArray(list) ? list : []);
+    };
+
+    // 3. Live Customer Orders & Courier Tracking Status
+    db.ref('zexaq_orders').on('value', (snap) => {
+      const val = snap.val();
+      if (Array.isArray(val)) {
+        localStorage.setItem('vexa_orders', JSON.stringify(val));
+        if (typeof refreshDashboard === 'function') refreshDashboard();
+        if (typeof renderOrders === 'function') renderOrders();
+      }
+    });
+
+    window.pushOrdersToCloud = function(list) {
+      db.ref('zexaq_orders').set(Array.isArray(list) ? list : []);
+    };
+
+    // 4. Live Bank UPI, Commission %, Coupon & App Store Links
+    db.ref('zexaq_store_settings').on('value', (snap) => {
+      const cfg = snap.val();
+      if (!cfg) return;
+      if (cfg.payment) localStorage.setItem('zexaq_admin_payment', JSON.stringify(cfg.payment));
+      if (cfg.coupon) localStorage.setItem('zexaq_admin_coupon', JSON.stringify(cfg.coupon));
+      if (cfg.links) localStorage.setItem('zexaq_admin_store_links', JSON.stringify(cfg.links));
+      if (typeof refreshDashboard === 'function') refreshDashboard();
+      if (typeof applyAdminStoreLinks === 'function') applyAdminStoreLinks();
+    });
+
+    window.pushStoreSettingsToCloud = function() {
+      db.ref('zexaq_store_settings').set({
+        payment: JSON.parse(localStorage.getItem('zexaq_admin_payment') || '{}'),
+        coupon: JSON.parse(localStorage.getItem('zexaq_admin_coupon') || '{}'),
+        links: JSON.parse(localStorage.getItem('zexaq_admin_store_links') || '{}'),
+        updatedAt: Date.now()
+      });
+    };
+  }, 300);
+})();
