@@ -98,6 +98,19 @@
 
   <!-- TAB 2: ADD & MANAGE REAL PRODUCTS -->
   <main id="admin-tab-products" class="admin-view">
+ <!-- 1,000+ BULK PRODUCT CSV / JSON IMPORTER -->
+    <section class="card ai-hero-card">
+      <span class="pill ai-pill">1,000+ BULK IMPORTER</span>
+      <h3 class="ai-heading">Bulk Upload 1,000+ Real Products</h3>
+      <p class="ai-sub">Upload a .CSV or .JSON supplier catalog file (Title, PriceINR, MRP, Category, ImageURL, Brand, Description) to publish 1,000+ products in 1 click.</p>
+      <div class="grid-2" style="margin-top:8px;">
+        <button type="button" id="download-csv-sample-btn" class="btn-glass" style="margin-top:0;">Download Sample CSV</button>
+        <label for="bulk-prod-file" class="btn-gold" style="margin-top:0;text-align:center;line-height:1.4;cursor:pointer;">Choose CSV / JSON File</label>
+      </div>
+      <input type="file" id="bulk-prod-file" accept=".csv,.json,text/csv,application/json" style="display:none;" />
+      <div id="bulk-import-status" class="ai-status" style="margin-top:8px;">Ready for 1,000+ product upload</div>
+    </section>
+    
     <section class="card">
       <h3 class="card-heading">+ Add Real Product</h3>
       <form id="add-prod-form">
@@ -174,6 +187,13 @@
       <input type="url" id="cfg-play-url" placeholder="https://google.com..." />
       <label>Apple App Store URL (Once Published)</label>
       <input type="url" id="cfg-ios-url" placeholder="https://apple.com..." />
+    
+      <label>Store Catalog Mode (Dummy Products Control)</label>
+      <select id="cfg-catalog-mode">
+        <option value="real_only">100% Real Products Only (Hide All Dummy Products)</option>
+        <option value="hybrid">Real Products + Demo Catalog (Until 100+ Real Items)</option>
+      </select>
+      
       <button type="button" id="save-admin-settings-btn" class="btn-primary">Save All Store Settings</button>
       <div id="saved-toast" class="saved-toast">✓ All Settings Saved Live!</div>
     </section>
