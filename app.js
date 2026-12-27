@@ -450,21 +450,47 @@ async function loadProducts(reset = true) {
 
   const limit = 30;
   const skip = (currentPage - 1) * limit;
-  const params = new URLSearchParams();
-  params.set('page', currentPage);
-  if (currentCategory) params.set('category', currentCategory);
-  if (currentQuery) params.set('q', currentQuery);
-  if (currentCurrency) params.set('currency', currentCurrency);
+  const activeCurr = currentCurrency || 'INR';
+  const payCfg = JSON.parse(localStorage.getItem('zexaq_admin_payment') || '{}');
+  const realOnlyMode = (payCfg.catalogMode || 'real_only') === 'real_only';
 
-  try {
-    let data = null;
+  // 1. Load 100% Real Products from Admin & Verified Sellers (Cloud Synced)
+  const rawReal = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
+  let realMapped = rawReal.map((item) => {
+    const usd = Number(item.usdPrice || 12);
+    const cmpUsd = Number(item.usdComparePrice || 0);
+    return {
+      ...item,
+      price: activeCurr === 'USD' ? '$' + usd.toFixed(2) : '₹' + Math.round(usd * 84.5).toLocaleString('en-IN'),
+      comparePrice: cmpUsd > usd ? (activeCurr === 'USD' ? '$' + cmpUsd.toFixed(2) : '₹' + Math.round(cmpUsd * 84.5).toLocaleString('en-IN')) : '',
+      tag: item.sponsored ? 'SPONSORED' : (item.tag || '')
+    };
+  });
+
+  if (currentCategory) {
+    realMapped = realMapped.filter(p => String(p.category || '').toLowerCase() === currentCategory.toLowerCase());
+  }
+  if (currentQuery) {
+    const qLow = currentQuery.toLowerCase();
+    realMapped = realMapped.filter(p =>
+      String(p.title || '').toLowerCase().includes(qLow) ||
+      String(p.description || '').toLowerCase().includes(qLow) ||
+      String(p.category || '').toLowerCase().includes(qLow)
+    );
+  }
+  // Keep Sponsored #1 Rank products at the very top
+  realMapped.sort((a, b) => (b.sponsored ? 1 : 0) - (a.sponsored ? 1 : 0));
+
+  let data = {
+    country: 'IN',
+    currency: activeCurr,
+    hasMore: (skip + limit) < realMapped.length,
+    products: realMapped.slice(skip, skip + limit)
+  };
+
+  // 2. Only load Demo Catalog if Admin explicitly switched Catalog Mode to 'hybrid'
+  if (!realOnlyMode && data.products.length < limit) {
     try {
-      const res = await fetch('/api/mart?' + params.toString());
-      if (res.ok) data = await res.json();
-    } catch (e) {}
-
-    if (!data || !data.products) {
-      const activeCurr = currentCurrency || 'INR';
       const apiHost = 'https://' + 'dummyjson.com';
       let directUrl = apiHost + '/products?limit=' + limit + '&skip=' + skip;
       if (currentQuery) directUrl = apiHost + '/products/search?q=' + encodeURIComponent(currentQuery) + '&limit=' + limit + '&skip=' + skip;
@@ -473,7 +499,7 @@ async function loadProducts(reset = true) {
       const directRes = await fetch(directUrl);
       const raw = await directRes.json();
       const blocked = ['groceries', 'kitchen-accessories'];
-      const origins = ['INDIA • BENGALURU HUB', 'JAPAN • TOKYO', 'GERMANY • BERLIN', 'USA • NEW YORK', 'SWISS • GENEVA', 'KOREA • SEOUL'];
+      const origins = ['INDIA • BENGALURU HUB', 'JAPAN • TOKYO', 'GERMANY • BERLIN', 'USA • NEW YORK', 'SWISS • GENEVA'];
       const mapped = (raw.products || [])
         .filter(item => !blocked.includes((item.category || '').toLowerCase()))
         .map((item, idx) => ({
@@ -487,32 +513,25 @@ async function loadProducts(reset = true) {
           image: item.images && item.images.length > 0 ? item.images[0] : item.thumbnail,
           images: item.images && item.images.length > 0 ? item.images : [item.thumbnail]
         }));
-      data = { country: 'IN', currency: activeCurr, hasMore: (skip + limit) < (raw.total || 0), products: mapped };
-    }
+      data.products = data.products.concat(mapped);
+      data.hasMore = (skip + limit) < (raw.total || 0);
+    } catch (e) {}
+  }
 
-    if (data.currency) {
-      currentCurrency = data.currency;
-      const currLabel = document.getElementById('currency-pill-text');
-      if (currLabel) currLabel.textContent = data.currency === 'INR' ? 'INR ₹' : 'USD $';
-    }
-    if (data.country) document.getElementById('region-badge').textContent = data.country + ' • LIVE';
+  const items = data.products || [];
+  hasMore = Boolean(data.hasMore);
 
-    const items = data.products || [];
-    const isBrowsingAll = !currentQuery && !currentCategory;
-    hasMore = isBrowsingAll ? true : Boolean(data.hasMore);
+  if (reset) allLoadedProducts = [...items];
+  else allLoadedProducts = [...allLoadedProducts, ...items];
 
-    if (reset) allLoadedProducts = [...items];
-    else allLoadedProducts = [...allLoadedProducts, ...items];
-
-    if (items.length === 0) {
-      isLoading = false;
-      if (isBrowsingAll) {
-        currentPage = 1;
-        return loadProducts(false);
-      }
-      loader.textContent = 'No more items in this filter.';
-      return;
-    }
+  if (items.length === 0) {
+    isLoading = false;
+    if (reset) grid.innerHTML = '';
+    loader.textContent = realOnlyMode
+      ? 'No real products in this category yet • Add products from ZEXAQ Admin!'
+      : 'No more items in this filter.';
+    return;
+  }
 
     const html = items.map((item, idx) => {
       const safeJson = JSON.stringify(item).replace(/'/g, "&apos;");
@@ -1241,7 +1260,7 @@ function clearReviewPhoto() {
   }, { passive: false });
 })();
 
-/* 4-Step Live Order Tracking & 24/7 Support Sheet */
+/* 4-Step Live Courier Order Tracking (Synced with Admin Panel) */
 function renderOrders() {
   const listEl = document.getElementById('orders-list');
   const emptyEl = document.getElementById('orders-empty');
@@ -1258,48 +1277,52 @@ function renderOrders() {
 
   emptyEl.style.display = 'none';
   listEl.innerHTML = orders.map(o => {
-    const trkId = 'ZXQ-TRK-' + String(o.id || '').replace(/\D/g, '').slice(-6).padStart(6, '4');
-    return [
-      '<div class="order-track-card">',
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">',
-          '<div>',
-            '<div style="font-size:12.5px;font-weight:800;color:#3E140F;">Order #' + o.id + '</div>',
-            '<div style="font-size:10.5px;font-weight:700;color:#2563EB;">Tracking ID: ' + trkId + '</div>',
-          '</div>',
-          '<span style="padding:4px 10px;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:10px;font-weight:800;">IN TRANSIT</span>',
-        '</div>',
-        '<div style="font-size:12px;font-weight:700;color:#0D0E12;padding:8px 10px;border-radius:12px;background:#FAF6F2;margin:8px 0;">',
-          (o.itemsSummary || 'ZEXAQ Worldwide Express Drop'),
-          '<div style="font-size:12px;font-weight:800;color:#059669;margin-top:3px;">Paid: ' + o.total + '</div>',
-        '</div>',
-        '<div class="track-timeline">',
-          '<div class="track-step done">',
-            '<span class="track-dot"></span>',
-            '<div class="track-step-title">Order Confirmed ✓</div>',
-            '<div class="track-step-sub">' + (o.date || 'Verified Today') + ' • Factory Direct Locked</div>',
-          '</div>',
-          '<div class="track-step done">',
-            '<span class="track-dot"></span>',
-            '<div class="track-step-title">Quality Checked &amp; Sealed ✓</div>',
-            '<div class="track-step-sub">Passed 12-point ZEXAQ authenticity inspection</div>',
-          '</div>',
-          '<div class="track-step active">',
-            '<span class="track-dot"></span>',
-            '<div class="track-step-title">Global Express Transit (Live)</div>',
-            '<div class="track-step-sub">Dispatched via priority air-courier hub</div>',
-          '</div>',
-          '<div class="track-step pending">',
-            '<span class="track-dot"></span>',
-            '<div class="track-step-title">Out for Delivery</div>',
-            '<div class="track-step-sub">Destination: ' + (o.address || 'Verified Address') + '</div>',
-          '</div>',
-        '</div>',
-        '<div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid rgba(92,29,22,0.08);">',
-          '<span style="font-size:11px;color:#686B78;">Recipient: <strong style="color:#0D0E12;">' + (o.name || 'Customer') + '</strong></span>',
-          '<button type="button" onclick="openSupportModal(\'' + o.id + '\')" style="padding:5px 11px;border-radius:999px;border:1px solid rgba(92,29,22,0.18);background:#FFFFFF;color:#3E140F;font-size:10.5px;font-weight:800;cursor:pointer;">Order Help</button>',
-        '</div>',
-      '</div>'
-    ].join('');
+    const trkId = o.trackingId ? o.trackingId : ('ZEXAQ-TRK-' + String(o.id || '').replace(/\D/g, '').slice(-6).padStart(6, '4'));
+    const courierLabel = o.courier ? (' • ' + o.courier) : '';
+    const liveStatus = o.status || 'Confirmed';
+    const isPacked = ['Packed', 'Shipped', 'Out for Delivery', 'Delivered'].includes(liveStatus);
+    const isShipped = ['Shipped', 'Out for Delivery', 'Delivered'].includes(liveStatus);
+    const isDelivered = liveStatus === 'Delivered';
+
+    return '<div class="order-track-card">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+        '<div>' +
+          '<div style="font-size:12.5px;font-weight:800;color:#3E140F;">Order #' + o.id + '</div>' +
+          '<div style="font-size:10.5px;font-weight:700;color:#2563EB;">AWB: ' + trkId + courierLabel + '</div>' +
+        '</div>' +
+        '<span style="padding:4px 10px;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:10px;font-weight:800;">' + liveStatus.toUpperCase() + '</span>' +
+      '</div>' +
+      '<div style="font-size:12px;font-weight:700;color:#0D0E12;padding:8px 10px;border-radius:12px;background:#FAF6F2;">' +
+        (o.itemsSummary || 'ZEXAQ Worldwide Express Drop') +
+        '<div style="font-size:12px;font-weight:800;color:#059669;margin-top:3px;">Paid: ' + o.total + '</div>' +
+      '</div>' +
+      '<div class="track-timeline">' +
+        '<div class="track-step done">' +
+          '<span class="track-dot"></span>' +
+          '<div class="track-step-title">Order Confirmed</div>' +
+          '<div class="track-step-sub">' + (o.date || 'Verified Today') + ' • Seller Notified</div>' +
+        '</div>' +
+        '<div class="track-step ' + (isPacked ? 'done' : 'pending') + '">' +
+          '<span class="track-dot"></span>' +
+          '<div class="track-step-title">Packed &amp; Quality Checked</div>' +
+          '<div class="track-step-sub">ZEXAQ Branded Packaging &amp; Invoice Ready</div>' +
+        '</div>' +
+        '<div class="track-step ' + (isDelivered ? 'done' : (isShipped ? 'active' : 'pending')) + '">' +
+          '<span class="track-dot"></span>' +
+          '<div class="track-step-title">' + (o.courier ? ('Shipped via ' + o.courier) : 'Courier Transit') + '</div>' +
+          '<div class="track-step-sub">Tracking AWB: ' + trkId + '</div>' +
+        '</div>' +
+        '<div class="track-step ' + (isDelivered ? 'done' : 'pending') + '">' +
+          '<span class="track-dot"></span>' +
+          '<div class="track-step-title">' + (isDelivered ? 'Delivered ✓' : 'Out for Delivery') + '</div>' +
+          '<div class="track-step-sub">Destination: ' + (o.address || 'Verified Address') + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid rgba(92,29,22,0.08);">' +
+        '<span style="font-size:11px;color:#686B78;">Recipient: <strong style="color:#0D0E12;">' + (o.name || 'Customer') + '</strong></span>' +
+        '<button type="button" onclick="openSupportModal(\'' + o.id + '\')" style="padding:5px 11px;border-radius:999px;border:none;background:#FAF6F2;color:#3E140F;font-size:11px;font-weight:800;cursor:pointer;">24/7 Help</button>' +
+      '</div>' +
+    '</div>';
   }).join('');
 }
 
@@ -2706,7 +2729,7 @@ if (checkoutFormEl) {
       const qrImg = document.getElementById('rpm-upi-qr');
       if (linkBtn) linkBtn.href = upiUri;
       if (upiTxt) upiTxt.textContent = payCfg.upiId;
-      if (qrImg) qrImg.src = 'https://qrserver.com' + encodeURIComponent(upiUri);
+      if (qrImg) qrImg.src = 'https://api.' + 'qrserver.' + 'com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(upiUri);
 
       // Automatically trigger phone UPI app chooser (GPay / PhonePe / Paytm)
       window.location.href = upiUri;
@@ -2735,6 +2758,7 @@ function finalizePaidOrder() {
   const orders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
   orders.unshift(pendingCheckoutOrder);
   localStorage.setItem('vexa_orders', JSON.stringify(orders));
+  if (typeof window.pushOrdersToCloud === 'function') window.pushOrdersToCloud(orders);
 
   const confirmedId = pendingCheckoutOrder.id;
   pendingCheckoutOrder = null;
