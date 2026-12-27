@@ -558,8 +558,7 @@ async function loadProducts(reset = true) {
     if (reset) grid.innerHTML = html || '<p style="color:#686B78;font-size:13px;padding:10px;">No products found.</p>';
     else grid.insertAdjacentHTML('beforeend', html);
     loader.textContent = hasMore ? '' : 'All global drops loaded.';
-  } catch (err) { loader.textContent = ''; }
-  finally { isLoading = false; }
+    isLoading = false;
 }
 
 function selectPdpVariant(el, val) {
