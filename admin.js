@@ -403,6 +403,7 @@ document.getElementById('gen-totp-btn').addEventListener('click', function() {
 
   qrHolder.style.height = 'auto';
   qrHolder.innerHTML = '<a href="' + otpAuthUri + '" style="display:inline-block;padding:10px 14px;border-radius:12px;background:#3E140F;color:#FDE047;font-size:11.5px;font-weight:800;text-decoration:none;">1-Tap Open Google Authenticator App ↗</a>';
+});
 
 document.getElementById('activate-totp-btn').addEventListener('click', async function() {
   const code = (document.getElementById('totp-verify-setup-inp').value || '').trim();
