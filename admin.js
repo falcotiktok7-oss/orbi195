@@ -597,39 +597,28 @@ document.getElementById('activate-totp-btn').addEventListener('click', async fun
 });
 
 document.getElementById('send-pin-otp-btn').addEventListener('click', async function() {
-  const selectedPhone = (document.getElementById('sec-otp-phone-select').value || '').trim();
-  if (selectedPhone.length !== 10) {
-    showSecToast('Add a 10-digit Mobile Number first!', true);
-    return;
-  }
-  if (typeof window.triggerRealFirebasePhoneOtp !== 'function') {
-    showSecToast('Cloud SMS loading... Wait 2 seconds & tap again!', true);
+  const gmail = (document.getElementById('sec-owner-gmail').value || localStorage.getItem(SEC_GMAIL_KEY) || '').trim();
+  if (!gmail || !gmail.includes('@')) {
+    showSecToast('Enter & save your Owner Gmail address above first!', true);
     return;
   }
   try {
-    this.textContent = 'Sending SMS...';
-    await window.triggerRealFirebasePhoneOtp('+91' + selectedPhone);
-    this.textContent = 'SMS OTP Sent ✓';
-    showSecToast('✓ Real SMS OTP sent to +91 ' + selectedPhone, false);
+    this.textContent = 'Sending Gmail OTP...';
+    await window.triggerRealGmailOtp(gmail);
+    this.textContent = 'Gmail OTP Sent ✓';
+    showSecToast('✓ Real 6-Digit OTP sent to ' + gmail + ' (Check Inbox/Spam)', false);
   } catch (err) {
-    this.textContent = 'Send SMS OTP';
-    showSecToast('SMS Error: ' + (err.code || err.message || 'Check Firebase SMS Policy'), true);
+    this.textContent = 'Send Gmail OTP';
+    showSecToast('Gmail OTP Error: ' + (err.message || err), true);
   }
 });
 
-document.getElementById('save-security-btn').addEventListener('click', async function() {
-  const phones = getPhonesList();
-  if (phones.length === 0) {
-    showSecToast('Blocked: Register a 10-digit Mobile Number first!', true);
-    return;
-  }
+document.getElementById('save-security-btn').addEventListener('click', function() {
   const enteredCode = (document.getElementById('sec-pin-otp-inp').value || '').trim();
-  const smsMatch = (typeof window.verifyRealFirebasePhoneOtp === 'function')
-    ? await window.verifyRealFirebasePhoneOtp(enteredCode)
-    : false;
+  const gmailOk = (typeof window.verifyRealGmailOtp === 'function') && window.verifyRealGmailOtp(enteredCode);
 
-  if (!smsMatch) {
-    showSecToast('Invalid Mobile SMS OTP! Only registered mobile OTP can change PIN.', true);
+  if (!gmailOk) {
+    showSecToast('Invalid or Expired 6-Digit Gmail OTP!', true);
     return;
   }
   const newPin = (document.getElementById('sec-new-pin').value || '').trim();
@@ -641,8 +630,8 @@ document.getElementById('save-security-btn').addEventListener('click', async fun
   if (typeof window.pushSecurityToCloud === 'function') window.pushSecurityToCloud();
   document.getElementById('sec-pin-otp-inp').value = '';
   document.getElementById('sec-new-pin').value = '';
-  document.getElementById('send-pin-otp-btn').textContent = 'Send SMS OTP';
-  showSecToast('✓ SMS OTP Verified! Secret PIN Updated.', false);
+  document.getElementById('send-pin-otp-btn').textContent = 'Send Gmail OTP';
+  showSecToast('✓ Gmail OTP Verified! Secret PIN Updated.', false);
 });
 
 document.getElementById('open-forgot-pin-btn').addEventListener('click', function() {
@@ -652,35 +641,33 @@ document.getElementById('open-forgot-pin-btn').addEventListener('click', functio
 });
 
 document.getElementById('forgot-send-sms-btn').addEventListener('click', async function() {
-  const selectedPhone = (document.getElementById('forgot-phone-select').value || '').trim();
+  const gmail = (localStorage.getItem(SEC_GMAIL_KEY) || '').trim();
   const errEl = document.getElementById('pin-err');
-  if (selectedPhone.length !== 10) {
-    errEl.textContent = 'No Registered Mobile Number found!';
+  if (!gmail) {
+    errEl.textContent = 'No Registered Owner Gmail found!';
     errEl.style.display = 'block';
     return;
   }
   try {
-    this.textContent = 'Sending SMS OTP...';
-    await window.triggerRealFirebasePhoneOtp('+91' + selectedPhone);
-    this.textContent = 'SMS OTP Sent ✓';
+    this.textContent = 'Sending Gmail OTP...';
+    await window.triggerRealGmailOtp(gmail);
+    this.textContent = 'OTP Sent to Gmail ✓';
     errEl.style.display = 'none';
   } catch (err) {
-    this.textContent = 'Send SMS OTP';
-    errEl.textContent = 'SMS Error: ' + (err.code || err.message || 'Check Firebase SMS Policy');
+    this.textContent = 'Send Gmail OTP';
+    errEl.textContent = 'Gmail OTP Error: ' + (err.message || err);
     errEl.style.display = 'block';
   }
 });
 
-document.getElementById('submit-forgot-pin-btn').addEventListener('click', async function() {
+document.getElementById('submit-forgot-pin-btn').addEventListener('click', function() {
   const otpCode = (document.getElementById('forgot-sms-otp-inp').value || '').trim();
   const newPin = (document.getElementById('forgot-new-pin').value || '').trim();
   const errEl = document.getElementById('pin-err');
 
-  const smsOk = (typeof window.verifyRealFirebasePhoneOtp === 'function')
-    ? await window.verifyRealFirebasePhoneOtp(otpCode)
-    : false;
-  if (!smsOk) {
-    errEl.textContent = 'Invalid SMS OTP from Registered Mobile!';
+  const gmailOk = (typeof window.verifyRealGmailOtp === 'function') && window.verifyRealGmailOtp(otpCode);
+  if (!gmailOk) {
+    errEl.textContent = 'Invalid or Expired 6-Digit Gmail OTP!';
     errEl.style.display = 'block';
     return;
   }
@@ -913,3 +900,108 @@ function refreshDashboard() {
     });
   }
 }
+
+/* === 5-LAYER ANTI-BOT, ANTI-BRUTE-FORCE & INTRUDER SHIELD === */
+const FAIL_COUNT_KEY = 'zexaq_vault_fail_count';
+const LOCK_UNTIL_KEY = 'zexaq_vault_lock_until';
+const INTRUDER_LOG_KEY = 'zexaq_vault_intruder_logs';
+const vaultLoadedAt = Date.now();
+let lastActivityTime = Date.now();
+
+function logIntruderEvent(reason) {
+  const logs = JSON.parse(localStorage.getItem(INTRUDER_LOG_KEY) || '[]');
+  logs.unshift({
+    time: new Date().toLocaleString(),
+    reason: reason,
+    agent: (navigator.userAgent || 'Unknown').slice(0, 55)
+  });
+  localStorage.setItem(INTRUDER_LOG_KEY, JSON.stringify(logs.slice(0, 20)));
+}
+
+function checkVaultFreezeState() {
+  const lockUntil = Number(localStorage.getItem(LOCK_UNTIL_KEY) || 0);
+  const errEl = document.getElementById('pin-err');
+  const unlockBtn = document.getElementById('unlock-admin-btn');
+  if (lockUntil > Date.now()) {
+    const minsLeft = Math.ceil((lockUntil - Date.now()) / 60000);
+    if (errEl) {
+      errEl.textContent = 'VAULT FROZEN: Too many failed attempts. Try after ' + minsLeft + ' min.';
+      errEl.style.display = 'block';
+    }
+    if (unlockBtn) unlockBtn.disabled = true;
+    return true;
+  }
+  if (unlockBtn) unlockBtn.disabled = false;
+  return false;
+}
+checkVaultFreezeState();
+
+document.getElementById('unlock-admin-btn').addEventListener('click', function(e) {
+  if (checkVaultFreezeState()) {
+    e.stopImmediatePropagation();
+    return;
+  }
+  const trapVal = (document.getElementById('bot-trap-field')?.value || '').trim();
+  const isTooFast = (Date.now() - vaultLoadedAt) < 400;
+  if (trapVal !== '' || isTooFast) {
+    e.stopImmediatePropagation();
+    logIntruderEvent('Automated Bot Blocked (Honeypot / Speed Trap)');
+    localStorage.setItem(LOCK_UNTIL_KEY, String(Date.now() + 15 * 60 * 1000));
+    checkVaultFreezeState();
+    return;
+  }
+
+  const enteredPin = (document.getElementById('admin-pin-inp').value || '').trim();
+  const realPin = localStorage.getItem(SEC_PIN_KEY) || '7860';
+  if (enteredPin !== realPin) {
+    const fails = Number(localStorage.getItem(FAIL_COUNT_KEY) || 0) + 1;
+    localStorage.setItem(FAIL_COUNT_KEY, String(fails));
+    logIntruderEvent('Failed PIN Attempt #' + fails);
+    if (fails >= 3) {
+      localStorage.setItem(LOCK_UNTIL_KEY, String(Date.now() + 15 * 60 * 1000));
+      localStorage.setItem(FAIL_COUNT_KEY, '0');
+      checkVaultFreezeState();
+    }
+  } else {
+    localStorage.setItem(FAIL_COUNT_KEY, '0');
+  }
+}, true);
+
+['click', 'touchstart', 'keydown'].forEach(evt => {
+  document.addEventListener(evt, () => { lastActivityTime = Date.now(); }, { passive: true });
+});
+
+setInterval(() => {
+  const gate = document.getElementById('pin-gate');
+  if (gate && gate.style.display === 'none' && (Date.now() - lastActivityTime) > 15 * 60 * 1000) {
+    document.getElementById('lock-vault-now-btn')?.click();
+  }
+}, 15000);
+
+const origRenderSecLists = renderSecurityLists;
+renderSecurityLists = function() {
+  origRenderSecLists();
+  const box = document.getElementById('intruder-log-box');
+  if (!box) return;
+  const logs = JSON.parse(localStorage.getItem(INTRUDER_LOG_KEY) || '[]');
+  box.innerHTML = '';
+  if (logs.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'card-sub';
+    p.textContent = '✓ Clean: Zero bot or unauthorized attempts detected.';
+    box.appendChild(p);
+  } else {
+    logs.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'row-item';
+      row.style.display = 'block';
+      row.textContent = '⚠ ' + item.reason + ' • ' + item.time;
+      box.appendChild(row);
+    });
+  }
+};
+
+document.getElementById('clear-intruder-log-btn')?.addEventListener('click', function() {
+  localStorage.removeItem(INTRUDER_LOG_KEY);
+  renderSecurityLists();
+});
