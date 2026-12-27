@@ -95,7 +95,7 @@ function loadScriptOnce(src) {
 const ZEXAQ_EMAILJS_CFG = {
   serviceId: 'service_o6oxqlk',
   templateId: 'template_exvz4bj',
-  publicKey: 'pQyMObolxYvWlaeZE'
+  publicKey: 'pQyMOboIxYvWlaeZE'
 };
 
 let activeGmailOtpCode = '';
