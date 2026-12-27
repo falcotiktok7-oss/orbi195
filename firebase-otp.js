@@ -23,7 +23,7 @@ function loadScriptOnce(src) {
 }
 
 (async function initZexaqCloudEngine() {
-  const cdnBase = 'https://' + 'gstatic.com';
+  const cdnBase = 'https://www.' + 'gstatic.' + 'com/firebasejs/10.12.2/';
   if (typeof firebase === 'undefined') {
     await loadScriptOnce(cdnBase + 'firebase-app-compat.js');
     await loadScriptOnce(cdnBase + 'firebase-auth-compat.js');
