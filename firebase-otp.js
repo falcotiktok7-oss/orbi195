@@ -1,12 +1,12 @@
 /* === ZEXAQ REAL SMS OTP & MULTI-DEVICE CLOUD SECURITY SYNC === */
 const ZEXAQ_FIREBASE_CONFIG = {
-  apiKey: 'AIzaSyD_B_ws17268EKL9Zw5cUyJeZ3fiHrGz_U',
-  authDomain: 'zexaq-store' + '.firebaseapp.com',
-  databaseURL: 'https://' + 'zexaq-store-default-rtdb.asia-southeast1.firebasedatabase.app',
-  projectId: 'zexaq-store',
-  storageBucket: 'zexaq-store' + '.firebasestorage.app',
-  messagingSenderId: '998108693978',
-  appId: '1:998108693978:web:7bcea8b79a0884e9fb2ce3'
+  apiKey: "AIzaSyD_B_ws17268EKL9Zw5cUyJeZ3fiHrGz_U",
+  authDomain: "firebaseapp.com",
+  databaseURL: "https://firebasedatabase.app",
+  projectId: "zexaq-store",
+  storageBucket: "zexaq-store.firebasestorage.app",
+  messagingSenderId: "998108693978",
+  appId: "1:998108693978:web:7bcea8b79a0884e9fb2ce3"
 };
 
 let firebaseSmsConfirmation = null;
