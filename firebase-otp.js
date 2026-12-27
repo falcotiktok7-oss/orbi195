@@ -1,4 +1,4 @@
-/* === ZEXAQ REAL SMS OTP & LIVE CLOUD DATABASE SYNC (AUTO-SDK LOADER) === */
+/* === ZEXAQ REAL SMS OTP & MULTI-DEVICE CLOUD SECURITY SYNC === */
 const ZEXAQ_FIREBASE_CONFIG = {
   apiKey: 'AIzaSyD_B_ws17268EKL9Zw5cUyJeZ3fiHrGz_U',
   authDomain: 'zexaq-store' + '.firebaseapp.com',
@@ -36,28 +36,30 @@ function loadScriptOnce(src) {
     const auth = firebase.auth();
     const db = firebase.database();
 
-    // 1. Live Cross-Device Owner Vault Security Sync
+    // Sync Owner Vault Security (PIN, Mobile List, Face Profiles, Authenticator) across all mobiles
     db.ref('zexaq_vault_security').on('value', (snap) => {
       const data = snap.val();
       if (!data) return;
       if (data.pin) localStorage.setItem('zexaq_admin_pin', data.pin);
-      if (data.phone) localStorage.setItem('zexaq_admin_owner_phone', data.phone);
+      if (data.phonesJson) localStorage.setItem('zexaq_admin_phones_list', data.phonesJson);
+      if (data.facesJson) localStorage.setItem('zexaq_admin_faces_list', data.facesJson);
       if (data.totpSecret) localStorage.setItem('zexaq_admin_totp_secret', data.totpSecret);
       if (data.gmail) localStorage.setItem('zexaq_admin_owner_gmail', data.gmail);
       if (typeof initVaultGate === 'function') initVaultGate();
+      if (typeof renderSecurityLists === 'function') renderSecurityLists();
     });
 
     window.pushSecurityToCloud = function() {
       db.ref('zexaq_vault_security').set({
         pin: localStorage.getItem('zexaq_admin_pin') || '7860',
-        phone: localStorage.getItem('zexaq_admin_owner_phone') || '',
+        phonesJson: localStorage.getItem('zexaq_admin_phones_list') || '[]',
+        facesJson: localStorage.getItem('zexaq_admin_faces_list') || '[]',
         totpSecret: localStorage.getItem('zexaq_admin_totp_secret') || '',
         gmail: localStorage.getItem('zexaq_admin_owner_gmail') || '',
         updatedAt: Date.now()
       });
     };
 
-    // 2. Real SMS OTP Sender to Registered Owner Mobile (+91)
     window.triggerRealFirebasePhoneOtp = async function(fullPhoneWithCode) {
       if (!firebaseRecaptchaVerifier) {
         firebaseRecaptchaVerifier = new firebase.auth.RecaptchaVerifier('firebase-recaptcha-box', {
@@ -68,7 +70,6 @@ function loadScriptOnce(src) {
       return true;
     };
 
-    // 3. Real SMS OTP Verifier
     window.verifyRealFirebasePhoneOtp = async function(sixDigitCode) {
       if (!firebaseSmsConfirmation) return false;
       try {
