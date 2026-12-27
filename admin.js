@@ -393,10 +393,35 @@ document.getElementById('gen-totp-btn').addEventListener('click', function() {
   }
   pendingTotpSecret = generateBase32Secret(16);
   const otpAuthUri = 'otpauth://totp/ZEXAQ:' + encodeURIComponent(gmail) + '?secret=' + pendingTotpSecret + '&issuer=ZEXAQ';
-  document.getElementById('totp-qr-img').src = 'https://qrserver.com' + encodeURIComponent(otpAuthUri);
+
+  const qrImg = document.getElementById('totp-qr-img');
+  const setupBox = document.getElementById('totp-setup-box');
   document.getElementById('totp-secret-text').textContent = pendingTotpSecret;
-  document.getElementById('totp-setup-box').style.display = 'block';
+  setupBox.style.display = 'block';
+
+  // Render crisp local QR code directly in browser
+  let qrHolder = document.getElementById('totp-local-qr-box');
+  if (!qrHolder) {
+    qrHolder = document.createElement('div');
+    qrHolder.id = 'totp-local-qr-box';
+    qrHolder.style.cssText = 'width:168px;height:168px;margin:0 auto;padding:8px;background:#FFFFFF;border-radius:12px;display:flex;align-items:center;justify-content:center;';
+    qrImg.parentNode.insertBefore(qrHolder, qrImg);
+  }
+  qrImg.style.display = 'none';
+  qrHolder.innerHTML = '';
+
+  if (typeof QRCode !== 'undefined') {
+    new QRCode(qrHolder, {
+      text: otpAuthUri,
+      width: 152,
+      height: 152,
+      colorDark: '#0D0E12',
+      colorLight: '#FFFFFF',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  }
 });
+
 
 document.getElementById('activate-totp-btn').addEventListener('click', async function() {
   const code = (document.getElementById('totp-verify-setup-inp').value || '').trim();
