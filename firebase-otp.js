@@ -94,8 +94,8 @@ function loadScriptOnce(src) {
 /* === REAL GMAIL EMAIL OTP ENGINE (EMAILJS - 100% FREE & LIVE) === */
 const ZEXAQ_EMAILJS_CFG = {
   serviceId: 'service_o6oxqlk',
-  templateId: 'template_exvz4bj',
-  publicKey: 'pQyMOboIxYvWlaeZE'
+  templateId: 'template_j60llk8',
+  publicKey: 'pQyMOboIxYvWIaeZE'
 };
 
 let activeGmailOtpCode = '';
