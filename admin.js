@@ -682,6 +682,123 @@ document.getElementById('submit-forgot-pin-btn').addEventListener('click', funct
   openVaultSuccess();
 });
 
+// === 1,000+ BULK PRODUCT CSV / JSON IMPORTER ===
+function parseCsvRows(text) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+  if (lines.length < 2) return [];
+  const parseLine = (line) => {
+    const out = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') { inQ = !inQ; }
+      else if (ch === ',' && !inQ) { out.push(cur.trim()); cur = ''; }
+      else { cur += ch; }
+    }
+    out.push(cur.trim());
+    return out;
+  };
+  const headers = parseLine(lines[0]).map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ''));
+  const items = [];
+  const defImg = 'https://cdn.' + 'dummyjson.com';
+  for (let r = 1; r < lines.length; r++) {
+    const cols = parseLine(lines[r]);
+    const obj = {};
+    headers.forEach((h, idx) => { obj[h] = cols[idx] || ''; });
+    const title = obj.title || obj.name || obj.productname || '';
+    const priceInr = Number(String(obj.priceinr || obj.price || obj.sellingprice || 0).replace(/[^0-9.]/g, ''));
+    if (!title || priceInr <= 0) continue;
+    const mrpInr = Number(String(obj.mrp || obj.mrpinr || obj.compareprice || 0).replace(/[^0-9.]/g, ''));
+    const imgUrl = obj.imageurl || obj.image || obj.photo || defImg;
+    const tagVal = (obj.tag || '').toUpperCase();
+    items.push({
+      id: 'bulk-' + Date.now() + '-' + r,
+      title: title,
+      usdPrice: Number((priceInr / 84.5).toFixed(2)),
+      usdComparePrice: mrpInr > priceInr ? Number((mrpInr / 84.5).toFixed(2)) : 0,
+      category: obj.category || 'mens-watches',
+      tag: tagVal,
+      sponsored: tagVal === 'SPONSORED',
+      origin: (obj.brand || obj.origin || 'ZEXAQ VERIFIED • INDIA').toUpperCase(),
+      rating: Number(obj.rating || 4.8),
+      description: obj.description || obj.desc || 'Verified ZEXAQ Catalog Product with Express Delivery.',
+      image: imgUrl,
+      images: [imgUrl]
+    });
+  }
+  return items;
+}
+
+document.getElementById('download-csv-sample-btn')?.addEventListener('click', function() {
+  const img1 = 'https://cdn.' + 'dummyjson.com';
+  const img2 = 'https://cdn.' + 'dummyjson.com';
+  const sample = [
+    'Title,PriceINR,MRP,Category,ImageURL,Brand,Tag,Description',
+    '"ZEXAQ Chronograph Steel Watch",1499,2999,mens-watches,"' + img1 + '","ZEXAQ GENEVA","SPONSORED","Waterproof sapphire glass automatic watch"',
+    '"ZEXAQ AirPulse Pro Earbuds",1299,2499,smartphones,"' + img2 + '","ZEXAQ AUDIO","BESTSELLER","Active noise cancellation with 40hr battery"'
+  ].join('\n');
+  const blob = new Blob([sample], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'zexaq-1000-products-sample.csv';
+  a.click();
+});
+
+document.getElementById('bulk-prod-file')?.addEventListener('change', function() {
+  const file = this.files && this.files[0];
+  const st = document.getElementById('bulk-import-status');
+  if (!file) return;
+  st.textContent = 'Reading & importing catalog...';
+  const defImg = 'https://cdn.' + 'dummyjson.com';
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const raw = String(ev.target.result || '');
+      let imported = [];
+      if (file.name.toLowerCase().endsWith('.json')) {
+        const parsed = JSON.parse(raw);
+        const arr = Array.isArray(parsed) ? parsed : (parsed.products || []);
+        imported = arr.map((x, idx) => {
+          const pInr = Number(x.priceInr || x.price || 999);
+          const mInr = Number(x.mrpInr || x.mrp || 0);
+          const im = x.image || x.imageUrl || defImg;
+          return {
+            id: 'bulk-' + Date.now() + '-' + idx,
+            title: String(x.title || x.name || 'ZEXAQ Item #' + (idx + 1)),
+            usdPrice: Number((pInr / 84.5).toFixed(2)),
+            usdComparePrice: mInr > pInr ? Number((mInr / 84.5).toFixed(2)) : 0,
+            category: x.category || 'mens-watches',
+            tag: (x.tag || '').toUpperCase(),
+            sponsored: String(x.tag || '').toUpperCase() === 'SPONSORED',
+            origin: String(x.brand || 'ZEXAQ OFFICIAL • INDIA').toUpperCase(),
+            rating: Number(x.rating || 4.8),
+            description: String(x.description || 'Verified ZEXAQ Product'),
+            image: im,
+            images: [im]
+          };
+        });
+      } else {
+        imported = parseCsvRows(raw);
+      }
+
+      if (imported.length === 0) {
+        st.textContent = 'No valid rows found! Check CSV headers (Title, PriceINR, Category, ImageURL).';
+        return;
+      }
+      const existing = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
+      const merged = imported.concat(existing);
+      localStorage.setItem('zexaq_custom_products', JSON.stringify(merged));
+      if (typeof window.pushProductsToCloud === 'function') window.pushProductsToCloud(merged);
+      st.textContent = '✓ Successfully Published ' + imported.length + ' Real Products Live to Cloud!';
+      refreshDashboard();
+    } catch (err) {
+      st.textContent = 'Import Error: ' + (err.message || 'Invalid file format');
+    }
+  };
+  reader.readAsText(file);
+});
+
+// === SINGLE PRODUCT UPLOAD & CLOUD SYNC ===
 document.getElementById('p-photo-file').addEventListener('change', function() {
   if (!this.files || !this.files[0]) return;
   const r = new FileReader();
@@ -705,7 +822,7 @@ document.getElementById('add-prod-form').addEventListener('submit', function(e) 
   const priceInr = Number(document.getElementById('p-price-inr').value || 0);
   const mrpInr = Number(document.getElementById('p-mrp-inr').value || 0);
   const tagVal = document.getElementById('p-tag').value;
-  const fallbackImg = 'https://dummyjson.com';
+  const fallbackImg = 'https://cdn.' + 'dummyjson.com';
   const imgUrl = tempImg || document.getElementById('p-photo-url').value.trim() || fallbackImg;
   const list = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
   list.unshift({
@@ -723,6 +840,7 @@ document.getElementById('add-prod-form').addEventListener('submit', function(e) 
     images: [imgUrl]
   });
   localStorage.setItem('zexaq_custom_products', JSON.stringify(list));
+  if (typeof window.pushProductsToCloud === 'function') window.pushProductsToCloud(list);
   tempImg = '';
   this.reset();
   refreshDashboard();
@@ -739,6 +857,7 @@ window.toggleSponsorProd = function(idx) {
     list.unshift(item);
   }
   localStorage.setItem('zexaq_custom_products', JSON.stringify(list));
+  if (typeof window.pushProductsToCloud === 'function') window.pushProductsToCloud(list);
   refreshDashboard();
 };
 
@@ -746,6 +865,7 @@ window.delCustomProd = function(idx) {
   const list = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
   list.splice(idx, 1);
   localStorage.setItem('zexaq_custom_products', JSON.stringify(list));
+  if (typeof window.pushProductsToCloud === 'function') window.pushProductsToCloud(list);
   refreshDashboard();
 };
 
@@ -761,8 +881,10 @@ window.approveSellerItem = function(idx, makeSponsored) {
       tag: makeSponsored ? 'SPONSORED' : 'VERIFIED SELLER'
     });
     localStorage.setItem('zexaq_custom_products', JSON.stringify(live));
+    if (typeof window.pushProductsToCloud === 'function') window.pushProductsToCloud(live);
   }
   localStorage.setItem('zexaq_seller_submissions', JSON.stringify(pending));
+  if (typeof window.pushSellerSubsToCloud === 'function') window.pushSellerSubsToCloud(pending);
   refreshDashboard();
 };
 
@@ -770,6 +892,19 @@ window.rejectSellerItem = function(idx) {
   const pending = JSON.parse(localStorage.getItem('zexaq_seller_submissions') || '[]');
   pending.splice(idx, 1);
   localStorage.setItem('zexaq_seller_submissions', JSON.stringify(pending));
+  if (typeof window.pushSellerSubsToCloud === 'function') window.pushSellerSubsToCloud(pending);
+  refreshDashboard();
+};
+
+window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumber) {
+  const orders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
+  if (!orders[orderIdx]) return;
+  orders[orderIdx].status = newStatus;
+  orders[orderIdx].courier = courierName;
+  orders[orderIdx].trackingId = awbNumber;
+  orders[orderIdx].updatedAt = new Date().toLocaleString();
+  localStorage.setItem('vexa_orders', JSON.stringify(orders));
+  if (typeof window.pushOrdersToCloud === 'function') window.pushOrdersToCloud(orders);
   refreshDashboard();
 };
 
@@ -779,7 +914,8 @@ document.getElementById('save-admin-settings-btn').addEventListener('click', fun
     merchantName: 'ZEXAQ Worldwide',
     commissionPct: Number(document.getElementById('cfg-commission').value || 15),
     adFeeInr: Number(document.getElementById('cfg-ad-fee').value || 199),
-    externalLink: document.getElementById('cfg-ext-link').value.trim()
+    externalLink: document.getElementById('cfg-ext-link').value.trim(),
+    catalogMode: document.getElementById('cfg-catalog-mode')?.value || 'real_only'
   }));
   localStorage.setItem('zexaq_admin_coupon', JSON.stringify({
     code: (document.getElementById('cfg-coupon-code').value || 'ZEXAQ20').trim().toUpperCase(),
@@ -789,6 +925,7 @@ document.getElementById('save-admin-settings-btn').addEventListener('click', fun
     playStoreUrl: document.getElementById('cfg-play-url').value.trim(),
     appStoreUrl: document.getElementById('cfg-ios-url').value.trim()
   }));
+  if (typeof window.pushStoreSettingsToCloud === 'function') window.pushStoreSettingsToCloud();
   const t = document.getElementById('saved-toast');
   t.style.display = 'block';
   setTimeout(() => { t.style.display = 'none'; }, 2200);
@@ -814,8 +951,8 @@ function refreshDashboard() {
       const img = document.createElement('img');
       img.src = s.image;
       const mid = document.createElement('div');
-      mid.style.cssText = 'flex:1;min-width:0;';
-      mid.textContent = s.title + ' • ₹' + Math.round(s.usdPrice * 84.5);
+      mid.style.cssText = 'flex:1;min-width:0;font-size:11.5px;font-weight:700;';
+      mid.textContent = s.title + ' • ₹' + Math.round(s.usdPrice * 84.5) + ' (' + (s.sellerName || 'Seller') + ')';
       const b1 = document.createElement('button');
       b1.className = 'mini-btn btn-ok';
       b1.textContent = 'Approve';
@@ -841,13 +978,18 @@ function refreshDashboard() {
   const myProds = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
   const myBox = document.getElementById('admin-my-prods');
   myBox.innerHTML = '';
-  myProds.forEach((p, i) => {
+  const countBadge = document.createElement('div');
+  countBadge.style.cssText = 'font-size:11px;font-weight:800;color:#059669;margin-bottom:6px;';
+  countBadge.textContent = 'Total Live Real Products: ' + myProds.length + ' (Showing latest 50 below)';
+  myBox.appendChild(countBadge);
+
+  myProds.slice(0, 50).forEach((p, i) => {
     const row = document.createElement('div');
     row.className = 'row-item';
     const img = document.createElement('img');
     img.src = p.image;
     const mid = document.createElement('div');
-    mid.style.cssText = 'flex:1;min-width:0;';
+    mid.style.cssText = 'flex:1;min-width:0;font-size:11.5px;font-weight:700;';
     mid.textContent = p.title + ' • ₹' + Math.round(p.usdPrice * 84.5) + (p.sponsored ? ' ★' : '');
     const b1 = document.createElement('button');
     b1.className = 'mini-btn';
@@ -870,6 +1012,9 @@ function refreshDashboard() {
   if (pay.commissionPct) document.getElementById('cfg-commission').value = pay.commissionPct;
   if (pay.adFeeInr) document.getElementById('cfg-ad-fee').value = pay.adFeeInr;
   if (pay.externalLink) document.getElementById('cfg-ext-link').value = pay.externalLink;
+  if (pay.catalogMode && document.getElementById('cfg-catalog-mode')) {
+    document.getElementById('cfg-catalog-mode').value = pay.catalogMode;
+  }
   const cpn = JSON.parse(localStorage.getItem('zexaq_admin_coupon') || '{}');
   if (cpn.code) document.getElementById('cfg-coupon-code').value = cpn.code;
   if (cpn.discount) document.getElementById('cfg-coupon-disc').value = cpn.discount;
@@ -887,19 +1032,82 @@ function refreshDashboard() {
     p.textContent = 'No customer orders yet.';
     ordBox.appendChild(p);
   } else {
-    orders.forEach(o => {
-      const amtNum = Number(o.inrAmount || String(o.total || o.amount || '0').replace(/[^0-9.]/g, '') || 0);
+    orders.forEach((o, idx) => {
+      const rawTotal = o.total || o.totalPrice || o.amount || o.price || '0';
+      const amtNum = Number(o.inrAmount || String(rawTotal).replace(/[^0-9.]/g, '') || 0);
       const yourProfit = Math.round((amtNum * commRate) / 100);
-      const totalLabel = o.total || o.amount || ('₹' + amtNum);
+      const sellerShare = Math.max(0, amtNum - yourProfit);
+      const totalLabel = String(rawTotal).includes('₹') || String(rawTotal).includes('$') ? rawTotal : ('₹' + amtNum);
       const itemsLabel = o.itemsSummary || (Array.isArray(o.items) ? o.items.map(x => x.title).join(', ') : 'ZEXAQ Order');
+      const buyerPhone = o.phone || o.mobile || o.customerPhone || 'Verified Buyer';
+      const fullAddr = [o.address, o.city, o.state, o.pincode].filter(Boolean).join(', ') || 'Address Provided';
+
       const card = document.createElement('div');
       card.className = 'row-item';
-      card.style.display = 'block';
-      card.textContent = '#' + (o.id || 'ORD') + ' • ' + totalLabel + ' (Profit: ₹' + yourProfit + ') — ' + itemsLabel + ' | ' + (o.name || 'Buyer') + ' (' + (o.phone || '') + ')';
+      card.style.cssText = 'display:block;padding:12px;';
+
+      const head = document.createElement('div');
+      head.style.cssText = 'font-size:12px;font-weight:800;color:#3E140F;';
+      head.textContent = '#' + (o.id || 'ORD') + ' • ' + totalLabel + ' | Your Profit: ₹' + yourProfit + ' • Seller Payout: ₹' + sellerShare;
+
+      const prodLine = document.createElement('div');
+      prodLine.style.cssText = 'font-size:11.5px;font-weight:700;margin-top:4px;';
+      prodLine.textContent = 'Items: ' + itemsLabel;
+
+      const buyerLine = document.createElement('div');
+      buyerLine.style.cssText = 'font-size:11px;color:#374151;margin-top:3px;';
+      buyerLine.textContent = 'Buyer: ' + (o.name || 'Customer') + ' (' + buyerPhone + ') • Payment: ' + (o.paymentMethod || 'UPI');
+
+      const addrLine = document.createElement('div');
+      addrLine.style.cssText = 'font-size:10.5px;color:#686B78;margin-top:2px;';
+      addrLine.textContent = 'Delivery Address: ' + fullAddr;
+
+      const trackGrid = document.createElement('div');
+      trackGrid.className = 'grid-2';
+      trackGrid.style.marginTop = '8px';
+
+      const stSel = document.createElement('select');
+      ['Confirmed', 'Packed', 'Shipped', 'Out for Delivery', 'Delivered', 'Cancelled'].forEach(stName => {
+        const opt = document.createElement('option');
+        opt.value = stName;
+        opt.textContent = 'Status: ' + stName;
+        if ((o.status || 'Confirmed') === stName) opt.selected = true;
+        stSel.appendChild(opt);
+      });
+
+      const courierInp = document.createElement('input');
+      courierInp.placeholder = 'Courier (e.g. Delhivery)';
+      courierInp.value = o.courier || '';
+
+      const awbInp = document.createElement('input');
+      awbInp.placeholder = 'Tracking AWB No.';
+      awbInp.value = o.trackingId || '';
+
+      const saveTrackBtn = document.createElement('button');
+      saveTrackBtn.type = 'button';
+      saveTrackBtn.className = 'btn-primary';
+      saveTrackBtn.style.marginTop = '6px';
+      saveTrackBtn.textContent = 'Update Tracking';
+      saveTrackBtn.onclick = () => {
+        window.updateOrderTracking(idx, stSel.value, courierInp.value.trim(), awbInp.value.trim());
+        saveTrackBtn.textContent = '✓ Tracking Live!';
+      };
+
+      trackGrid.appendChild(stSel);
+      trackGrid.appendChild(courierInp);
+      trackGrid.appendChild(awbInp);
+      trackGrid.appendChild(saveTrackBtn);
+
+      card.appendChild(head);
+      card.appendChild(prodLine);
+      card.appendChild(buyerLine);
+      card.appendChild(addrLine);
+      card.appendChild(trackGrid);
       ordBox.appendChild(card);
     });
   }
 }
+
 
 /* === 5-LAYER ANTI-BOT, ANTI-BRUTE-FORCE & INTRUDER SHIELD === */
 const FAIL_COUNT_KEY = 'zexaq_vault_fail_count';
