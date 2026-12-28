@@ -196,7 +196,7 @@
     <div class="hero-flip-wrap" onclick="this.classList.toggle('flipped')">
       <div class="hero-flip-inner">
         <!-- FRONT SIDE: SMOKED DARK BLUE GLASS + CHOCOLATE-YELLOW TEXT -->
-        <div class="hero-face hero-front">
+        <div class="hero-face hero-front" style="backface-visibility:hidden;-webkit-backface-visibility:hidden;">
           <div class="hero-pill" style="background:linear-gradient(90deg, rgba(168,56,43,0.32), rgba(245,158,11,0.25)); border:1px solid rgba(251,191,36,0.45); color:#FCD34D;">
             WORLDWIDE DIRECT
           </div>
@@ -211,7 +211,7 @@
 
 
         <!-- BACK SIDE: CHOCOLATE + YELLOW COUPON SYSTEM -->
-        <div class="hero-face hero-back">
+        <div class="hero-face hero-front" style="backface-visibility:hidden;-webkit-backface-visibility:hidden;">
         <div class="coupon-badge">VIP REWARD • CHOCOLATE PASS</div>
         <div class="coupon-heading" id="promo-coupon-disc">FLAT 3% OFF</div>
         <div class="coupon-desc">Use exclusive code at checkout on any worldwide drop</div>
