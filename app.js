@@ -164,15 +164,23 @@ async function fetchLiveStoreTrends() {
   }
 
   try {
-    const randomSkip = Math.floor(Math.random() * 80);
+    const allowedCats = [
+      'mens-watches', 'womens-watches', 'smartphones', 'laptops',
+      'mobile-accessories', 'mens-shoes', 'womens-shoes', 'womens-bags',
+      'sunglasses', 'fragrances', 'mens-shirts', 'womens-dresses',
+      'womens-jewellery', 'beauty', 'skin-care'
+    ];
     const apiHost = 'https://' + 'dummyjson.' + 'com';
-    const res = await fetch(apiHost + '/products?limit=25&skip=' + randomSkip + '&select=title');
+    const res = await fetch(apiHost + '/products?limit=150&skip=0&select=title,category');
     if (!res.ok) return realTitles;
     const data = await res.json();
-    const titles = (data.products || []).map(p => {
-      const words = (p.title || '').split(' ');
-      return words.length > 2 ? words.slice(0, 2).join(' ') : p.title;
-    }).filter(t => t && t.length >= 4 && t.length <= 18);
+    const titles = (data.products || [])
+      .filter(p => allowedCats.includes((p.category || '').toLowerCase()))
+      .map(p => {
+        const words = (p.title || '').split(' ');
+        return words.length > 2 ? words.slice(0, 2).join(' ') : p.title;
+      })
+      .filter(t => t && t.length >= 4 && t.length <= 18);
     return Array.from(new Set(realTitles.concat(titles))).sort(() => Math.random() - 0.5).slice(0, 10);
   } catch (e) {
     return realTitles;
