@@ -969,30 +969,12 @@ window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumbe
       body: JSON.stringify({
         messaging_product: 'whatsapp',
         to: waPhone,
-        type: 'template',
-        template: {
-          name: 'hello_world',
-          language: { code: 'en_US' }
-        }
-      })
-    }).catch(() => {});
-
-    fetch(apiUrl, {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Bearer ' + accessToken,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        messaging_product: 'whatsapp',
-        to: waPhone,
         type: 'text',
         text: { body: msg }
       })
     }).catch(() => {});
   }
 };
-
 
 
 document.getElementById('save-admin-settings-btn').addEventListener('click', function() {
