@@ -167,8 +167,8 @@ function fetchLiveStoreTrends() {
 
   // 2. Direct JSONP Google Shopping Autocomplete (No Proxy, Works 100% on VPN & All A-Z Countries)
   return new Promise((resolve) => {
-    const seeds = ['best ', 'luxury ', 'wireless ', 'mens ', 'womens ', 'smart ', 'top '];
-    const pickSeed = seeds[Math.floor(Math.random() * seeds.length)];
+    const alphabet = 'abcdefghijklmnopqrstuvwxyz';
+    const pickSeed = alphabet[Math.floor(Math.random() * alphabet.length)];
     const cbName = 'zexaqTrendCb_' + Date.now() + '_' + Math.floor(Math.random() * 999);
     const script = document.createElement('script');
     let settled = false;
