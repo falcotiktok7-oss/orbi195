@@ -896,6 +896,38 @@ window.rejectSellerItem = function(idx) {
   refreshDashboard();
 };
 
+// === 1,000+ SELLERS AUTO-APPROVE & 1-CLICK APPROVE ALL ===
+window.approveAllPendingSellers = function() {
+  const pending = JSON.parse(localStorage.getItem('zexaq_seller_submissions') || '[]');
+  if (pending.length === 0) return;
+  const live = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
+  const stamped = pending.map((item, i) => ({
+    ...item,
+    id: 'seller-' + Date.now() + '-' + i,
+    sponsored: false,
+    tag: 'VERIFIED SELLER'
+  }));
+  const merged = stamped.concat(live);
+  localStorage.setItem('zexaq_custom_products', JSON.stringify(merged));
+  localStorage.setItem('zexaq_seller_submissions', '[]');
+  if (typeof window.pushProductsToCloud === 'function') window.pushProductsToCloud(merged);
+  if (typeof window.pushSellerSubsToCloud === 'function') window.pushSellerSubsToCloud([]);
+  refreshDashboard();
+};
+
+document.getElementById('approve-all-sellers-btn')?.addEventListener('click', function() {
+  window.approveAllPendingSellers();
+});
+
+document.getElementById('toggle-auto-approve-btn')?.addEventListener('click', function() {
+  const pay = JSON.parse(localStorage.getItem('zexaq_admin_payment') || '{}');
+  pay.autoApproveSellers = !pay.autoApproveSellers;
+  localStorage.setItem('zexaq_admin_payment', JSON.stringify(pay));
+  if (typeof window.pushStoreSettingsToCloud === 'function') window.pushStoreSettingsToCloud();
+  if (pay.autoApproveSellers) window.approveAllPendingSellers();
+  refreshDashboard();
+});
+
 window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumber) {
   const orders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
   if (!orders[orderIdx]) return;
@@ -909,13 +941,15 @@ window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumbe
 };
 
 document.getElementById('save-admin-settings-btn').addEventListener('click', function() {
+  const prevPay = JSON.parse(localStorage.getItem('zexaq_admin_payment') || '{}');
   localStorage.setItem('zexaq_admin_payment', JSON.stringify({
     upiId: document.getElementById('cfg-upi').value.trim() || 'zexaqstore@upi',
     merchantName: 'ZEXAQ Worldwide',
     commissionPct: Number(document.getElementById('cfg-commission').value || 15),
     adFeeInr: Number(document.getElementById('cfg-ad-fee').value || 199),
     externalLink: document.getElementById('cfg-ext-link').value.trim(),
-    catalogMode: document.getElementById('cfg-catalog-mode')?.value || 'real_only'
+    catalogMode: document.getElementById('cfg-catalog-mode')?.value || 'real_only',
+    autoApproveSellers: Boolean(prevPay.autoApproveSellers)
   }));
   localStorage.setItem('zexaq_admin_coupon', JSON.stringify({
     code: (document.getElementById('cfg-coupon-code').value || 'ZEXAQ20').trim().toUpperCase(),
@@ -935,10 +969,17 @@ function refreshDashboard() {
   document.getElementById('sec-owner-gmail').value = localStorage.getItem(SEC_GMAIL_KEY) || '';
   renderSecurityLists();
 
+  const payCheck = JSON.parse(localStorage.getItem('zexaq_admin_payment') || '{}');
+  const autoBtn = document.getElementById('toggle-auto-approve-btn');
+  if (autoBtn) {
+    autoBtn.textContent = payCheck.autoApproveSellers ? 'Auto-Approve: ON ✓' : 'Auto-Approve: OFF';
+  }
+
   const pending = JSON.parse(localStorage.getItem('zexaq_seller_submissions') || '[]');
   document.getElementById('seller-pend-count').textContent = pending.length + ' PENDING';
   const sellerBox = document.getElementById('admin-seller-list');
   sellerBox.innerHTML = '';
+
   if (pending.length === 0) {
     const p = document.createElement('p');
     p.className = 'card-sub';
