@@ -956,24 +956,30 @@ window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumbe
       ? '\n🚚 *Courier:* ' + (courierName || 'Express') + (awbNumber ? ' (' + awbNumber + ')' : '')
       : '';
 
-    const storeLink = 'https://vercel.app';
+    const baseSiteUrl = 'https://orbi195.vercel.app';
+    const qParams = '?orderStatus=' + (newStatus === 'Delivered' ? 'delivered' : 'cancelled') +
+      '&id=' + encodeURIComponent(ordId) +
+      '&name=' + encodeURIComponent(custName) +
+      '&item=' + encodeURIComponent(itemTxt);
+    const statusPageUrl = baseSiteUrl + qParams;
+
     const msg = newStatus === 'Delivered'
-      ? '🎉 *Order Delivered!* ✅\n\n' +
+      ? '🎉 *Order Delivered Successfully!* ✅\n\n' +
         'Hello *' + custName + '*,\n' +
-        'Your *ZEXAQ Worldwide* order has been successfully delivered! 📦✨\n\n' +
+        'Your *ZEXAQ Worldwide* package has been safely delivered! 📦✨\n\n' +
         '🧾 *Order ID:* #' + ordId + '\n' +
         '🛍️ *Items:* ' + itemTxt +
         trackLine + '\n\n' +
-        '⭐ *Explore More & Rate Your Order:*\n' +
-        '👉 ' + storeLink + '\n\n' +
+        '🌟 *View Delivery Receipt & Rate Product:*\n' +
+        '👉 ' + statusPageUrl + '\n\n' +
         'Thank you for shopping with *ZEXAQ Worldwide*! 💛'
       : '❌ *Order Cancelled*\n\n' +
         'Hello *' + custName + '*,\n' +
         'Your *ZEXAQ Worldwide* order has been cancelled.\n\n' +
         '🧾 *Order ID:* #' + ordId + '\n' +
         '🛍️ *Items:* ' + itemTxt + '\n\n' +
-        '🔄 *Shop Again / Contact Support:*\n' +
-        '👉 ' + storeLink + '\n\n' +
+        '🔄 *View Cancellation Details & Shop Again:*\n' +
+        '👉 ' + statusPageUrl + '\n\n' +
         'Team *ZEXAQ Worldwide* 🤝';
 
 
