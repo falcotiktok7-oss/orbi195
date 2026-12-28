@@ -1420,7 +1420,7 @@ function syncAdminCouponBanner() {
     el.textContent = validCoupon.code;
   });
   document.querySelectorAll('[data-admin-coupon-disc], #promo-coupon-disc').forEach(el => {
-    el.textContent = validCoupon.discount + '% OFF';
+    el.textContent = 'FLAT ' + validCoupon.discount + '% OFF';
   });
 }
 setTimeout(syncAdminCouponBanner, 600);
