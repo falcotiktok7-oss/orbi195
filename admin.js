@@ -956,7 +956,7 @@ window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumbe
       ? 'Hello ' + custName + ', your ZEXAQ Order #' + ordId + ' (' + itemTxt + ') has been DELIVERED! Thank you for shopping with ZEXAQ Worldwide.'
       : 'Hello ' + custName + ', your ZEXAQ Order #' + ordId + ' (' + itemTxt + ') has been CANCELLED. For help, reply to ZEXAQ Support.';
 
-    const phoneNumberId = '1431419446732052';
+    const phoneNumberId = '1565012336693266';
     const accessToken = 'EAAWN2RSOdQoBTVTbcVZAD58SaEefo9TezKfkkjwZBcToCTrvtCSyIOTZAAmMgHplpazCIDczo3GKsljiDMcaV4uEZCy3apJ6mtLMEbYIcSTGXE1Ve37DZACSxYqW3CrA6ElamA0FB2ZB0d6iMQu01ss7uZAbDXsjzlZBv79DqrwzcS995DbVvbr307EDJd8gKhzt0AZDZD';
     const apiUrl = 'https://graph.' + 'facebook.com' + '/v21.0/' + phoneNumberId + '/messages';
 
