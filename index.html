@@ -196,8 +196,8 @@
     <div class="hero-flip-wrap" onclick="this.classList.toggle('flipped')">
       <div class="hero-flip-inner">
         <!-- FRONT SIDE: SMOKED DARK BLUE GLASS + CHOCOLATE-YELLOW TEXT -->
-        <div class="hero-face hero-front" style="backface-visibility:hidden;-webkit-backface-visibility:hidden;">
-          <div class="hero-pill" style="background:linear-gradient(90deg, rgba(168,56,43,0.32), rgba(245,158,11,0.25)); border:1px solid rgba(251,191,36,0.45); color:#FCD34D;">
+        <div class="hero-face hero-front">
+          <div class="hero-pill" style="background:linear-gradient(90deg, rgba(168,56,43,0.32), rgba(245,158,11,0.25)); border-color:rgba(253,224,71,0.35); color:#FDE047;">
             WORLDWIDE DIRECT
           </div>
           <div class="hero-title" style="background:linear-gradient(95deg, #E07A5F 0%, #F59E0B 55%, #FDE047 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">
@@ -206,24 +206,20 @@
           <div class="hero-sub" style="color:rgba(255, 255, 255, 0.82) !important;">
             Curated global tech, timepieces, fashion &amp; architectural decor.
           </div>
-          <span class="flip-hint" style="color:rgba(253, 224, 71, 0.75);backface-visibility:hidden;-webkit-backface-visibility:hidden;">Tap to reveal VIP Coupon ↻</span>
+          <span class="flip-hint" style="color:rgba(253, 224, 71, 0.75);">Tap to reveal VIP Coupon ↻</span>
         </div>
-
 
         <!-- BACK SIDE: CHOCOLATE + YELLOW COUPON SYSTEM -->
-        <div class="hero-face hero-front" style="backface-visibility:hidden;-webkit-backface-visibility:hidden;">
-        <div class="coupon-badge">VIP REWARD • CHOCOLATE PASS</div>
-        <div class="coupon-heading" id="promo-coupon-disc">FLAT 3% OFF</div>
-        <div class="coupon-desc">Use exclusive code at checkout on any worldwide drop</div>
-        <div class="coupon-code-box" id="promo-coupon-copy-box" onclick="event.stopPropagation(); copyPromoCode(document.getElementById('promo-code-text').textContent, this)">
-          <span id="promo-code-text" data-admin-coupon-code>ZEXAQ20</span>
-          <span class="copy-tag">COPY</span>
-        </div>
+        <div class="hero-face hero-back">
+          <div class="coupon-badge">VIP REWARD • CHOCOLATE PASS</div>
+          <div class="coupon-heading" id="promo-coupon-disc">FLAT 2% OFF</div>
+          <div class="coupon-desc">Use exclusive code at checkout on any worldwide drop</div>
+          <div class="coupon-code-box" id="promo-coupon-copy-box" onclick="event.stopPropagation(); copyPromoCode(document.getElementById('promo-code-text').textContent, this)">
+            <span id="promo-code-text" data-admin-coupon-code>ZEXAQ</span>
+            <span class="copy-tag">COPY</span>
           </div>
-          <span class="flip-hint" style="color:rgba(253,224,71,0.75);backface-visibility:hidden;-webkit-backface-visibility:hidden;">Tap card to flip back ↺</span>
+          <span class="flip-hint" style="color:rgba(253,224,71,0.75);">Tap card to flip back ↺</span>
         </div>
-      </div>
-    </div>
 
     <!-- WORLDWIDE TRUST STRIP (BUYER PROTECTION | GLOBAL TRACKED | FACTORY DIRECT) -->
     <div class="choc-trust-outer">
