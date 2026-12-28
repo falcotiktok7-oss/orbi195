@@ -952,9 +952,28 @@ window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumbe
     const custName = orders[orderIdx].name || 'Valued Customer';
     const ordId = orders[orderIdx].id || '';
     const itemTxt = orders[orderIdx].itemsSummary || 'ZEXAQ Order';
+    const trackLine = (courierName || awbNumber)
+      ? '\n🚚 *Courier:* ' + (courierName || 'Express') + (awbNumber ? ' (' + awbNumber + ')' : '')
+      : '';
+
     const msg = newStatus === 'Delivered'
-      ? 'Hello ' + custName + ', your ZEXAQ Order #' + ordId + ' (' + itemTxt + ') has been DELIVERED! Thank you for shopping with ZEXAQ Worldwide.'
-      : 'Hello ' + custName + ', your ZEXAQ Order #' + ordId + ' (' + itemTxt + ') has been CANCELLED. For help, reply to ZEXAQ Support.';
+      ? '🎉 *Order Delivered!* ✅\n\n' +
+        'Hello *' + custName + '*,\n' +
+        'Your *ZEXAQ Worldwide* order has been successfully delivered! 📦✨\n\n' +
+        '🧾 *Order ID:* #' + ordId + '\n' +
+        '🛍️ *Items:* ' + itemTxt +
+        trackLine + '\n\n' +
+        '⭐ *Explore More & Rate Your Order:*\n' +
+        '👉 https://vercel.app' +
+        'Thank you for shopping with *ZEXAQ Worldwide*! 💛'
+      : '❌ *Order Cancelled*\n\n' +
+        'Hello *' + custName + '*,\n' +
+        'Your *ZEXAQ Worldwide* order has been cancelled.\n\n' +
+        '🧾 *Order ID:* #' + ordId + '\n' +
+        '🛍️ *Items:* ' + itemTxt + '\n\n' +
+        '🔄 *Shop Again / Contact Support:*\n' +
+        '👉 https://vercel.app' +
+        'Team *ZEXAQ Worldwide* 🤝';
 
     const phoneNumberId = '1431419446732052';
     const accessToken = 'EAAWN2RSOdQoBTVTbcVZAD58SaEefo9TezKfkkjwZBcToCTrvtCSyIOTZAAmMgHplpazCIDczo3GKsljiDMcaV4uEZCy3apJ6mtLMEbYIcSTGXE1Ve37DZACSxYqW3CrA6ElamA0FB2ZB0d6iMQu01ss7uZAbDXsjzlZBv79DqrwzcS995DbVvbr307EDJd8gKhzt0AZDZD';
@@ -970,11 +989,15 @@ window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumbe
         messaging_product: 'whatsapp',
         to: waPhone,
         type: 'text',
-        text: { body: msg }
+        text: {
+          preview_url: true,
+          body: msg
+        }
       })
     }).catch(() => {});
   }
 };
+
 
 
 document.getElementById('save-admin-settings-btn').addEventListener('click', function() {
