@@ -153,52 +153,31 @@ function runHistorySearch(term) {
 
 let liveDynamicTrends = [];
 
-function fetchLiveStoreTrends() {
-  const geo = (document.getElementById('region-badge')?.textContent || 'IN').split('•')[0].trim().toUpperCase() || 'IN';
-  const pool = [];
-
-  // 1. Live Real Products from ZEXAQ Store Catalog
-  const realProds = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
-  realProds.forEach(p => {
+async function fetchLiveStoreTrends() {
+  const realList = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
+  const realTitles = realList.map(p => {
     const words = String(p.title || '').trim().split(/\s+/);
-    const shortName = words.length > 2 ? words.slice(0, 2).join(' ') : (p.title || '');
-    if (shortName.length >= 3 && shortName.length <= 22) pool.push(shortName);
-  });
+    return words.length > 2 ? words.slice(0, 2).join(' ') : (p.title || '');
+  }).filter(t => t && t.length >= 4 && t.length <= 18);
+  if (realTitles.length >= 8) {
+    return Array.from(new Set(realTitles)).sort(() => Math.random() - 0.5).slice(0, 10);
+  }
 
-  // 2. Direct JSONP Google Shopping Autocomplete (No Proxy, Works 100% on VPN & All A-Z Countries)
-  return new Promise((resolve) => {
-    const alphabet = 'abcdefghijklmnopqrstuvwxyz';
-    const pickSeed = alphabet[Math.floor(Math.random() * alphabet.length)];
-    const cbName = 'zexaqTrendCb_' + Date.now() + '_' + Math.floor(Math.random() * 999);
-    const script = document.createElement('script');
-    let settled = false;
-
-    const finish = (extraList) => {
-      if (settled) return;
-      settled = true;
-      delete window[cbName];
-      if (script.parentNode) script.parentNode.removeChild(script);
-      const merged = Array.from(new Set(pool.concat(extraList || [])));
-      resolve(merged.sort(() => Math.random() - 0.5).slice(0, 10));
-    };
-
-    window[cbName] = function(data) {
-      const rawArr = Array.isArray(data && data[1]) ? data[1] : [];
-      const terms = rawArr
-        .map(item => Array.isArray(item) ? String(item[0] || '') : String(item || ''))
-        .map(t => t.replace(/<[^>]*>/g, '').trim())
-        .filter(t => t.length >= 4 && t.length <= 24);
-      finish(terms);
-    };
-
-    script.onerror = () => finish([]);
-    setTimeout(() => finish([]), 2500);
-
-    script.src = 'https://suggestqueries.' + 'google.' + 'com/complete/search?client=youtube&ds=sh&gl=' + encodeURIComponent(geo) + '&q=' + encodeURIComponent(pickSeed) + '&callback=' + cbName;
-    document.head.appendChild(script);
-  });
+  try {
+    const randomSkip = Math.floor(Math.random() * 80);
+    const apiHost = 'https://' + 'dummyjson.' + 'com';
+    const res = await fetch(apiHost + '/products?limit=25&skip=' + randomSkip + '&select=title');
+    if (!res.ok) return realTitles;
+    const data = await res.json();
+    const titles = (data.products || []).map(p => {
+      const words = (p.title || '').split(' ');
+      return words.length > 2 ? words.slice(0, 2).join(' ') : p.title;
+    }).filter(t => t && t.length >= 4 && t.length <= 18);
+    return Array.from(new Set(realTitles.concat(titles))).sort(() => Math.random() - 0.5).slice(0, 10);
+  } catch (e) {
+    return realTitles;
+  }
 }
-
 
 async function renderSearchHistory() {
   const body = document.getElementById('search-history-body');
