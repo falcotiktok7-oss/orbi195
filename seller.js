@@ -1,8 +1,5 @@
 let sellerImgData = '';
-
-document.getElementById('s-phone').addEventListener('input', function() {
-  this.value = this.value.replace(/[^0-9+]/g, '');
-});
+let activeBoostTarget = null;
 
 document.getElementById('sp-file').addEventListener('change', function() {
   if (!this.files || !this.files[0]) return;
@@ -40,11 +37,11 @@ document.getElementById('seller-prod-form').addEventListener('submit', function(
   const brandName = acc.brand || 'ZEXAQ Partner';
   const priceInr = Number(document.getElementById('sp-price').value || 0);
   const mrpInr = Number(document.getElementById('sp-mrp').value || 0);
-  const fallbackImg = 'https://dummyjson.com';
+  const fallbackImg = 'https://cdn.' + 'dummyjson.com';
   const imgUrl = sellerImgData || document.getElementById('sp-url').value.trim() || fallbackImg;
 
-  const pending = JSON.parse(localStorage.getItem('zexaq_seller_submissions') || '[]');
-  pending.unshift({
+  const newItem = {
+    id: 'seller-' + Date.now(),
     sellerName: brandName,
     sellerPhone: acc.phone || 'Verified Partner',
     sellerUpi: acc.upi || '',
@@ -58,15 +55,90 @@ document.getElementById('seller-prod-form').addEventListener('submit', function(
     rating: 4.9,
     description: document.getElementById('sp-desc').value.trim(),
     image: imgUrl,
-    images: [imgUrl]
-  });
-  localStorage.setItem('zexaq_seller_submissions', JSON.stringify(pending));
+    images: [imgUrl],
+    sponsored: false,
+    boostUtr: '',
+    boostPaid: false
+  };
+
+  const payCfg = JSON.parse(localStorage.getItem('zexaq_admin_payment') || '{}');
+  if (payCfg.autoApproveSellers) {
+    const live = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
+    live.unshift({ ...newItem, tag: 'VERIFIED SELLER' });
+    localStorage.setItem('zexaq_custom_products', JSON.stringify(live));
+    if (typeof window.pushProductsToCloud === 'function') window.pushProductsToCloud(live);
+  } else {
+    const pending = JSON.parse(localStorage.getItem('zexaq_seller_submissions') || '[]');
+    pending.unshift(newItem);
+    localStorage.setItem('zexaq_seller_submissions', JSON.stringify(pending));
+    if (typeof window.pushSellerSubsToCloud === 'function') window.pushSellerSubsToCloud(pending);
+  }
+
   sellerImgData = '';
   this.reset();
   const toast = document.getElementById('sp-toast');
+  toast.textContent = payCfg.autoApproveSellers
+    ? '✓ Published Live Instantly! Want Top #1 Rank? Tap Boost below & pay Ad Fee.'
+    : '✓ Submitted! Once approved by ZEXAQ Admin, it goes live globally.';
   toast.style.display = 'block';
-  setTimeout(() => { toast.style.display = 'none'; }, 3000);
+  setTimeout(() => { toast.style.display = 'none'; }, 3500);
   loadSellerStudio();
+});
+
+window.openSellerBoostModal = function(sourceType, prodId, prodTitle) {
+  const payCfg = JSON.parse(localStorage.getItem('zexaq_admin_payment') || '{}');
+  const adminUpi = payCfg.upiId || 'zexaqstore@upi';
+  const adFee = Number(payCfg.adFeeInr || 199);
+  activeBoostTarget = { sourceType: sourceType, prodId: prodId };
+
+  document.getElementById('boost-prod-name').textContent = 'Product: ' + prodTitle;
+  document.getElementById('boost-fee-text').textContent = 'Pay ₹' + adFee + '/week Ad Fee to ' + adminUpi + ' and enter your 12-digit UTR below.';
+
+  const upiUri = 'upi://pay?pa=' + encodeURIComponent(adminUpi) + '&pn=' + encodeURIComponent('ZEXAQ Ads') + '&am=' + adFee + '&cu=INR&tn=' + encodeURIComponent('ZEXAQ Boost ' + prodId);
+  document.getElementById('boost-upi-pay-link').href = upiUri;
+  document.getElementById('boost-upi-qr').src = 'https://api.' + 'qrserver.' + 'com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(upiUri);
+  document.getElementById('boost-utr-inp').value = '';
+  document.getElementById('boost-msg').textContent = '';
+
+  const box = document.getElementById('seller-boost-box');
+  box.style.display = 'block';
+  box.scrollIntoView({ behavior: 'smooth' });
+};
+
+document.getElementById('close-boost-box-btn')?.addEventListener('click', function() {
+  document.getElementById('seller-boost-box').style.display = 'none';
+});
+
+document.getElementById('submit-boost-utr-btn')?.addEventListener('click', function() {
+  const utr = (document.getElementById('boost-utr-inp').value || '').replace(/[^0-9]/g, '');
+  const msg = document.getElementById('boost-msg');
+  if (utr.length !== 12) {
+    msg.style.color = '#DC2626';
+    msg.textContent = 'Blocked: Enter a valid 12-digit UPI UTR / Transaction Number!';
+    return;
+  }
+  if (!activeBoostTarget) return;
+
+  const key = activeBoostTarget.sourceType === 'live' ? 'zexaq_custom_products' : 'zexaq_seller_submissions';
+  const list = JSON.parse(localStorage.getItem(key) || '[]');
+  const idx = list.findIndex(x => String(x.id) === String(activeBoostTarget.prodId));
+  if (idx >= 0) {
+    list[idx].boostUtr = utr;
+    list[idx].boostPaid = true;
+    localStorage.setItem(key, JSON.stringify(list));
+    if (key === 'zexaq_custom_products' && typeof window.pushProductsToCloud === 'function') {
+      window.pushProductsToCloud(list);
+    } else if (typeof window.pushSellerSubsToCloud === 'function') {
+      window.pushSellerSubsToCloud(list);
+    }
+  }
+
+  msg.style.color = '#059669';
+  msg.textContent = '✓ UTR #' + utr + ' Submitted! Top #1 Sponsor badge activates as soon as Admin verifies payment.';
+  setTimeout(() => {
+    document.getElementById('seller-boost-box').style.display = 'none';
+    loadSellerStudio();
+  }, 1500);
 });
 
 function loadSellerStudio() {
@@ -79,6 +151,8 @@ function loadSellerStudio() {
     document.getElementById('seller-welcome-title').textContent = acc.brand + ' Dashboard';
   }
 
+  const payCfg = JSON.parse(localStorage.getItem('zexaq_admin_payment') || '{}');
+  const adFee = Number(payCfg.adFeeInr || 199);
   const pending = JSON.parse(localStorage.getItem('zexaq_seller_submissions') || '[]');
   const approved = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]').filter(p => String(p.id || '').startsWith('seller-'));
 
@@ -86,17 +160,48 @@ function loadSellerStudio() {
   document.getElementById('stat-pend-count').textContent = pending.length;
 
   const box = document.getElementById('seller-my-items');
-  const allHtml = [
-    ...approved.map(p =>
-      '<div class="prod-row"><img src="' + p.image + '" alt="" /><div style="flex:1;min-width:0;"><div style="font-size:12.5px;font-weight:800;">' + p.title + '</div><div style="font-size:11px;color:#059669;font-weight:800;">₹' + Math.round(p.usdPrice * 84.5) + ' • LIVE ON STORE ✓</div></div></div>'
-    ),
-    ...pending.map(p =>
-      '<div class="prod-row"><img src="' + p.image + '" alt="" /><div style="flex:1;min-width:0;"><div style="font-size:12.5px;font-weight:800;">' + p.title + '</div><div style="font-size:11px;color:#D97706;font-weight:800;">₹' + Math.round(p.usdPrice * 84.5) + ' • PENDING ADMIN APPROVAL</div></div></div>'
-    )
-  ].join('');
+  box.innerHTML = '';
+  const combined = approved.map(p => ({ ...p, _src: 'live' })).concat(pending.map(p => ({ ...p, _src: 'pend' })));
 
-  box.innerHTML = allHtml || '<p style="font-size:12px;color:#686B78;margin-top:8px;">No products listed yet. Submit your first product above!</p>';
+  if (combined.length === 0) {
+    const emptyP = document.createElement('p');
+    emptyP.style.cssText = 'font-size:12px;color:#686B78;margin-top:8px;';
+    emptyP.textContent = 'No products listed yet. Submit your first item above!';
+    box.appendChild(emptyP);
+    return;
+  }
+
+  combined.forEach(p => {
+    const row = document.createElement('div');
+    row.className = 'prod-row';
+    const img = document.createElement('img');
+    img.src = p.image;
+    const mid = document.createElement('div');
+    mid.style.cssText = 'flex:1;min-width:0;font-size:11.5px;font-weight:700;';
+    const statusTxt = p.sponsored
+      ? ' • ★ SPONSORED LIVE'
+      : (p.boostPaid ? (' • UTR #' + p.boostUtr + ' (Verifying)') : (p._src === 'live' ? ' • Live' : ' • Pending Approval'));
+    mid.textContent = p.title + ' • ₹' + Math.round(p.usdPrice * 84.5) + statusTxt;
+
+    row.appendChild(img);
+    row.appendChild(mid);
+
+    if (!p.sponsored && !p.boostPaid) {
+      const boostBtn = document.createElement('button');
+      boostBtn.type = 'button';
+      boostBtn.className = 'mini-btn';
+      boostBtn.style.cssText = 'background:#FEF08A;color:#713F12;padding:6px 10px;border-radius:10px;border:none;font-weight:800;font-size:10.5px;cursor:pointer;';
+      boostBtn.textContent = '★ Boost ₹' + adFee;
+      boostBtn.onclick = () => window.openSellerBoostModal(p._src, p.id, p.title);
+      row.appendChild(boostBtn);
+    }
+    box.appendChild(row);
+  });
 }
 
-loadSellerStudio();
+setInterval(() => {
+  if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+  loadSellerStudio();
+}, 3000);
 
+loadSellerStudio();
