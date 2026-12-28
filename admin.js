@@ -948,8 +948,7 @@ window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumbe
 
   const rawPh = String(orders[orderIdx].rawMobile || orders[orderIdx].phone || '').replace(/\D/g, '');
   if ((newStatus === 'Delivered' || newStatus === 'Cancelled') && rawPh.length >= 10) {
-    const clean10 = rawPh.length === 12 && rawPh.startsWith('9191') ? rawPh.slice(2) : rawPh;
-    const waPhone = clean10.length === 10 ? ('91' + clean10) : clean10;
+    const waPhone = '91' + rawPh.slice(-10);
     const custName = orders[orderIdx].name || 'Valued Customer';
     const ordId = orders[orderIdx].id || '';
     const itemTxt = orders[orderIdx].itemsSummary || 'ZEXAQ Order';
@@ -959,8 +958,26 @@ window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumbe
 
     const phoneNumberId = '1565012336693266';
     const accessToken = 'EAAWN2RSOdQoBTVTbcVZAD58SaEefo9TezKfkkjwZBcToCTrvtCSyIOTZAAmMgHplpazCIDczo3GKsljiDMcaV4uEZCy3apJ6mtLMEbYIcSTGXE1Ve37DZACSxYqW3CrA6ElamA0FB2ZB0d6iMQu01ss7uZAbDXsjzlZBv79DqrwzcS995DbVvbr307EDJd8gKhzt0AZDZD';
+    const apiUrl = 'https://graph.' + 'facebook.com' + '/v21.0/' + phoneNumberId + '/messages';
 
-    fetch('https://graph.' + 'facebook.com' + '/v21.0/' + phoneNumberId + '/messages', {
+    fetch(apiUrl, {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + accessToken,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        messaging_product: 'whatsapp',
+        to: waPhone,
+        type: 'template',
+        template: {
+          name: 'hello_world',
+          language: { code: 'en_US' }
+        }
+      })
+    }).catch(() => {});
+
+    fetch(apiUrl, {
       method: 'POST',
       headers: {
         'Authorization': 'Bearer ' + accessToken,
@@ -972,16 +989,10 @@ window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumbe
         type: 'text',
         text: { body: msg }
       })
-    })
-    .then(r => r.json())
-    .then(d => {
-      alert('API Response (' + waPhone + '): ' + JSON.stringify(d));
-    })
-    .catch(err => {
-      alert('Network Error: ' + err.message);
-    });
+    }).catch(() => {});
   }
 };
+
 
 
 document.getElementById('save-admin-settings-btn').addEventListener('click', function() {
