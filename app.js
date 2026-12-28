@@ -1271,12 +1271,32 @@ function renderOrders() {
 
   emptyEl.style.display = 'none';
   listEl.innerHTML = orders.map(o => {
+    const liveStatus = o.status || 'Confirmed';
+
+    if (liveStatus === 'Delivered' || liveStatus === 'Cancelled') {
+      const isDeliv = liveStatus === 'Delivered';
+      return '<div class="order-track-card" style="border:1.5px solid ' + (isDeliv ? '#10B981' : '#EF4444') + ';background:' + (isDeliv ? '#ECFDF5' : '#FEF2F2') + ';">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+          '<div style="font-size:12.5px;font-weight:800;color:#0D0E12;">Order #' + o.id + '</div>' +
+          '<span style="padding:4px 10px;border-radius:999px;background:' + (isDeliv ? '#059669' : '#DC2626') + ';color:#FFF;font-size:10px;font-weight:800;">' + (isDeliv ? 'DELIVERED ✓' : 'CANCELLED') + '</span>' +
+        '</div>' +
+        '<div style="font-size:12px;font-weight:700;color:#0D0E12;margin-top:6px;">' + (o.itemsSummary || 'ZEXAQ Verified Item') + ' • ' + o.total + '</div>' +
+        '<div style="font-size:11.5px;color:' + (isDeliv ? '#065F46' : '#991B1B') + ';margin-top:6px;line-height:1.45;font-weight:600;">' +
+          (isDeliv
+            ? 'Your ZEXAQ order has been delivered! Thank you for shopping with us.'
+            : 'Your ZEXAQ order has been cancelled. Contact 24/7 Support if you need any help.') +
+        '</div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;margin-top:8px;border-top:1px solid rgba(0,0,0,0.08);">' +
+          '<span style="font-size:11px;color:#374151;">Recipient: <strong>' + (o.name || 'Customer') + '</strong></span>' +
+          '<button type="button" onclick="openSupportModal(\'' + o.id + '\')" style="padding:5px 11px;border-radius:999px;border:none;background:#FFF;color:#0D0E12;font-size:11px;font-weight:800;cursor:pointer;">24/7 Help</button>' +
+        '</div>' +
+      '</div>';
+    }
+
     const trkId = o.trackingId ? o.trackingId : ('ZEXAQ-TRK-' + String(o.id || '').replace(/\D/g, '').slice(-6).padStart(6, '4'));
     const courierLabel = o.courier ? (' • ' + o.courier) : '';
-    const liveStatus = o.status || 'Confirmed';
-    const isPacked = ['Packed', 'Shipped', 'Out for Delivery', 'Delivered'].includes(liveStatus);
-    const isShipped = ['Shipped', 'Out for Delivery', 'Delivered'].includes(liveStatus);
-    const isDelivered = liveStatus === 'Delivered';
+    const isPacked = ['Packed', 'Shipped', 'Out for Delivery'].includes(liveStatus);
+    const isShipped = ['Shipped', 'Out for Delivery'].includes(liveStatus);
 
     return '<div class="order-track-card">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
@@ -1287,7 +1307,7 @@ function renderOrders() {
         '<span style="padding:4px 10px;border-radius:999px;background:#FEF3C7;color:#92400E;font-size:10px;font-weight:800;">' + liveStatus.toUpperCase() + '</span>' +
       '</div>' +
       '<div style="font-size:12px;font-weight:700;color:#0D0E12;padding:8px 10px;border-radius:12px;background:#FAF6F2;">' +
-        (o.itemsSummary || 'ZEXAQ Worldwide Express Drop') +
+        (o.itemsSummary || 'ZEXAQ Verified Item') +
         '<div style="font-size:12px;font-weight:800;color:#059669;margin-top:3px;">Paid: ' + o.total + '</div>' +
       '</div>' +
       '<div class="track-timeline">' +
@@ -1301,14 +1321,14 @@ function renderOrders() {
           '<div class="track-step-title">Packed &amp; Quality Checked</div>' +
           '<div class="track-step-sub">ZEXAQ Branded Packaging &amp; Invoice Ready</div>' +
         '</div>' +
-        '<div class="track-step ' + (isDelivered ? 'done' : (isShipped ? 'active' : 'pending')) + '">' +
+        '<div class="track-step ' + (isShipped ? 'active' : 'pending') + '">' +
           '<span class="track-dot"></span>' +
           '<div class="track-step-title">' + (o.courier ? ('Shipped via ' + o.courier) : 'Courier Transit') + '</div>' +
           '<div class="track-step-sub">Tracking AWB: ' + trkId + '</div>' +
         '</div>' +
-        '<div class="track-step ' + (isDelivered ? 'done' : 'pending') + '">' +
+        '<div class="track-step pending">' +
           '<span class="track-dot"></span>' +
-          '<div class="track-step-title">' + (isDelivered ? 'Delivered ✓' : 'Out for Delivery') + '</div>' +
+          '<div class="track-step-title">Out for Delivery</div>' +
           '<div class="track-step-sub">Destination: ' + (o.address || 'Verified Address') + '</div>' +
         '</div>' +
       '</div>' +
