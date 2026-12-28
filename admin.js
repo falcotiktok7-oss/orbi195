@@ -960,7 +960,7 @@ window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumbe
       '&name=' + encodeURIComponent(custName) +
       '&item=' + encodeURIComponent(itemTxt);
     const statusPageUrl = 'https://vercel.app' +
-      (newStatus === 'Delivered' ? 'thankyou.html' : 'support.html') + qStr;
+      (newStatus === 'Delivered' ? 'Thanks.html' : 'support.html') + qStr;
 
     const msg = newStatus === 'Delivered'
       ? '🎉 *Order Delivered Successfully!* ✅\n\n' +
