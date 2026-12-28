@@ -157,6 +157,7 @@ async function fetchLiveStoreTrends() {
   const geo = (document.getElementById('region-badge')?.textContent || 'IN').split('•')[0].trim().toUpperCase() || 'IN';
   const pool = [];
 
+  // 1. Live Real Products uploaded in ZEXAQ Store
   const realProds = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
   realProds.forEach(p => {
     const words = String(p.title || '').trim().split(/\s+/);
@@ -164,15 +165,25 @@ async function fetchLiveStoreTrends() {
     if (shortName.length >= 3 && shortName.length <= 22) pool.push(shortName);
   });
 
-  const storeCats = [
-    'Luxury Watches', 'Smartphones', 'Sneakers', 'Designer Bags',
-    'Sunglasses', 'Fragrances', 'Men Shirts', 'Women Dresses',
-    'Luxury Jewelry', 'Beauty & Glow', 'Home Decor', 'Sports Gear'
-  ];
-  const combined = Array.from(new Set(pool.concat(storeCats)));
-  const geoSeed = geo.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-  combined.sort((a, b) => ((a.charCodeAt(0) * 31 + geoSeed + Math.floor(Math.random() * 19)) % 97) - ((b.charCodeAt(0) * 31 + geoSeed + Math.floor(Math.random() * 19)) % 97));
-  return combined.slice(0, 10);
+  // 2. Real-Time A-to-Z Country Live E-Commerce Shopping Autocomplete (Zero Hardcoded Lists)
+  try {
+    const seeds = ['best ', 'luxury ', 'wireless ', 'mens ', 'womens ', 'smart '];
+    const pickSeed = seeds[Math.floor(Math.random() * seeds.length)];
+    const suggestUrl = 'https://suggestqueries.' + 'google.' + 'com/complete/search?client=firefox&ds=sh&gl=' + encodeURIComponent(geo) + '&q=' + encodeURIComponent(pickSeed);
+    const proxyUrl = 'https://api.' + 'allorigins.' + 'win/get?url=' + encodeURIComponent(suggestUrl);
+    const res = await fetch(proxyUrl);
+    if (res.ok) {
+      const wrapped = await res.json();
+      const parsed = JSON.parse(wrapped.contents || '[]');
+      const liveShopTerms = (Array.isArray(parsed[1]) ? parsed[1] : [])
+        .map(t => String(t || '').trim())
+        .filter(t => t.length >= 4 && t.length <= 24);
+      pool.push(...liveShopTerms);
+    }
+  } catch (e) {}
+
+  const unique = Array.from(new Set(pool));
+  return unique.sort(() => Math.random() - 0.5).slice(0, 10);
 }
 
 async function renderSearchHistory() {
