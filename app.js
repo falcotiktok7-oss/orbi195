@@ -1379,7 +1379,7 @@ function applyCartCoupon() {
   if (!inp) return;
   const entered = (inp.value || '').trim().toUpperCase();
   const validCoupon = getActiveAdminCoupon();
-  if (entered === validCoupon.code || entered === 'ZEXAQ20') {
+  if (entered && entered === validCoupon.code) {
     activeCouponCode = entered;
     localStorage.setItem('zexaq_active_coupon', activeCouponCode);
     renderCart();
@@ -1405,12 +1405,25 @@ function getCartFinancials() {
     subtotalUsd += (Number(item.price) || 0) * qty;
     totalQty += qty;
   });
-  const isApplied = activeCouponCode === validCoupon.code || activeCouponCode === 'ZEXAQ20';
+  const isApplied = activeCouponCode === validCoupon.code;
   const discountPct = isApplied ? validCoupon.discount : 0;
   const discountUsd = subtotalUsd * (discountPct / 100);
   const finalUsd = Math.max(0, subtotalUsd - discountUsd);
   return { subtotalUsd, discountUsd, finalUsd, discountPct, isApplied, totalQty, couponCode: activeCouponCode };
 }
+
+function syncAdminCouponBanner() {
+  const validCoupon = getActiveAdminCoupon();
+  const inp = document.getElementById('cart-coupon-input');
+  if (inp) inp.placeholder = 'Enter VIP Code (e.g. ' + validCoupon.code + ')';
+  document.querySelectorAll('[data-admin-coupon-code], #promo-coupon-code').forEach(el => {
+    el.textContent = validCoupon.code;
+  });
+  document.querySelectorAll('[data-admin-coupon-disc], #promo-coupon-disc').forEach(el => {
+    el.textContent = validCoupon.discount + '% OFF';
+  });
+}
+setTimeout(syncAdminCouponBanner, 600);
 
 renderCart = function() {
   const container = document.getElementById('cart-items');
