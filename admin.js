@@ -959,7 +959,8 @@ window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumbe
     const qStr = '?id=' + encodeURIComponent(ordId) +
       '&name=' + encodeURIComponent(custName) +
       '&item=' + encodeURIComponent(itemTxt);
-    const statusPageUrl = 'https://vercel.app' +
+    const baseDomain = 'https://orbi195' + '.vercel.app/';
+    const statusPageUrl = baseDomain +
       (newStatus === 'Delivered' ? 'Thanks.html' : 'support.html') + qStr;
 
     const msg = newStatus === 'Delivered'
