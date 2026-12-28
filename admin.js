@@ -956,12 +956,11 @@ window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumbe
       ? '\n🚚 *Courier:* ' + (courierName || 'Express') + (awbNumber ? ' (' + awbNumber + ')' : '')
       : '';
 
-    const baseSiteUrl = 'https://orbi195.vercel.app';
-    const qParams = '?orderStatus=' + (newStatus === 'Delivered' ? 'delivered' : 'cancelled') +
-      '&id=' + encodeURIComponent(ordId) +
+    const qStr = '?id=' + encodeURIComponent(ordId) +
       '&name=' + encodeURIComponent(custName) +
       '&item=' + encodeURIComponent(itemTxt);
-    const statusPageUrl = baseSiteUrl + qParams;
+    const statusPageUrl = 'https://vercel.app' +
+      (newStatus === 'Delivered' ? 'thankyou.html' : 'support.html') + qStr;
 
     const msg = newStatus === 'Delivered'
       ? '🎉 *Order Delivered Successfully!* ✅\n\n' +
