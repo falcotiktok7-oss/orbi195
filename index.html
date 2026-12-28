@@ -949,9 +949,106 @@
     <button type="button" onclick="dismissZexaq24hPill()" aria-label="Close" style="width:24px;height:24px;border-radius:50%;border:none;background:rgba(255,255,255,0.14);color:#FFFFFF;font-size:11px;font-weight:800;cursor:pointer;flex-shrink:0;">✕</button>
   </div>
 
+<script>
+(function(){
+  const p = new URLSearchParams(window.location.search);
+  const st = (p.get('orderStatus') || '').toLowerCase();
+  if (st !== 'delivered' && st !== 'cancelled') return;
+  const oid = p.get('id') || 'ZEXAQ';
+  const cname = p.get('name') || 'Valued Customer';
+  const item = p.get('item') || 'ZEXAQ Worldwide Order';
+  const isDel = st === 'delivered';
+  let selectedRating = 5;
+
+  const ov = document.createElement('div');
+  ov.id = 'zexaq-status-page';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#09090b;color:#fff;display:flex;align-items:center;justify-content:center;padding:18px;font-family:system-ui,-apple-system,sans-serif;overflow-y:auto;';
+  ov.innerHTML = `
+    <div style="max-width:440px;width:100%;background:linear-gradient(165deg,#16161d,#0c0c10);border:1px solid ${isDel ? 'rgba(16,185,129,0.45)' : 'rgba(239,68,68,0.45)'};border-radius:26px;padding:30px 22px;text-align:center;box-shadow:0 28px 70px rgba(0,0,0,0.85);">
+      <div style="font-size:11px;letter-spacing:3.5px;color:#d4af37;font-weight:800;margin-bottom:14px;">ZEXAQ WORLDWIDE DIRECT</div>
+      <div style="width:76px;height:76px;margin:0 auto 16px;border-radius:50%;background:${isDel ? 'rgba(16,185,129,0.16)' : 'rgba(239,68,68,0.16)'};border:2px solid ${isDel ? '#10b981' : '#ef4444'};display:flex;align-items:center;justify-content:center;font-size:36px;">
+        ${isDel ? '🎉' : '❌'}
+      </div>
+      <h1 style="font-size:24px;margin:0 0 8px;font-weight:800;color:${isDel ? '#34d399' : '#f87171'};">
+        ${isDel ? 'Order Delivered Successfully!' : 'Order Cancelled'}
+      </h1>
+      <p style="font-size:14px;color:#cbd5e1;line-height:1.6;margin:0 0 18px;">
+        Hello <b>${cname}</b>, ${isDel
+          ? 'congratulations! Your <b>ZEXAQ Worldwide</b> package has been safely delivered to your doorstep.'
+          : 'your <b>ZEXAQ Worldwide</b> order has been cancelled as updated. Need help or want to place a fresh order? We are available 24/7.'}
+      </p>
+      <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:16px;padding:14px 16px;text-align:left;margin-bottom:20px;font-size:13px;line-height:1.85;">
+        <div><span style="color:#94a3b8;">Order ID:</span> <b style="color:#fff;">#${oid}</b></div>
+        <div><span style="color:#94a3b8;">Product:</span> <b style="color:#fff;">${item}</b></div>
+        <div><span style="color:#94a3b8;">Status:</span> <b style="color:${isDel ? '#34d399' : '#f87171'};">${isDel ? 'DELIVERED ✅' : 'CANCELLED ❌'}</b></div>
+      </div>
+      ${isDel ? `
+        <div id="zx-rate-box" style="background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.3);border-radius:18px;padding:16px;margin-bottom:18px;">
+          <div style="font-size:13px;font-weight:700;color:#f8fafc;margin-bottom:8px;">Rate This Product on ZEXAQ</div>
+          <div id="zx-star-row" style="display:flex;justify-content:center;gap:8px;font-size:30px;margin-bottom:12px;cursor:pointer;">
+            <span data-v="1">⭐</span><span data-v="2">⭐</span><span data-v="3">⭐</span><span data-v="4">⭐</span><span data-v="5">⭐</span>
+          </div>
+          <input id="zx-review-txt" type="text" placeholder="Write a quick review (e.g. Premium quality!)..." style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:#09090b;color:#fff;font-size:13px;margin-bottom:10px;">
+          <button id="zx-submit-rate" style="width:100%;padding:11px;border:none;border-radius:11px;background:#10b981;color:#052e16;font-weight:800;font-size:14px;cursor:pointer;">
+            Submit Rating to Product ★
+          </button>
+        </div>
+      ` : ''}
+      <button onclick="document.getElementById('zexaq-status-page').remove();history.replaceState(null,'',window.location.pathname);" style="width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,#d4af37,#b48a1e);color:#09090b;font-weight:800;font-size:15px;cursor:pointer;">
+        ${isDel ? 'Continue Shopping on ZEXAQ →' : 'Shop Again on ZEXAQ →'}
+      </button>
+    </div>
+  `;
+  document.body.appendChild(ov);
+
+  if (isDel) {
+    const stars = ov.querySelectorAll('#zx-star-row span');
+    stars.forEach(s => {
+      s.onclick = () => {
+        selectedRating = Number(s.dataset.v);
+        stars.forEach(stEl => { stEl.style.opacity = Number(stEl.dataset.v) <= selectedRating ? '1' : '0.3'; });
+      };
+    });
+    const subBtn = document.getElementById('zx-submit-rate');
+    if (subBtn) subBtn.onclick = () => {
+      const revText = (document.getElementById('zx-review-txt')?.value || '').trim() || 'Verified Buyer Rating';
+      const revEntry = { orderId: oid, customer: cname, product: item, rating: selectedRating, comment: revText, date: new Date().toLocaleDateString() };
+      const allRevs = JSON.parse(localStorage.getItem('zexaq_product_reviews') || '[]');
+      allRevs.unshift(revEntry);
+      localStorage.setItem('zexaq_product_reviews', JSON.stringify(allRevs));
+
+      const prodKeys = ['vexa_products', 'zexaq_products', 'products'];
+      prodKeys.forEach(k => {
+        const list = JSON.parse(localStorage.getItem(k) || '[]');
+        if (Array.isArray(list) && list.length) {
+          const cleanItem = item.toLowerCase();
+          list.forEach(pr => {
+            const pName = String(pr.name || pr.title || '').toLowerCase();
+            if (pName && (cleanItem.includes(pName) || pName.includes(cleanItem))) {
+              const oldCount = Number(pr.reviewsCount || pr.reviews || 12);
+              const oldRate = Number(pr.rating || 4.8);
+              pr.reviewsCount = oldCount + 1;
+              pr.reviews = pr.reviewsCount;
+              pr.rating = Number((((oldRate * oldCount) + selectedRating) / (oldCount + 1)).toFixed(1));
+              pr.userReviews = Array.isArray(pr.userReviews) ? [revEntry, ...pr.userReviews] : [revEntry];
+            }
+          });
+          localStorage.setItem(k, JSON.stringify(list));
+        }
+      });
+      if (typeof window.pushProductsToCloud === 'function') {
+        const updatedProds = JSON.parse(localStorage.getItem('vexa_products') || '[]');
+        if (updatedProds.length) window.pushProductsToCloud(updatedProds);
+      }
+      document.getElementById('zx-rate-box').innerHTML = '<div style="color:#34d399;font-weight:800;font-size:15px;">★ ' + selectedRating + '/5 Rating Added to Product!</div><div style="color:#cbd5e1;font-size:12px;margin-top:4px;">Thank you, ' + cname + '! Your review is now live on ZEXAQ.</div>';
+    };
+  }
+})();
+</script>
+  
+  
    <script src="/app.js?v=75"></script>
    <script src="/firebase-otp.js?v=8"></script>
-  
 </body>
 </html>
 
