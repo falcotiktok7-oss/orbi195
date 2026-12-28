@@ -22,7 +22,7 @@
         const payCfg = JSON.parse(localStorage.getItem('zexaq_admin_payment') || '{}');
         const isRealOnly = (payCfg.catalogMode || 'real_only') === 'real_only';
 
-        if (isRealOnly && url.indexOf('dummyjson') !== -1 && url.indexOf('select=title') === -1) {
+          if (isRealOnly && url.indexOf('dummyjson') !== -1 && url.indexOf('select=title') === -1 && url.indexOf('limit=1') === -1) {
           const realList = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
           const mapped = realList.map(function(item, i) {
             const usd = Number(item.usdPrice || 12);
