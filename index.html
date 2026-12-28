@@ -951,19 +951,6 @@
 
    <script src="/app.js?v=75"></script>
    <script src="/firebase-otp.js?v=8"></script>
-
-    <script>
-    setTimeout(function() {
-      const hints = document.querySelectorAll('.flip-hint');
-      const wrap = document.querySelector('.hero-flip-wrap');
-      let info = 'Hints Found: ' + hints.length + '\nWrap Class: ' + (wrap ? wrap.className : 'NOT FOUND') + '\n';
-      hints.forEach(function(h, idx) {
-        const cs = window.getComputedStyle(h);
-        info += 'Hint #' + (idx+1) + ' (' + h.textContent.trim() + '): parent=' + (h.parentElement ? h.parentElement.className : '') + ', opacity=' + cs.opacity + ', vis=' + cs.visibility + '\n';
-      });
-      alert(info);
-    }, 1000);
-    </script>
   
 </body>
 </html>
