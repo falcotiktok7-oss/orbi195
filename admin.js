@@ -945,7 +945,21 @@ window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumbe
   localStorage.setItem('vexa_orders', JSON.stringify(orders));
   if (typeof window.pushOrdersToCloud === 'function') window.pushOrdersToCloud(orders);
   refreshDashboard();
+
+  const rawPh = String(orders[orderIdx].rawMobile || orders[orderIdx].phone || '').replace(/\D/g, '');
+  if ((newStatus === 'Delivered' || newStatus === 'Cancelled') && rawPh.length >= 10) {
+    const waPhone = rawPh.length === 10 ? ('91' + rawPh) : rawPh;
+    const custName = orders[orderIdx].name || 'Valued Customer';
+    const ordId = orders[orderIdx].id || '';
+    const itemTxt = orders[orderIdx].itemsSummary || 'ZEXAQ Order';
+    const msg = newStatus === 'Delivered'
+      ? 'Hello ' + custName + ', your ZEXAQ Order #' + ordId + ' (' + itemTxt + ') has been DELIVERED! Thank you for shopping with ZEXAQ Worldwide.'
+      : 'Hello ' + custName + ', your ZEXAQ Order #' + ordId + ' (' + itemTxt + ') has been CANCELLED. For help, reply to ZEXAQ Support.';
+    const waUrl = 'https://wa.' + 'me/' + waPhone + '?text=' + encodeURIComponent(msg);
+    window.location.href = waUrl;
+  }
 };
+
 
 document.getElementById('save-admin-settings-btn').addEventListener('click', function() {
   const prevPay = JSON.parse(localStorage.getItem('zexaq_admin_payment') || '{}');
