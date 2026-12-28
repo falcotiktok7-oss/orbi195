@@ -974,28 +974,6 @@ function triggerWorldwideOrderSuccess(orderId) {
   setTimeout(() => { screen.classList.remove('show'); openOrdersPage(); }, 2500);
 }
 
-document.getElementById('checkout-form').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const orderId = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
-  const order = {
-    id: orderId,
-    name: document.getElementById('cust-name').value.trim(),
-    address: document.getElementById('cust-address').value.trim(),
-    items: checkoutItems,
-    date: new Date().toLocaleDateString(),
-    status: 'Confirmed • Preparing Global Dispatch'
-  };
-  const existing = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
-  existing.unshift(order);
-  localStorage.setItem('vexa_orders', JSON.stringify(existing));
-  cart = [];
-  updateCartBadge();
-  renderCart();
-  renderOrders();
-  closeCheckoutModal();
-  triggerWorldwideOrderSuccess(orderId);
-});
-
 const PROFILE_KEY = 'vexa_user_profile';
 function loadUserProfile() {
   const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
