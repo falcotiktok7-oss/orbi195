@@ -972,7 +972,14 @@ window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumbe
         type: 'text',
         text: { body: msg }
       })
-    }).catch(() => {});
+    })
+    .then(r => r.json())
+    .then(d => {
+      alert('API Response (' + waPhone + '): ' + JSON.stringify(d));
+    })
+    .catch(err => {
+      alert('Network Error: ' + err.message);
+    });
   }
 };
 
