@@ -154,20 +154,22 @@ function runHistorySearch(term) {
 let liveDynamicTrends = [];
 
 async function fetchLiveStoreTrends() {
-  try {
-    const randomSkip = Math.floor(Math.random() * 60);
-    const apiHost = 'https://' + 'dummyjson.com';
-    const res = await fetch(apiHost + '/products?limit=25&skip=' + randomSkip);
-    if (!res.ok) return [];
-    const data = await res.json();
-    const titles = (data.products || []).map(p => {
-      const words = (p.title || '').split(' ');
-      return words.length > 2 ? words.slice(0, 2).join(' ') : p.title;
-    }).filter(t => t && t.length >= 4 && t.length <= 18);
-    return Array.from(new Set(titles));
-  } catch (e) {
-    return [];
-  }
+  const realList = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
+  const realTitles = realList.map(p => {
+    const words = (p.title || '').split(' ');
+    return words.length > 2 ? words.slice(0, 2).join(' ') : p.title;
+  }).filter(t => t && t.length >= 3 && t.length <= 20);
+  if (realTitles.length > 0) return Array.from(new Set(realTitles));
+
+  const badge = (document.getElementById('region-badge')?.textContent || 'IN').split('•')[0].trim().toUpperCase();
+  const countryTrends = {
+    IN: ['Automatic Watch', 'ANC Earbuds', 'Chunky Sneakers', 'Luxury Perfume', 'Aviator Sunglasses', 'Designer Tote', 'Smartwatch'],
+    US: ['Chronograph Watch', 'Noise Cancelling', 'Running Sneakers', 'Leather Bag', 'Polarized Shades', 'MagSafe Tech', 'Minimalist Lamp'],
+    AE: ['Royal Oud', 'Gold Timepiece', 'Designer Clutch', 'Luxury Shades', 'Wireless Audio', 'Arabian Decor', 'Evening Dress'],
+    GB: ['Swiss Watch', 'Studio Headphones', 'Chelsea Boots', 'Crossbody Bag', 'Woody Fragrance', 'Smart Desk', 'Trench Coat'],
+    JP: ['Minimal Watch', 'Hi-Res Earbuds', 'Tech Backpack', 'Architectural Lamp', 'Canvas Sneakers', 'Ceramic Set', 'Titanium Pen']
+  };
+  return countryTrends[badge] || countryTrends.IN;
 }
 
 async function renderSearchHistory() {
