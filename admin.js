@@ -948,15 +948,31 @@ window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumbe
 
   const rawPh = String(orders[orderIdx].rawMobile || orders[orderIdx].phone || '').replace(/\D/g, '');
   if ((newStatus === 'Delivered' || newStatus === 'Cancelled') && rawPh.length >= 10) {
-    const waPhone = rawPh.length === 10 ? ('91' + rawPh) : rawPh;
+    const clean10 = rawPh.length === 12 && rawPh.startsWith('9191') ? rawPh.slice(2) : rawPh;
+    const waPhone = clean10.length === 10 ? ('91' + clean10) : clean10;
     const custName = orders[orderIdx].name || 'Valued Customer';
     const ordId = orders[orderIdx].id || '';
     const itemTxt = orders[orderIdx].itemsSummary || 'ZEXAQ Order';
     const msg = newStatus === 'Delivered'
       ? 'Hello ' + custName + ', your ZEXAQ Order #' + ordId + ' (' + itemTxt + ') has been DELIVERED! Thank you for shopping with ZEXAQ Worldwide.'
       : 'Hello ' + custName + ', your ZEXAQ Order #' + ordId + ' (' + itemTxt + ') has been CANCELLED. For help, reply to ZEXAQ Support.';
-    const waUrl = 'https://wa.' + 'me/' + waPhone + '?text=' + encodeURIComponent(msg);
-    window.location.href = waUrl;
+
+    const phoneNumberId = '1431419446732052';
+    const accessToken = 'EAAWN2RSOdQoBTSGyHZBZBLplOde5R3YIoTt5oHo96b6y9K0krYBV1VQdZC67hmOeE1SUjQZCgS73V8plRMHMxvfDwSKfJTU1b74iUODk21VwbJcxmooXFCeCKhSyHdiM7mnZAerzxPVeVTBQvzzl0luQRMXaHmdRFJNVjQ8kJZBjS8J0COZAokPOMWpEXR7LryJoeZCZC3YxVFeNRMcTEZAcYDu5H0xdQvAgV7AyG03eK7YZAKZBxIAX4PJiPnuu6AzLkDOqBYNZBl2dZBBQBHpqPbeHOBP6QE';
+
+    fetch('https://graph.' + 'facebook.com' + '/v21.0/' + phoneNumberId + '/messages', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + accessToken,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        messaging_product: 'whatsapp',
+        to: waPhone,
+        type: 'text',
+        text: { body: msg }
+      })
+    }).catch(() => {});
   }
 };
 
