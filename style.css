@@ -1184,8 +1184,3 @@ h1, h2, h3,
   transform: translateY(0);
   pointer-events: auto;
 }
-
-/* Fix 3D Hero Card Flip Overlap & Bottom-Right Hint Position */
-.hero-flip-wrap:not(.flipped) .hero-back .flip-hint { opacity: 0 !important; visibility: hidden !important; }
-.hero-flip-wrap.flipped .hero-front .flip-hint { opacity: 0 !important; visibility: hidden !important; }
-
