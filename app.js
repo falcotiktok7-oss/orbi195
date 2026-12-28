@@ -157,7 +157,6 @@ async function fetchLiveStoreTrends() {
   const geo = (document.getElementById('region-badge')?.textContent || 'IN').split('•')[0].trim().toUpperCase() || 'IN';
   const pool = [];
 
-  // 1. Live Real Products from ZEXAQ Store Catalog
   const realProds = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
   realProds.forEach(p => {
     const words = String(p.title || '').trim().split(/\s+/);
@@ -165,24 +164,15 @@ async function fetchLiveStoreTrends() {
     if (shortName.length >= 3 && shortName.length <= 22) pool.push(shortName);
   });
 
-  // 2. Live Storefront E-Commerce Categories from DOM
-  document.querySelectorAll('.cat-pill, [data-cat]').forEach(el => {
-    const label = (el.textContent || '').trim();
-    if (label && label.toLowerCase() !== 'all' && label.length >= 3 && label.length <= 20) {
-      pool.push(label);
-    }
-  });
-
-  // 3. Country-Aware Deterministic Shuffle (Different Top E-Commerce Picks per A-Z Country)
-  const unique = Array.from(new Set(pool));
+  const storeCats = [
+    'Luxury Watches', 'Smartphones', 'Sneakers', 'Designer Bags',
+    'Sunglasses', 'Fragrances', 'Men Shirts', 'Women Dresses',
+    'Luxury Jewelry', 'Beauty & Glow', 'Home Decor', 'Sports Gear'
+  ];
+  const combined = Array.from(new Set(pool.concat(storeCats)));
   const geoSeed = geo.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-  unique.sort((a, b) => {
-    const scoreA = (a.charCodeAt(0) * 31 + geoSeed) % 97;
-    const scoreB = (b.charCodeAt(0) * 31 + geoSeed) % 97;
-    return scoreA - scoreB;
-  });
-
-  return unique.slice(0, 10);
+  combined.sort((a, b) => ((a.charCodeAt(0) * 31 + geoSeed + Math.floor(Math.random() * 19)) % 97) - ((b.charCodeAt(0) * 31 + geoSeed + Math.floor(Math.random() * 19)) % 97));
+  return combined.slice(0, 10);
 }
 
 async function renderSearchHistory() {
