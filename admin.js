@@ -928,6 +928,13 @@ document.getElementById('toggle-auto-approve-btn')?.addEventListener('click', fu
   refreshDashboard();
 });
 
+window.clearAllTestOrders = function() {
+  if (!confirm('Delete all old/fake test orders from Store & Cloud?')) return;
+  localStorage.setItem('vexa_orders', '[]');
+  if (typeof window.pushOrdersToCloud === 'function') window.pushOrdersToCloud([]);
+  refreshDashboard();
+};
+
 window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumber) {
   const orders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
   if (!orders[orderIdx]) return;
