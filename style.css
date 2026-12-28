@@ -1186,9 +1186,6 @@ h1, h2, h3,
 }
 
 /* Fix 3D Hero Card Flip Overlap & Bottom-Right Hint Position */
-.hero-flip-wrap { perspective: 1200px; }
-.hero-flip-inner { position: relative; transform-style: preserve-3d; transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
-.hero-flip-wrap.flipped .hero-flip-inner { transform: rotatex(180deg); }
-.hero-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.hero-face-back, .hero-back { transform: rotatex(180deg); }
-.flip-hint { position: absolute; right: 16px; bottom: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.hero-flip-wrap:not(.flipped) .hero-back .flip-hint { opacity: 0 !important; visibility: hidden !important; }
+.hero-flip-wrap.flipped .hero-front .flip-hint { opacity: 0 !important; visibility: hidden !important; }
+
