@@ -993,16 +993,23 @@ function refreshDashboard() {
       img.src = s.image;
       const mid = document.createElement('div');
       mid.style.cssText = 'flex:1;min-width:0;font-size:11.5px;font-weight:700;';
-      mid.textContent = s.title + ' • ₹' + Math.round(s.usdPrice * 84.5) + ' (' + (s.sellerName || 'Seller') + ')';
+      const utrTag = s.boostPaid ? (' • PAID UTR: ' + s.boostUtr) : ' • Unpaid Ad';
+      mid.textContent = s.title + ' • ₹' + Math.round(s.usdPrice * 84.5) + ' (' + (s.sellerName || 'Seller') + ')' + utrTag;
       const b1 = document.createElement('button');
       b1.className = 'mini-btn btn-ok';
       b1.textContent = 'Approve';
       b1.onclick = () => window.approveSellerItem(i, false);
       const b2 = document.createElement('button');
       b2.className = 'mini-btn';
-      b2.style.cssText = 'background:#FEF08A;color:#713F12;';
-      b2.textContent = '★ Sponsor';
-      b2.onclick = () => window.approveSellerItem(i, true);
+      b2.style.cssText = s.boostPaid ? 'background:#22C55E;color:#FFF;' : 'background:#E5E7EB;color:#6B7280;';
+      b2.textContent = s.boostPaid ? '★ Verify UTR & Sponsor' : 'No Ad Paid';
+      b2.onclick = () => {
+        if (!s.boostPaid) {
+          alert('Blocked: Seller has NOT paid the Ad Fee UTR yet!');
+          return;
+        }
+        window.approveSellerItem(i, true);
+      };
       const b3 = document.createElement('button');
       b3.className = 'mini-btn btn-del';
       b3.textContent = '✕';
@@ -1031,12 +1038,20 @@ function refreshDashboard() {
     img.src = p.image;
     const mid = document.createElement('div');
     mid.style.cssText = 'flex:1;min-width:0;font-size:11.5px;font-weight:700;';
-    mid.textContent = p.title + ' • ₹' + Math.round(p.usdPrice * 84.5) + (p.sponsored ? ' ★' : '');
+    const isSellerProd = String(p.id || '').startsWith('seller-');
+    const paidLabel = isSellerProd ? (p.boostPaid ? (' • PAID UTR: ' + p.boostUtr) : ' • Unpaid Ad') : ' • Owner Item';
+    mid.textContent = p.title + ' • ₹' + Math.round(p.usdPrice * 84.5) + (p.sponsored ? ' ★' : '') + paidLabel;
     const b1 = document.createElement('button');
     b1.className = 'mini-btn';
     b1.style.cssText = 'background:#FEF08A;color:#713F12;';
-    b1.textContent = p.sponsored ? 'Unboost' : '★ Boost';
-    b1.onclick = () => window.toggleSponsorProd(i);
+    b1.textContent = p.sponsored ? 'Unboost' : (isSellerProd && !p.boostPaid ? 'Unpaid' : '★ Boost');
+    b1.onclick = () => {
+      if (!p.sponsored && isSellerProd && !p.boostPaid) {
+        alert('Blocked: Seller has NOT paid Ad Fee UTR yet!');
+        return;
+      }
+      window.toggleSponsorProd(i);
+    };
     const b2 = document.createElement('button');
     b2.className = 'mini-btn btn-del';
     b2.textContent = 'Del';
@@ -1047,6 +1062,7 @@ function refreshDashboard() {
     row.appendChild(b2);
     myBox.appendChild(row);
   });
+
 
   const pay = JSON.parse(localStorage.getItem('zexaq_admin_payment') || '{}');
   if (pay.upiId) document.getElementById('cfg-upi').value = pay.upiId;
