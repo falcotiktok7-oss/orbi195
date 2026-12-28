@@ -956,6 +956,7 @@ window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumbe
       ? '\n🚚 *Courier:* ' + (courierName || 'Express') + (awbNumber ? ' (' + awbNumber + ')' : '')
       : '';
 
+    const storeLink = 'https://vercel.app';
     const msg = newStatus === 'Delivered'
       ? '🎉 *Order Delivered!* ✅\n\n' +
         'Hello *' + custName + '*,\n' +
@@ -964,7 +965,7 @@ window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumbe
         '🛍️ *Items:* ' + itemTxt +
         trackLine + '\n\n' +
         '⭐ *Explore More & Rate Your Order:*\n' +
-        '👉 https://vercel.app' +
+        '👉 ' + storeLink + '\n\n' +
         'Thank you for shopping with *ZEXAQ Worldwide*! 💛'
       : '❌ *Order Cancelled*\n\n' +
         'Hello *' + custName + '*,\n' +
@@ -972,8 +973,9 @@ window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumbe
         '🧾 *Order ID:* #' + ordId + '\n' +
         '🛍️ *Items:* ' + itemTxt + '\n\n' +
         '🔄 *Shop Again / Contact Support:*\n' +
-        '👉 https://vercel.app' +
+        '👉 ' + storeLink + '\n\n' +
         'Team *ZEXAQ Worldwide* 🤝';
+
 
     const phoneNumberId = '1431419446732052';
     const accessToken = 'EAAWN2RSOdQoBTVTbcVZAD58SaEefo9TezKfkkjwZBcToCTrvtCSyIOTZAAmMgHplpazCIDczo3GKsljiDMcaV4uEZCy3apJ6mtLMEbYIcSTGXE1Ve37DZACSxYqW3CrA6ElamA0FB2ZB0d6iMQu01ss7uZAbDXsjzlZBv79DqrwzcS995DbVvbr307EDJd8gKhzt0AZDZD';
