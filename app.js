@@ -154,22 +154,35 @@ function runHistorySearch(term) {
 let liveDynamicTrends = [];
 
 async function fetchLiveStoreTrends() {
-  const realList = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
-  const realTitles = realList.map(p => {
-    const words = (p.title || '').split(' ');
-    return words.length > 2 ? words.slice(0, 2).join(' ') : p.title;
-  }).filter(t => t && t.length >= 3 && t.length <= 20);
-  if (realTitles.length > 0) return Array.from(new Set(realTitles));
+  const geo = (document.getElementById('region-badge')?.textContent || 'IN').split('•')[0].trim().toUpperCase() || 'IN';
+  const pool = [];
 
-  const badge = (document.getElementById('region-badge')?.textContent || 'IN').split('•')[0].trim().toUpperCase();
-  const countryTrends = {
-    IN: ['Automatic Watch', 'ANC Earbuds', 'Chunky Sneakers', 'Luxury Perfume', 'Aviator Sunglasses', 'Designer Tote', 'Smartwatch'],
-    US: ['Chronograph Watch', 'Noise Cancelling', 'Running Sneakers', 'Leather Bag', 'Polarized Shades', 'MagSafe Tech', 'Minimalist Lamp'],
-    AE: ['Royal Oud', 'Gold Timepiece', 'Designer Clutch', 'Luxury Shades', 'Wireless Audio', 'Arabian Decor', 'Evening Dress'],
-    GB: ['Swiss Watch', 'Studio Headphones', 'Chelsea Boots', 'Crossbody Bag', 'Woody Fragrance', 'Smart Desk', 'Trench Coat'],
-    JP: ['Minimal Watch', 'Hi-Res Earbuds', 'Tech Backpack', 'Architectural Lamp', 'Canvas Sneakers', 'Ceramic Set', 'Titanium Pen']
-  };
-  return countryTrends[badge] || countryTrends.IN;
+  // 1. Live Real Products from ZEXAQ Store Catalog
+  const realProds = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
+  realProds.forEach(p => {
+    const words = String(p.title || '').trim().split(/\s+/);
+    const shortName = words.length > 2 ? words.slice(0, 2).join(' ') : (p.title || '');
+    if (shortName.length >= 3 && shortName.length <= 22) pool.push(shortName);
+  });
+
+  // 2. Live Storefront E-Commerce Categories from DOM
+  document.querySelectorAll('.cat-pill, [data-cat]').forEach(el => {
+    const label = (el.textContent || '').trim();
+    if (label && label.toLowerCase() !== 'all' && label.length >= 3 && label.length <= 20) {
+      pool.push(label);
+    }
+  });
+
+  // 3. Country-Aware Deterministic Shuffle (Different Top E-Commerce Picks per A-Z Country)
+  const unique = Array.from(new Set(pool));
+  const geoSeed = geo.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  unique.sort((a, b) => {
+    const scoreA = (a.charCodeAt(0) * 31 + geoSeed) % 97;
+    const scoreB = (b.charCodeAt(0) * 31 + geoSeed) % 97;
+    return scoreA - scoreB;
+  });
+
+  return unique.slice(0, 10);
 }
 
 async function renderSearchHistory() {
