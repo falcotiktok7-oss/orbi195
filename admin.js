@@ -1012,10 +1012,7 @@ window.updateOrderTracking = async function(orderIdx, newStatus, courierName, aw
           body: msg
         }
       })
-     })
- .then(r => r.json())
- .then(d => { alert('WhatsApp (' + waPhone + '): ' + JSON.stringify(d)); })
- .catch(err => { alert('WhatsApp Fetch Error: ' + err.message); });
+   .catch(() => {});
   }
 };
 
