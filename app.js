@@ -469,11 +469,20 @@ async function loadProducts(reset = true) {
   const skip = (currentPage - 1) * limit;
   const activeCurr = currentCurrency || 'INR';
   const payCfg = JSON.parse(localStorage.getItem('zexaq_admin_payment') || '{}');
-  const realOnlyMode = (payCfg.catalogMode || 'real_only') === 'real_only';
+  const realOnlyMode = payCfg.catalogMode !== 'hybrid';
 
-  // 1. Load 100% Real Products from Admin & Verified Sellers (Cloud Synced)
+  // 1. Load 100% Real Products from Admin & Verified Sellers (Cloud Synced + Deduplicated)
   const rawReal = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
-  let realMapped = rawReal.map((item) => {
+  const seenProducts = new Set();
+  const uniqueReal = rawReal.filter(item => {
+    if (!item || !item.title) return false;
+    const key = String(item.id || '').trim() + '::' + String(item.title || '').trim().toLowerCase();
+    if (seenProducts.has(key)) return false;
+    seenProducts.add(key);
+    return true;
+  });
+
+  let realMapped = uniqueReal.map((item) => {
     const usd = Number(item.usdPrice || 12);
     const cmpUsd = Number(item.usdComparePrice || 0);
     return {
@@ -484,8 +493,12 @@ async function loadProducts(reset = true) {
     };
   });
 
-  if (currentCategory) {
-    realMapped = realMapped.filter(p => String(p.category || '').toLowerCase() === currentCategory.toLowerCase());
+  if (currentCategory && currentCategory.toLowerCase() !== 'all') {
+    const catLower = currentCategory.toLowerCase().trim();
+    realMapped = realMapped.filter(p => {
+      const pCat = String(p.category || '').toLowerCase().trim();
+      return pCat === catLower || pCat.includes(catLower) || catLower.includes(pCat);
+    });
   }
   if (currentQuery) {
     const qLow = currentQuery.toLowerCase();
@@ -495,6 +508,7 @@ async function loadProducts(reset = true) {
       String(p.category || '').toLowerCase().includes(qLow)
     );
   }
+
   // Keep Sponsored #1 Rank products at the very top
   realMapped.sort((a, b) => (b.sponsored ? 1 : 0) - (a.sponsored ? 1 : 0));
 
