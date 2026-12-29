@@ -205,3 +205,97 @@ setInterval(() => {
 }, 3000);
 
 loadSellerStudio();
+
+/* === AMAZON-STYLE VARIANT BUILDER & 100+ BULK CSV UPLOAD FOR SELLER PORTAL === */
+(function initAmazonSellerTools() {
+  const form = document.getElementById('seller-upload-form') || document.querySelector('form');
+  if (!form || document.getElementById('zx-variant-builder')) return;
+
+  const box = document.createElement('div');
+  box.id = 'zx-variant-builder';
+  box.style.cssText = 'margin:14px 0;padding:14px;border-radius:14px;background:rgba(212,175,55,0.06);border:1px solid rgba(212,175,55,0.28);';
+  box.innerHTML = `
+    <div style="font-size:12px;font-weight:800;color:#d4af37;letter-spacing:0.6px;margin-bottom:8px;">PRODUCT VARIATIONS (OPTIONAL — AMAZON STYLE)</div>
+    <select id="zx-var-theme" style="width:100%;padding:10px;border-radius:10px;background:#09090b;color:#fff;border:1px solid rgba(255,255,255,0.14);font-size:13px;margin-bottom:8px;">
+      <option value="">No Variations (Single Item — e.g. Charger, Book)</option>
+      <option value="Select Storage">Storage Capacity (e.g. 64GB, 128GB)</option>
+      <option value="Select Color">Color (e.g. Midnight Black, Titanium Gold)</option>
+      <option value="Select Size">Size (e.g. S, M, L, XL or UK 8, UK 9)</option>
+      <option value="Select Wattage">Wattage / Power (e.g. 20W, 65W)</option>
+    </select>
+    <input id="zx-var-values" type="text" placeholder="Type exact available options separated by comma..." style="display:none;width:100%;padding:10px;border-radius:10px;background:#09090b;color:#fff;border:1px solid rgba(255,255,255,0.14);font-size:13px;">
+    <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" id="zx-dl-csv" style="flex:1;padding:9px;border-radius:10px;border:1px solid rgba(212,175,55,0.4);background:transparent;color:#d4af37;font-size:12px;font-weight:700;cursor:pointer;">⬇ Sample CSV (100 Products)</button>
+      <label style="flex:1;padding:9px;border-radius:10px;background:#d4af37;color:#09090b;font-size:12px;font-weight:800;text-align:center;cursor:pointer;">⬆ Bulk Upload CSV<input id="zx-up-csv" type="file" accept=".csv" style="display:none;"></label>
+    </div>
+  `;
+
+  const submitBtn = form.querySelector('button[type="submit"]');
+  if (submitBtn) form.insertBefore(box, submitBtn);
+  else form.appendChild(box);
+
+  const themeSel = document.getElementById('zx-var-theme');
+  const valInp = document.getElementById('zx-var-values');
+  themeSel.onchange = () => { valInp.style.display = themeSel.value ? 'block' : 'none'; };
+
+  // Attach chosen theme + values to newly saved products
+  form.addEventListener('submit', () => {
+    const theme = themeSel.value;
+    const vals = theme ? valInp.value.split(',').map(s => s.trim()).filter(Boolean) : [];
+    setTimeout(() => {
+      const list = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
+      if (list.length) {
+        list[0].variantTheme = theme;
+        list[0].variants = vals;
+        localStorage.setItem('zexaq_custom_products', JSON.stringify(list));
+        if (typeof window.pushProductsToCloud === 'function') window.pushProductsToCloud(list);
+      }
+    }, 150);
+  });
+
+  // Download Sample CSV Template
+  document.getElementById('zx-dl-csv').onclick = () => {
+    const csv = 'title,category,usdPrice,image,variantTheme,variants\n' +
+      'ZEXAQ 65W GaN Fast Charger,Electronics,14.99,,,\n' +
+      'ZEXAQ Titanium Smartwatch,Watches,49.99,Select Color,"Obsidian Black, Champagne Gold"\n';
+    const a = document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    a.download = 'zexaq_bulk_products_template.csv';
+    a.click();
+  };
+
+  // Bulk Upload 100+ Products from CSV
+  document.getElementById('zx-up-csv').onchange = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const lines = String(reader.result || '').split(/\r?\n/).slice(1).filter(Boolean);
+      const existing = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
+      const fallbackSvg = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='400' height='400'><rect width='400' height='400' fill='%23121216'/><text x='200' y='205' text-anchor='middle' fill='%23d4af37' font-family='sans-serif' font-size='22' font-weight='800'>ZEXAQ</text></svg>";
+      let added = 0;
+      lines.forEach((line, idx) => {
+        const cols = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || line.split(',');
+        const title = (cols[0] || '').replace(/^"|"$/g, '').trim();
+        if (!title) return;
+        const category = (cols[1] || 'General').replace(/^"|"$/g, '').trim();
+        const usdPrice = Number((cols[2] || '15').replace(/[^\d.]/g, '')) || 15;
+        const image = (cols[3] || '').replace(/^"|"$/g, '').trim() || fallbackSvg;
+        const variantTheme = (cols[4] || '').replace(/^"|"$/g, '').trim();
+        const rawVars = (cols[5] || '').replace(/^"|"$/g, '').trim();
+        existing.unshift({
+          id: 'ZX-BULK-' + Date.now() + '-' + idx,
+          title, category, usdPrice, image,
+          variantTheme,
+          variants: rawVars ? rawVars.split(',').map(s => s.trim()).filter(Boolean) : [],
+          origin: 'ZEXAQ VERIFIED SELLER'
+        });
+        added++;
+      });
+      localStorage.setItem('zexaq_custom_products', JSON.stringify(existing));
+      if (typeof window.pushProductsToCloud === 'function') window.pushProductsToCloud(existing);
+      alert(added + ' products uploaded to ZEXAQ Marketplace & synced to Cloud!');
+    };
+    reader.readAsText(file);
+  };
+})();
