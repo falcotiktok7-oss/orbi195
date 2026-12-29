@@ -598,17 +598,12 @@ function selectPdpVariant(el, val) {
   el.classList.add('active');
 }
 
-function getCategoryVariants(category, title) {
-  const cat = (category || '').toLowerCase();
-  const t = (title || '').toLowerCase();
-  if (cat.includes('shoe') || t.includes('sneaker')) return ['UK 7', 'UK 8', 'UK 9', 'UK 10'];
-  if (cat.includes('smartphone') || cat.includes('laptop')) return ['128GB', '256GB', '512GB'];
-  if (cat.includes('watch')) return ['40mm Classic', '44mm Chrono', 'Midnight Strap'];
-  if (cat.includes('fragrance') || t.includes('perfume')) return ['50ml EDP', '100ml Intense'];
-  if (cat.includes('sunglass')) return ['Polarized Black', 'Tortoise Gold'];
-  if (cat.includes('bag')) return ['Obsidian Black', 'Champagne Tan'];
-  if (cat.includes('mobile-accessories') || t.includes('charger') || t.includes('cable')) return ['USB-C Fast (20W)', 'Lightning Standard'];
-  return ['Classic Edition', 'Deluxe Pack'];
+function getCategoryVariants(category, title, item) {
+  if (item && Array.isArray(item.variants) && item.variants.length) return item.variants;
+  if (item && typeof item.variants === 'string' && item.variants.trim()) {
+    return item.variants.split(',').map(s => s.trim()).filter(Boolean);
+  }
+  return [];
 }
 
 function getProductReviews(productId) {
