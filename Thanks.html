@@ -60,7 +60,7 @@
       <button class="btn-submit" id="sub-btn" disabled>Select Stars to Submit Rating</button>
     </div>
 
-    <a class="btn-home" href="https://orbi195.vercel.app/">
+    <a class="btn-home" id="home-link" href="/">
       <span>Continue Shopping on ZEXAQ</span>
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
     </a>
@@ -140,6 +140,10 @@
         <div style="color:#94a3b8;font-size:11.5px;margin-top:3px;">Your ${selectedRating}-star verified review is added to ZEXAQ.</div>
       `;
     };
+
+    const brandCfg = JSON.parse(localStorage.getItem('zexaq_admin_brand') || '{}');
+    document.getElementById('home-link').href = brandCfg.siteUrl || window.location.origin;
+    
   </script>
 </body>
 </html>
