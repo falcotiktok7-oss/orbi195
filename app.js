@@ -3646,4 +3646,40 @@ function openOfficialAppStore() {
     if (typeof window.loadProducts === 'function') window.loadProducts(true);
     if (typeof window.renderCart === 'function') window.renderCart();
   }, 400);
+
+    // 6. 1-Click Live Courier Tracking Button ("Track Live ↗") in Customer My Orders
+  function getCourierTrackingUrl(courier, awb) {
+    const c = String(courier || '').toLowerCase();
+    const id = encodeURIComponent(String(awb || '').trim());
+    if (!id) return '';
+    if (c.includes('delhivery')) return 'https://www.' + 'delhivery.' + 'com/track-v2/package/' + id;
+    if (c.includes('bluedart') || c.includes('blue dart')) return 'https://www.' + 'bluedart.' + 'com/tracking?trackFor=0&trackNo=' + id;
+    if (c.includes('dtdc')) return 'https://www.' + 'dtdc.' + 'in/tracking.asp?strCnno=' + id;
+    if (c.includes('india post') || c.includes('speed post')) return 'https://www.' + 'indiapost.' + 'gov.in/_layouts/15/dop.portal.tracking/trackconsignment.aspx';
+    if (c.includes('xpressbees')) return 'https://www.' + 'xpressbees.' + 'com/shipment/tracking?awbNo=' + id;
+    return 'https://www.' + 'google.' + 'com/search?q=' + encodeURIComponent((courier || 'courier') + ' tracking ' + awb);
+  }
+
+  function injectLiveTrackButtons() {
+    const orders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
+    if (!orders.length) return;
+    document.querySelectorAll('#orders-list > div, .order-card, [id*="order"]').forEach(card => {
+      if (card.querySelector('.zx-live-track-btn')) return;
+      const txt = card.textContent || '';
+      const matchedOrder = orders.find(o => o && o.id && txt.includes(o.id) && o.trackingId);
+      if (!matchedOrder) return;
+      const url = getCourierTrackingUrl(matchedOrder.courier, matchedOrder.trackingId);
+      if (!url) return;
+      const btn = document.createElement('a');
+      btn.className = 'zx-live-track-btn';
+      btn.href = url;
+      btn.target = '_blank';
+      btn.rel = 'noopener';
+      btn.textContent = 'Track Live (' + (matchedOrder.courier || 'Courier') + ': ' + matchedOrder.trackingId + ') ↗';
+      btn.style.cssText = 'display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:7px 12px;border-radius:10px;background:#3E140F;color:#FDE047;font-size:11.5px;font-weight:800;text-decoration:none;';
+      card.appendChild(btn);
+    });
+  }
+
+  setInterval(injectLiveTrackButtons, 1200);
 })();
