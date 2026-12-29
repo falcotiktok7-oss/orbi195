@@ -956,12 +956,10 @@ window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumbe
       ? '\n🚚 *Courier:* ' + (courierName || 'Express') + (awbNumber ? ' (' + awbNumber + ')' : '')
       : '';
 
-    const qStr = '?id=' + encodeURIComponent(ordId) +
-      '&name=' + encodeURIComponent(custName) +
-      '&item=' + encodeURIComponent(itemTxt);
-    const baseDomain = 'https://orbi195' + '.vercel.app/';
-    const statusPageUrl = baseDomain +
-      (newStatus === 'Delivered' ? 'Thanks.html' : 'support.html') + qStr;
+ const baseDomain = 'https://orbi195' + '.vercel.app/';
+ const statusPageUrl = baseDomain +
+   (newStatus === 'Delivered' ? 'Thanks.html' : 'support.html') +
+   '?id=' + encodeURIComponent(ordId);
 
     const msg = newStatus === 'Delivered'
       ? '🎉 *Order Delivered Successfully!* ✅\n\n' +
@@ -998,7 +996,7 @@ window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumbe
         to: waPhone,
         type: 'text',
         text: {
-          preview_url: true,
+          preview_url: false,
           body: msg
         }
       })
