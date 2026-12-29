@@ -43,11 +43,11 @@
     </div>
 
     <div class="actions">
-      <a class="btn-home" href="https://orbi195.vercel.app/">
+      <a class="btn-home" id="home-link" href="/">
         <span>Explore Store & Reorder</span>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
       </a>
-      <a class="btn-concierge" href="mailto:support@zexaq.com">
+      <a class="btn-concierge" id="mail-link" href="#">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
         <span>Contact 24/7 Concierge Desk</span>
       </a>
@@ -63,6 +63,12 @@
     document.getElementById('c-name').textContent = p.get('name') || (matched && matched.name) || 'Valued Customer';
     document.getElementById('o-id').textContent = '#' + String(oid).replace('#','');
     document.getElementById('o-item').textContent = p.get('item') || (matched && matched.itemsSummary) || 'ZEXAQ Order';
-  </script>
+ 
+    const brandCfg = JSON.parse(localStorage.getItem('zexaq_admin_brand') || '{}');
+    const activeEmail = p.get('email') || brandCfg.supportEmail || 'support@zexaq.com';
+    document.getElementById('home-link').href = brandCfg.siteUrl || window.location.origin;
+    document.getElementById('mail-link').href = 'mailto:' + activeEmail;
+    
+  </script> 
 </body>
 </html>
