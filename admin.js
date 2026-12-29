@@ -797,3 +797,102 @@ document.getElementById('bulk-prod-file')?.addEventListener('change', function()
   };
   reader.readAsText(file);
 });
+
+// === SINGLE PRODUCT UPLOAD & CLOUD SYNC ===
+document.getElementById('p-photo-file').addEventListener('change', function() {
+  if (!this.files || !this.files[0]) return;
+  const r = new FileReader();
+  r.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      const s = Math.min(1, 500 / img.width);
+      c.width = img.width * s;
+      c.height = img.height * s;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      tempImg = c.toDataURL('image/jpeg', 0.8);
+    };
+    img.src = e.target.result;
+  };
+  r.readAsDataURL(this.files[0]);
+});
+
+document.getElementById('add-prod-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const priceInr = Number(document.getElementById('p-price-inr').value || 0);
+  const mrpInr = Number(document.getElementById('p-mrp-inr').value || 0);
+  const tagVal = document.getElementById('p-tag').value;
+  const fallbackImg = 'https://cdn.' + 'dummyjson.com';
+  const imgUrl = tempImg || document.getElementById('p-photo-url').value.trim() || fallbackImg;
+  const list = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
+  list.unshift({
+    id: 'real-' + Date.now(),
+    title: document.getElementById('p-title').value.trim(),
+    usdPrice: Number((priceInr / 84.5).toFixed(2)),
+    usdComparePrice: mrpInr > priceInr ? Number((mrpInr / 84.5).toFixed(2)) : 0,
+    category: document.getElementById('p-cat').value,
+    tag: tagVal,
+    sponsored: tagVal === 'SPONSORED',
+    origin: document.getElementById('p-origin').value.trim().toUpperCase(),
+    rating: Number(document.getElementById('p-rating').value || 4.9),
+    description: document.getElementById('p-desc').value.trim(),
+    image: imgUrl,
+    images: [imgUrl]
+  });
+  localStorage.setItem('zexaq_custom_products', JSON.stringify(list));
+  if (typeof window.pushProductsToCloud === 'function') window.pushProductsToCloud(list);
+  tempImg = '';
+  this.reset();
+  refreshDashboard();
+});
+
+window.toggleSponsorProd = function(idx) {
+  const list = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
+  if (!list[idx]) return;
+  const isSp = !list[idx].sponsored;
+  list[idx].sponsored = isSp;
+  list[idx].tag = isSp ? 'SPONSORED' : '';
+  if (isSp) {
+    const item = list.splice(idx, 1)[0];
+    list.unshift(item);
+  }
+  localStorage.setItem('zexaq_custom_products', JSON.stringify(list));
+  if (typeof window.pushProductsToCloud === 'function') window.pushProductsToCloud(list);
+  refreshDashboard();
+};
+
+window.delCustomProd = function(idx) {
+  const list = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
+  list.splice(idx, 1);
+  localStorage.setItem('zexaq_custom_products', JSON.stringify(list));
+  if (typeof window.pushProductsToCloud === 'function') window.pushProductsToCloud(list);
+  refreshDashboard();
+};
+
+window.approveSellerItem = function(idx, makeSponsored) {
+  const pending = JSON.parse(localStorage.getItem('zexaq_seller_submissions') || '[]');
+  const item = pending.splice(idx, 1)[0];
+  if (item) {
+    const live = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
+    live.unshift({
+      ...item,
+      id: 'seller-' + Date.now(),
+      sponsored: !!makeSponsored,
+      tag: makeSponsored ? 'SPONSORED' : 'VERIFIED SELLER'
+    });
+    localStorage.setItem('zexaq_custom_products', JSON.stringify(live));
+    if (typeof window.pushProductsToCloud === 'function') window.pushProductsToCloud(live);
+  }
+  localStorage.setItem('zexaq_seller_submissions', JSON.stringify(pending));
+  if (typeof window.pushSellerSubsToCloud === 'function') window.pushSellerSubsToCloud(pending);
+  refreshDashboard();
+};
+
+window.rejectSellerItem = function(idx) {
+  const pending = JSON.parse(localStorage.getItem('zexaq_seller_submissions') || '[]');
+  pending.splice(idx, 1);
+  localStorage.setItem('zexaq_seller_submissions', JSON.stringify(pending));
+  if (typeof window.pushSellerSubsToCloud === 'function') window.pushSellerSubsToCloud(pending);
+  refreshDashboard();
+};
+  
