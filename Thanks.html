@@ -5,63 +5,109 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Order Delivered • ZEXAQ Worldwide</title>
   <style>
-    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-    body{min-height:100vh;background:#09090b;color:#fff;display:flex;align-items:center;justify-content:center;padding:18px}
-    .card{max-width:440px;width:100%;background:linear-gradient(165deg,#16161d,#0c0c10);border:1px solid rgba(16,185,129,0.45);border-radius:26px;padding:30px 22px;text-align:center;box-shadow:0 28px 70px rgba(0,0,0,0.85)}
-    .brand{font-size:11px;letter-spacing:3.5px;color:#d4af37;font-weight:800;margin-bottom:14px}
-    .icon{width:76px;height:76px;margin:0 auto 16px;border-radius:50%;background:rgba(16,185,129,0.16);border:2px solid #10b981;display:flex;align-items:center;justify-content:center;font-size:36px}
-    h1{font-size:24px;margin-bottom:8px;font-weight:800;color:#34d399}
-    p{font-size:14px;color:#cbd5e1;line-height:1.6;margin-bottom:18px}
-    .box{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:16px;padding:14px 16px;text-align:left;margin-bottom:20px;font-size:13px;line-height:1.85}
-    .rate-box{background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.3);border-radius:18px;padding:16px;margin-bottom:18px}
-    .stars{display:flex;justify-content:center;gap:8px;font-size:30px;margin:8px 0 12px;cursor:pointer}
-    input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:#09090b;color:#fff;font-size:13px;margin-bottom:10px}
-    .btn-rate{width:100%;padding:11px;border:none;border-radius:11px;background:#10b981;color:#052e16;font-weight:800;font-size:14px;cursor:pointer}
-    .btn-shop{display:block;width:100%;padding:14px;border-radius:14px;background:linear-gradient(135deg,#d4af37,#b48a1e);color:#09090b;font-weight:800;font-size:15px;text-decoration:none}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+    body{min-height:100vh;background:radial-gradient(circle at top,#171510 0%,#070709 65%);color:#f8fafc;display:flex;align-items:center;justify-content:center;padding:20px}
+    .card{max-width:430px;width:100%;background:linear-gradient(180deg,rgba(24,24,29,0.96) 0%,rgba(12,12,15,0.98) 100%);border:1px solid rgba(212,175,55,0.28);border-radius:28px;padding:32px 24px 26px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,0.85),inset 0 1px 0 rgba(255,255,255,0.08)}
+    .brand{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:3.5px;color:#d4af37;font-weight:800;text-transform:uppercase;margin-bottom:20px;padding:6px 14px;border-radius:999px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.22)}
+    .badge-ring{width:76px;height:76px;margin:0 auto 18px;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,0.22) 0%,rgba(16,185,129,0.04) 70%);border:1.5px solid rgba(16,185,129,0.55);display:flex;align-items:center;justify-content:center;box-shadow:0 0 35px rgba(16,185,129,0.22)}
+    h1{font-size:24px;letter-spacing:-0.3px;margin-bottom:8px;font-weight:800;background:linear-gradient(135deg,#ffffff 20%,#a7f3d0 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .sub{font-size:13.5px;color:#94a3b8;line-height:1.6;margin-bottom:22px}
+    .sub b{color:#f1f5f9}
+    .receipt{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:18px;padding:14px 18px;margin-bottom:20px;text-align:left}
+    .row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.05)}
+    .row:last-child{border-bottom:none}
+    .lbl{color:#94a3b8}
+    .val{color:#f8fafc;font-weight:700;max-width:62%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .pill-del{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);color:#34d399;font-size:11px;font-weight:800;letter-spacing:0.6px}
+    .rate-panel{background:linear-gradient(160deg,rgba(212,175,55,0.09),rgba(255,255,255,0.02));border:1px solid rgba(212,175,55,0.28);border-radius:20px;padding:18px 16px;margin-bottom:18px}
+    .rate-title{font-size:13px;font-weight:700;color:#f8fafc;letter-spacing:0.3px}
+    .rate-hint{font-size:11.5px;color:#d4af37;margin-top:3px;min-height:16px;font-weight:600}
+    .stars-wrap{display:flex;justify-content:center;gap:10px;margin:12px 0 14px}
+    .star-btn{background:none;border:none;padding:2px;cursor:pointer;transition:transform 0.18s ease}
+    .star-btn:active{transform:scale(0.88)}
+    .star-btn svg{width:34px;height:34px;transition:all 0.2s ease}
+    .star-btn.active svg{filter:drop-shadow(0 0 10px rgba(212,175,55,0.55));transform:scale(1.06)}
+    input{width:100%;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.12);background:rgba(9,9,11,0.85);color:#fff;font-size:13px;margin-bottom:12px;outline:none;transition:border-color 0.2s}
+    input:focus{border-color:#d4af37}
+    .btn-submit{width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:700;font-size:13.5px;cursor:pointer;letter-spacing:0.3px;box-shadow:0 8px 20px rgba(16,185,129,0.25)}
+    .btn-submit:disabled{opacity:0.45;cursor:not-allowed;box-shadow:none}
+    .btn-home{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:14px;background:linear-gradient(135deg,#e5c158,#b88c1e);color:#09090b;font-weight:800;font-size:14px;text-decoration:none;letter-spacing:0.3px;box-shadow:0 10px 25px rgba(212,175,55,0.25)}
   </style>
 </head>
 <body>
   <div class="card">
-    <div class="brand">ZEXAQ WORLDWIDE DIRECT</div>
-    <div class="icon">🎉</div>
-    <h1>Order Delivered Successfully!</h1>
-    <p>Hello <b id="c-name">Valued Customer</b>, thank you for shopping with <b>ZEXAQ Worldwide</b>! Your factory-direct package has been safely delivered.</p>
-    <div class="box">
-      <div><span style="color:#94a3b8">Order ID:</span> <b id="o-id">#ZEXAQ</b></div>
-      <div><span style="color:#94a3b8">Items:</span> <b id="o-item">ZEXAQ Order</b></div>
-      <div><span style="color:#94a3b8">Status:</span> <b style="color:#34d399">DELIVERED ✅</b></div>
+    <div class="brand">ZEXAQ WORLDWIDE</div>
+    <div class="badge-ring">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 6L9 17l-5-5"/>
+      </svg>
     </div>
-    <div class="rate-box" id="rate-box">
-      <div style="font-size:13px;font-weight:700">Rate Your ZEXAQ Product</div>
-      <div class="stars" id="stars">
-        <span data-v="1">⭐</span><span data-v="2">⭐</span><span data-v="3">⭐</span><span data-v="4">⭐</span><span data-v="5">⭐</span>
-      </div>
-      <input id="rev-txt" type="text" placeholder="Write a quick review (e.g. Premium quality!)...">
-      <button class="btn-rate" id="sub-rate">Submit Rating ★</button>
+    <h1>Order Delivered</h1>
+    <p class="sub">Hello <b id="c-name">Valued Customer</b>, your factory-direct luxury package from <b>ZEXAQ Worldwide</b> has been safely delivered.</p>
+
+    <div class="receipt">
+      <div class="row"><span class="lbl">Order ID</span><span class="val" id="o-id">#ZEXAQ</span></div>
+      <div class="row"><span class="lbl">Product</span><span class="val" id="o-item">ZEXAQ Order</span></div>
+      <div class="row"><span class="lbl">Delivery Status</span><span class="pill-del">DELIVERED</span></div>
     </div>
-    <a class="btn-shop" href="https://vercel.app">Continue Shopping on ZEXAQ →</a>
+
+    <div class="rate-panel" id="rate-panel">
+      <div class="rate-title">Rate Your Experience</div>
+      <div class="rate-hint" id="rate-hint">Tap a star to rate (1 to 5)</div>
+      <div class="stars-wrap" id="stars-wrap"></div>
+      <input id="rev-txt" type="text" placeholder="Share your feedback on quality & packaging...">
+      <button class="btn-submit" id="sub-btn" disabled>Select Stars to Submit Rating</button>
+    </div>
+
+    <a class="btn-home" href="https://orbi195.vercel.app">
+      <span>Continue Shopping on ZEXAQ</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
   </div>
+
   <script>
     const p = new URLSearchParams(location.search);
-    const cname = p.get('name') || 'Valued Customer';
     const oid = p.get('id') || 'ZEXAQ';
-    const item = p.get('item') || 'ZEXAQ Order';
+    const savedOrders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
+    const matched = savedOrders.find(o => String(o.id || '').replace('#','') === String(oid).replace('#',''));
+
+    const cname = p.get('name') || (matched && matched.name) || 'Valued Customer';
+    const item = p.get('item') || (matched && matched.itemsSummary) || 'ZEXAQ Order';
+
     document.getElementById('c-name').textContent = cname;
-    document.getElementById('o-id').textContent = '#' + oid;
+    document.getElementById('o-id').textContent = '#' + String(oid).replace('#','');
     document.getElementById('o-item').textContent = item;
 
-    let rating = 5;
-    const stars = document.querySelectorAll('#stars span');
-    stars.forEach(s => {
-      s.onclick = () => {
-        rating = Number(s.dataset.v);
-        stars.forEach(x => x.style.opacity = Number(x.dataset.v) <= rating ? '1' : '0.3');
-      };
-    });
+    const labels = ['', '1/5 • Poor', '2/5 • Fair', '3/5 • Good', '4/5 • Very Good', '5/5 • Luxury Perfection'];
+    let selectedRating = 0;
+    const wrap = document.getElementById('stars-wrap');
+    const hint = document.getElementById('rate-hint');
+    const subBtn = document.getElementById('sub-btn');
 
-    document.getElementById('sub-rate').onclick = () => {
+    function renderStars(count) {
+      wrap.innerHTML = '';
+      for (let i = 1; i <= 5; i++) {
+        const filled = i <= count;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'star-btn' + (filled ? ' active' : '');
+        btn.innerHTML = `<svg viewBox="0 0 24 24" fill="${filled ? '#d4af37' : 'none'}" stroke="${filled ? '#f5d061' : '#64748b'}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+        btn.onclick = () => {
+          selectedRating = i;
+          renderStars(selectedRating);
+          hint.textContent = labels[selectedRating];
+          subBtn.disabled = false;
+          subBtn.textContent = `Submit ${selectedRating}-Star Rating`;
+        };
+        wrap.appendChild(btn);
+      }
+    }
+    renderStars(0);
+
+    subBtn.onclick = () => {
+      if (!selectedRating) return;
       const comment = document.getElementById('rev-txt').value.trim() || 'Verified Buyer Rating';
-      const entry = { orderId: oid, customer: cname, product: item, rating, comment, date: new Date().toLocaleDateString() };
+      const entry = { orderId: oid, customer: cname, product: item, rating: selectedRating, comment, date: new Date().toLocaleDateString() };
       const all = JSON.parse(localStorage.getItem('zexaq_product_reviews') || '[]');
       all.unshift(entry);
       localStorage.setItem('zexaq_product_reviews', JSON.stringify(all));
@@ -77,14 +123,21 @@
               const rt = Number(pr.rating || 4.8);
               pr.reviewsCount = cnt + 1;
               pr.reviews = pr.reviewsCount;
-              pr.rating = Number((((rt * cnt) + rating) / (cnt + 1)).toFixed(1));
+              pr.rating = Number((((rt * cnt) + selectedRating) / (cnt + 1)).toFixed(1));
               pr.userReviews = Array.isArray(pr.userReviews) ? [entry, ...pr.userReviews] : [entry];
             }
           });
           localStorage.setItem(k, JSON.stringify(list));
         }
       });
-      document.getElementById('rate-box').innerHTML = '<div style="color:#34d399;font-weight:800;font-size:15px">★ ' + rating + '/5 Rating Submitted!</div><div style="color:#cbd5e1;font-size:12px;margin-top:4px">Thank you, ' + cname + '! Added to ZEXAQ product reviews.</div>';
+
+      document.getElementById('rate-panel').innerHTML = `
+        <div style="display:flex;justify-content:center;gap:4px;margin-bottom:8px;">
+          ${Array(selectedRating).fill('<svg width="20" height="20" viewBox="0 0 24 24" fill="#d4af37" stroke="#f5d061" stroke-width="1.6"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>').join('')}
+        </div>
+        <div style="color:#34d399;font-weight:800;font-size:15px;">Thank You, ${cname}!</div>
+        <div style="color:#94a3b8;font-size:12.5px;margin-top:4px;">Your ${selectedRating}-star verified review has been added to ZEXAQ.</div>
+      `;
     };
   </script>
 </body>
