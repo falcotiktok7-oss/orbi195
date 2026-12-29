@@ -3322,47 +3322,96 @@ setTimeout(() => {
   if (typeof renderOrders === 'function') renderOrders();
 }, 300);
 
-/* === 1-CLICK LIVE SYSTEM DIAGNOSTIC ALERT SCANNER === */
-(function attachZexaqBugScanner() {
-  function runFullDiagnosticAlert() {
-    const prods = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
-    const orders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
-    const devIds = JSON.parse(localStorage.getItem('zexaq_device_order_ids') || '[]');
-    const prof = JSON.parse(localStorage.getItem('vexa_user_profile') || localStorage.getItem('zexaq_user_profile') || '{}');
-    const cartItems = JSON.parse(localStorage.getItem('vexa_cart') || localStorage.getItem('zexaq_cart') || '[]');
+/* === AMAZON-STYLE VARIANT BUILDER & 100+ BULK CSV UPLOAD FOR SELLER PORTAL === */
+(function initAmazonSellerTools() {
+  const form = document.getElementById('seller-upload-form') || document.querySelector('form');
+  if (!form || document.getElementById('zx-variant-builder')) return;
 
-    const lastOrd = orders[0] || {};
-    const undefinedFields = [];
-    if (orders.length) {
-      if (!lastOrd.id) undefinedFields.push('id');
-      if (!lastOrd.name) undefinedFields.push('name');
-      if (!lastOrd.itemsSummary && !(lastOrd.items && lastOrd.items.length)) undefinedFields.push('items');
-      if (lastOrd.total === undefined && lastOrd.amount === undefined) undefinedFields.push('total');
-    }
+  const box = document.createElement('div');
+  box.id = 'zx-variant-builder';
+  box.style.cssText = 'margin:14px 0;padding:14px;border-radius:14px;background:rgba(212,175,55,0.06);border:1px solid rgba(212,175,55,0.28);';
+  box.innerHTML = `
+    <div style="font-size:12px;font-weight:800;color:#d4af37;letter-spacing:0.6px;margin-bottom:8px;">PRODUCT VARIATIONS (OPTIONAL — AMAZON STYLE)</div>
+    <select id="zx-var-theme" style="width:100%;padding:10px;border-radius:10px;background:#09090b;color:#fff;border:1px solid rgba(255,255,255,0.14);font-size:13px;margin-bottom:8px;">
+      <option value="">No Variations (Single Item — e.g. Charger, Book)</option>
+      <option value="Select Storage">Storage Capacity (e.g. 64GB, 128GB)</option>
+      <option value="Select Color">Color (e.g. Midnight Black, Titanium Gold)</option>
+      <option value="Select Size">Size (e.g. S, M, L, XL or UK 8, UK 9)</option>
+      <option value="Select Wattage">Wattage / Power (e.g. 20W, 65W)</option>
+    </select>
+    <input id="zx-var-values" type="text" placeholder="Type exact available options separated by comma..." style="display:none;width:100%;padding:10px;border-radius:10px;background:#09090b;color:#fff;border:1px solid rgba(255,255,255,0.14);font-size:13px;">
+    <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" id="zx-dl-csv" style="flex:1;padding:9px;border-radius:10px;border:1px solid rgba(212,175,55,0.4);background:transparent;color:#d4af37;font-size:12px;font-weight:700;cursor:pointer;">⬇ Sample CSV (100 Products)</button>
+      <label style="flex:1;padding:9px;border-radius:10px;background:#d4af37;color:#09090b;font-size:12px;font-weight:800;text-align:center;cursor:pointer;">⬆ Bulk Upload CSV<input id="zx-up-csv" type="file" accept=".csv" style="display:none;"></label>
+    </div>
+  `;
 
-    const cartTotal = cartItems.reduce((s, i) => s + (Number(String(i.price || 0).replace(/[^\d.]/g, '')) * (Number(i.qty) || 1)), 0);
-    const has128GbInDom = document.body.innerText.includes('128GB') || document.body.innerText.includes('256GB');
-    const brokenImgs = Array.from(document.querySelectorAll('img')).filter(img => img.complete && img.naturalWidth === 0).length;
+  const submitBtn = form.querySelector('button[type="submit"]');
+  if (submitBtn) form.insertBefore(box, submitBtn);
+  else form.appendChild(box);
 
-    const report = [
-      '=== ZEXAQ LIVE BUG REPORT ===',
-      '1. Real Products: ' + prods.length + ' | Broken Imgs: ' + brokenImgs,
-      '2. 128GB/256GB Variant Bug: ' + (has128GbInDom ? 'YES (Hardcoded Found!)' : 'NO'),
-      '3. Cart Items: ' + cartItems.length + ' | Cart Total: ₹' + cartTotal,
-      '4. Total Cloud Orders: ' + orders.length + ' | Device Locked IDs: ' + devIds.length,
-      '5. Last Order ID: ' + (lastOrd.id || 'NONE') + ' | Price: ' + (lastOrd.total ?? lastOrd.amount ?? 'UNDEFINED'),
-      '6. Undefined Fields in Last Order: ' + (undefinedFields.length ? undefinedFields.join(', ') : 'NONE'),
-      '7. Logged-In Profile: ' + (prof.phone ? (prof.name + ' (' + prof.phone + ')') : 'LOGGED OUT (Leaking ' + devIds.length + ' device orders!)'),
-      '8. Firebase Cloud: ' + (typeof firebase !== 'undefined' ? 'CONNECTED' : 'MISSING')
-    ].join('\n');
+  const themeSel = document.getElementById('zx-var-theme');
+  const valInp = document.getElementById('zx-var-values');
+  themeSel.onchange = () => { valInp.style.display = themeSel.value ? 'block' : 'none'; };
 
-    alert(report);
-  }
+  // Attach chosen theme + values to newly saved products
+  form.addEventListener('submit', () => {
+    const theme = themeSel.value;
+    const vals = theme ? valInp.value.split(',').map(s => s.trim()).filter(Boolean) : [];
+    setTimeout(() => {
+      const list = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
+      if (list.length) {
+        list[0].variantTheme = theme;
+        list[0].variants = vals;
+        localStorage.setItem('zexaq_custom_products', JSON.stringify(list));
+        if (typeof window.pushProductsToCloud === 'function') window.pushProductsToCloud(list);
+      }
+    }, 150);
+  });
 
-  const btn = document.createElement('button');
-  btn.textContent = '🔍 Scan Bugs';
-  btn.style.cssText = 'position:fixed;bottom:78px;right:14px;z-index:99999;padding:9px 14px;border-radius:999px;border:1px solid #d4af37;background:#09090b;color:#d4af37;font-weight:800;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,0.6);cursor:pointer;';
-  btn.onclick = runFullDiagnosticAlert;
-  document.body.appendChild(btn);
+  // Download Sample CSV Template
+  document.getElementById('zx-dl-csv').onclick = () => {
+    const csv = 'title,category,usdPrice,image,variantTheme,variants\n' +
+      'ZEXAQ 65W GaN Fast Charger,Electronics,14.99,,,\n' +
+      'ZEXAQ Titanium Smartwatch,Watches,49.99,Select Color,"Obsidian Black, Champagne Gold"\n';
+    const a = document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    a.download = 'zexaq_bulk_products_template.csv';
+    a.click();
+  };
+
+  // Bulk Upload 100+ Products from CSV
+  document.getElementById('zx-up-csv').onchange = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const lines = String(reader.result || '').split(/\r?\n/).slice(1).filter(Boolean);
+      const existing = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
+      const fallbackSvg = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='400' height='400'><rect width='400' height='400' fill='%23121216'/><text x='200' y='205' text-anchor='middle' fill='%23d4af37' font-family='sans-serif' font-size='22' font-weight='800'>ZEXAQ</text></svg>";
+      let added = 0;
+      lines.forEach((line, idx) => {
+        const cols = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || line.split(',');
+        const title = (cols[0] || '').replace(/^"|"$/g, '').trim();
+        if (!title) return;
+        const category = (cols[1] || 'General').replace(/^"|"$/g, '').trim();
+        const usdPrice = Number((cols[2] || '15').replace(/[^\d.]/g, '')) || 15;
+        const image = (cols[3] || '').replace(/^"|"$/g, '').trim() || fallbackSvg;
+        const variantTheme = (cols[4] || '').replace(/^"|"$/g, '').trim();
+        const rawVars = (cols[5] || '').replace(/^"|"$/g, '').trim();
+        existing.unshift({
+          id: 'ZX-BULK-' + Date.now() + '-' + idx,
+          title, category, usdPrice, image,
+          variantTheme,
+          variants: rawVars ? rawVars.split(',').map(s => s.trim()).filter(Boolean) : [],
+          origin: 'ZEXAQ VERIFIED SELLER'
+        });
+        added++;
+      });
+      localStorage.setItem('zexaq_custom_products', JSON.stringify(existing));
+      if (typeof window.pushProductsToCloud === 'function') window.pushProductsToCloud(existing);
+      alert(added + ' products uploaded to ZEXAQ Marketplace & synced to Cloud!');
+    };
+    reader.readAsText(file);
+  };
 })();
-
