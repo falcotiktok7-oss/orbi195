@@ -982,3 +982,129 @@ window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumbe
         '🔄 *View Cancellation Details & Shop Again:*\n' +
         '👉 ' + statusPageUrl + '\n\n' +
         'Team *ZEXAQ Worldwide* 🤝';
+
+
+     let waCfg = JSON.parse(localStorage.getItem('zexaq_admin_wa') || '{}');
+ if ((!waCfg.accessToken || !waCfg.phoneNumberId) && typeof firebase !== 'undefined' && firebase.database) {
+   try {
+     const snap = await firebase.database().ref('zexaq_settings/wa').once('value');
+     if (snap.val()) waCfg = snap.val();
+   } catch (e) {}
+ }
+ const phoneNumberId = (waCfg.phoneNumberId || '1431419446732052').trim();
+ const accessToken = (waCfg.accessToken || '').trim();
+ if (!accessToken) { alert('Please save your WhatsApp Access Token in Bank & Ads tab first!'); return; }
+ const apiUrl = 'https://graph.' + 'facebook.com' + '/v21.0/' + phoneNumberId + '/messages';
+
+    fetch(apiUrl, {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + accessToken,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        messaging_product: 'whatsapp',
+        to: waPhone,
+        type: 'text',
+        text: {
+          preview_url: false,
+          body: msg
+        }
+      })
+    }).catch(() => {});
+  }
+};
+
+
+
+document.getElementById('save-admin-settings-btn').addEventListener('click', function() {
+  const prevPay = JSON.parse(localStorage.getItem('zexaq_admin_payment') || '{}');
+  localStorage.setItem('zexaq_admin_payment', JSON.stringify({
+    upiId: document.getElementById('cfg-upi').value.trim() || 'zexaqstore@upi',
+    merchantName: 'ZEXAQ Worldwide',
+    commissionPct: Number(document.getElementById('cfg-commission').value || 15),
+    adFeeInr: Number(document.getElementById('cfg-ad-fee').value || 199),
+    externalLink: document.getElementById('cfg-ext-link').value.trim(),
+    catalogMode: document.getElementById('cfg-catalog-mode')?.value || 'real_only',
+    autoApproveSellers: Boolean(prevPay.autoApproveSellers)
+  }));
+  localStorage.setItem('zexaq_admin_coupon', JSON.stringify({
+    code: (document.getElementById('cfg-coupon-code').value || 'ZEXAQ20').trim().toUpperCase(),
+    discount: Number(document.getElementById('cfg-coupon-disc').value || 20)
+  }));
+  localStorage.setItem('zexaq_admin_store_links', JSON.stringify({
+    playStoreUrl: document.getElementById('cfg-play-url').value.trim(),
+    appStoreUrl: document.getElementById('cfg-ios-url').value.trim()
+  }));
+  localStorage.setItem('zexaq_admin_brand', JSON.stringify({
+    siteUrl: (document.getElementById('cfg-site-url')?.value || ('https://orbi195' + '.vercel.app')).trim().replace(/\/+$/, ''),
+    supportEmail: (document.getElementById('cfg-support-email')?.value || 'support@zexaq.com').trim()
+  }));
+    localStorage.setItem('zexaq_admin_wa', JSON.stringify({
+    phoneNumberId: (document.getElementById('cfg-wa-phone-id')?.value || '1431419446732052').trim(),
+    accessToken: (document.getElementById('cfg-wa-token')?.value || '').trim()
+  }));
+  
+  if (typeof window.pushStoreSettingsToCloud === 'function') window.pushStoreSettingsToCloud();
+  const t = document.getElementById('saved-toast');
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 2200);
+});
+
+function refreshDashboard() {
+  document.getElementById('sec-owner-gmail').value = localStorage.getItem(SEC_GMAIL_KEY) || '';
+  renderSecurityLists();
+
+  const payCheck = JSON.parse(localStorage.getItem('zexaq_admin_payment') || '{}');
+  const autoBtn = document.getElementById('toggle-auto-approve-btn');
+  if (autoBtn) {
+    autoBtn.textContent = payCheck.autoApproveSellers ? 'Auto-Approve: ON ✓' : 'Auto-Approve: OFF';
+  }
+
+  const pending = JSON.parse(localStorage.getItem('zexaq_seller_submissions') || '[]');
+  document.getElementById('seller-pend-count').textContent = pending.length + ' PENDING';
+  const sellerBox = document.getElementById('admin-seller-list');
+  sellerBox.innerHTML = '';
+
+  if (pending.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'card-sub';
+    p.textContent = 'No pending seller submissions right now.';
+    sellerBox.appendChild(p);
+  } else {
+    pending.forEach((s, i) => {
+      const row = document.createElement('div');
+      row.className = 'row-item';
+      const img = document.createElement('img');
+      img.src = s.image;
+      const mid = document.createElement('div');
+      mid.style.cssText = 'flex:1;min-width:0;font-size:11.5px;font-weight:700;';
+      const utrTag = s.boostPaid ? (' • PAID UTR: ' + s.boostUtr) : ' • Unpaid Ad';
+      mid.textContent = s.title + ' • ₹' + Math.round(s.usdPrice * 84.5) + ' (' + (s.sellerName || 'Seller') + ')' + utrTag;
+      const b1 = document.createElement('button');
+      b1.className = 'mini-btn btn-ok';
+      b1.textContent = 'Approve';
+      b1.onclick = () => window.approveSellerItem(i, false);
+      const b2 = document.createElement('button');
+      b2.className = 'mini-btn';
+      b2.style.cssText = s.boostPaid ? 'background:#22C55E;color:#FFF;' : 'background:#E5E7EB;color:#6B7280;';
+      b2.textContent = s.boostPaid ? '★ Verify UTR & Sponsor' : 'No Ad Paid';
+      b2.onclick = () => {
+        if (!s.boostPaid) {
+          alert('Blocked: Seller has NOT paid the Ad Fee UTR yet!');
+          return;
+        }
+        window.approveSellerItem(i, true);
+      };
+      const b3 = document.createElement('button');
+      b3.className = 'mini-btn btn-del';
+      b3.textContent = '✕';
+      b3.onclick = () => window.rejectSellerItem(i);
+      row.appendChild(img);
+      row.appendChild(mid);
+      row.appendChild(b1);
+      row.appendChild(b2);
+      row.appendChild(b3);
+      sellerBox.appendChild(row);
+    });
+  }
