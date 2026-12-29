@@ -2,48 +2,49 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Order Delivered • ZEXAQ Worldwide</title>
   <style>
     *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
-    body{min-height:100vh;background:radial-gradient(circle at top,#171510 0%,#070709 65%);color:#f8fafc;display:flex;align-items:center;justify-content:center;padding:20px}
-    .card{max-width:430px;width:100%;background:linear-gradient(180deg,rgba(24,24,29,0.96) 0%,rgba(12,12,15,0.98) 100%);border:1px solid rgba(212,175,55,0.28);border-radius:28px;padding:32px 24px 26px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,0.85),inset 0 1px 0 rgba(255,255,255,0.08)}
-    .brand{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:3.5px;color:#d4af37;font-weight:800;text-transform:uppercase;margin-bottom:20px;padding:6px 14px;border-radius:999px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.22)}
-    .badge-ring{width:76px;height:76px;margin:0 auto 18px;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,0.22) 0%,rgba(16,185,129,0.04) 70%);border:1.5px solid rgba(16,185,129,0.55);display:flex;align-items:center;justify-content:center;box-shadow:0 0 35px rgba(16,185,129,0.22)}
-    h1{font-size:24px;letter-spacing:-0.3px;margin-bottom:8px;font-weight:800;background:linear-gradient(135deg,#ffffff 20%,#a7f3d0 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-    .sub{font-size:13.5px;color:#94a3b8;line-height:1.6;margin-bottom:22px}
+    html,body{height:100dvh;overflow:hidden;background:radial-gradient(circle at top,#171510 0%,#070709 65%);color:#f8fafc}
+    body{display:flex;align-items:center;justify-content:center;padding:12px}
+    .card{max-width:420px;width:100%;max-height:calc(100dvh - 24px);background:linear-gradient(180deg,rgba(24,24,29,0.97) 0%,rgba(12,12,15,0.99) 100%);border:1px solid rgba(212,175,55,0.28);border-radius:24px;padding:18px 18px 16px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.85),inset 0 1px 0 rgba(255,255,255,0.08);display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+    .brand{align-self:center;font-size:10px;letter-spacing:3px;color:#d4af37;font-weight:800;text-transform:uppercase;padding:4px 12px;border-radius:999px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.22)}
+    .badge-ring{width:52px;height:52px;margin:0 auto;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,0.22) 0%,rgba(16,185,129,0.04) 70%);border:1.5px solid rgba(16,185,129,0.55);display:flex;align-items:center;justify-content:center;box-shadow:0 0 24px rgba(16,185,129,0.2)}
+    h1{font-size:20px;letter-spacing:-0.3px;font-weight:800;background:linear-gradient(135deg,#ffffff 20%,#a7f3d0 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .sub{font-size:12px;color:#94a3b8;line-height:1.45}
     .sub b{color:#f1f5f9}
-    .receipt{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:18px;padding:14px 18px;margin-bottom:20px;text-align:left}
-    .row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.05)}
+    .receipt{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:9px 14px;text-align:left}
+    .row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:12px;border-bottom:1px solid rgba(255,255,255,0.05)}
     .row:last-child{border-bottom:none}
     .lbl{color:#94a3b8}
     .val{color:#f8fafc;font-weight:700;max-width:62%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .pill-del{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);color:#34d399;font-size:11px;font-weight:800;letter-spacing:0.6px}
-    .rate-panel{background:linear-gradient(160deg,rgba(212,175,55,0.09),rgba(255,255,255,0.02));border:1px solid rgba(212,175,55,0.28);border-radius:20px;padding:18px 16px;margin-bottom:18px}
-    .rate-title{font-size:13px;font-weight:700;color:#f8fafc;letter-spacing:0.3px}
-    .rate-hint{font-size:11.5px;color:#d4af37;margin-top:3px;min-height:16px;font-weight:600}
-    .stars-wrap{display:flex;justify-content:center;gap:10px;margin:12px 0 14px}
-    .star-btn{background:none;border:none;padding:2px;cursor:pointer;transition:transform 0.18s ease}
+    .pill-del{padding:2px 9px;border-radius:999px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);color:#34d399;font-size:10px;font-weight:800;letter-spacing:0.6px}
+    .rate-panel{background:linear-gradient(160deg,rgba(212,175,55,0.09),rgba(255,255,255,0.02));border:1px solid rgba(212,175,55,0.28);border-radius:16px;padding:12px 14px}
+    .rate-title{font-size:12.5px;font-weight:700;color:#f8fafc}
+    .rate-hint{font-size:11px;color:#d4af37;margin-top:2px;font-weight:600}
+    .stars-wrap{display:flex;justify-content:center;gap:8px;margin:8px 0 9px}
+    .star-btn{background:none;border:none;padding:1px;cursor:pointer;transition:transform 0.16s ease}
     .star-btn:active{transform:scale(0.88)}
-    .star-btn svg{width:34px;height:34px;transition:all 0.2s ease}
-    .star-btn.active svg{filter:drop-shadow(0 0 10px rgba(212,175,55,0.55));transform:scale(1.06)}
-    input{width:100%;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.12);background:rgba(9,9,11,0.85);color:#fff;font-size:13px;margin-bottom:12px;outline:none;transition:border-color 0.2s}
+    .star-btn svg{width:28px;height:28px;display:block}
+    .star-btn.active svg{filter:drop-shadow(0 0 8px rgba(212,175,55,0.55));transform:scale(1.06)}
+    input{width:100%;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:rgba(9,9,11,0.85);color:#fff;font-size:12px;margin-bottom:9px;outline:none}
     input:focus{border-color:#d4af37}
-    .btn-submit{width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:700;font-size:13.5px;cursor:pointer;letter-spacing:0.3px;box-shadow:0 8px 20px rgba(16,185,129,0.25)}
-    .btn-submit:disabled{opacity:0.45;cursor:not-allowed;box-shadow:none}
-    .btn-home{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:14px;background:linear-gradient(135deg,#e5c158,#b88c1e);color:#09090b;font-weight:800;font-size:14px;text-decoration:none;letter-spacing:0.3px;box-shadow:0 10px 25px rgba(212,175,55,0.25)}
+    .btn-submit{width:100%;padding:10px;border:none;border-radius:10px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:700;font-size:12.5px;cursor:pointer}
+    .btn-submit:disabled{opacity:0.45;cursor:not-allowed}
+    .btn-home{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:12px;border-radius:12px;background:linear-gradient(135deg,#e5c158,#b88c1e);color:#09090b;font-weight:800;font-size:13px;text-decoration:none}
   </style>
 </head>
 <body>
   <div class="card">
     <div class="brand">ZEXAQ WORLDWIDE</div>
     <div class="badge-ring">
-      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M20 6L9 17l-5-5"/>
-      </svg>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
     </div>
-    <h1>Order Delivered</h1>
-    <p class="sub">Hello <b id="c-name">Valued Customer</b>, your factory-direct luxury package from <b>ZEXAQ Worldwide</b> has been safely delivered.</p>
+    <div>
+      <h1>Order Delivered</h1>
+      <p class="sub" style="margin-top:4px">Hello <b id="c-name">Valued Customer</b>, your package from <b>ZEXAQ Worldwide</b> has been safely delivered.</p>
+    </div>
 
     <div class="receipt">
       <div class="row"><span class="lbl">Order ID</span><span class="val" id="o-id">#ZEXAQ</span></div>
@@ -55,13 +56,13 @@
       <div class="rate-title">Rate Your Experience</div>
       <div class="rate-hint" id="rate-hint">Tap a star to rate (1 to 5)</div>
       <div class="stars-wrap" id="stars-wrap"></div>
-      <input id="rev-txt" type="text" placeholder="Share your feedback on quality & packaging...">
+      <input id="rev-txt" type="text" placeholder="Share feedback on quality & packaging...">
       <button class="btn-submit" id="sub-btn" disabled>Select Stars to Submit Rating</button>
     </div>
 
-    <a class="btn-home" href="https://orbi195.vercel.app">
+    <a class="btn-home" href="https://vercel.app">
       <span>Continue Shopping on ZEXAQ</span>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
     </a>
   </div>
 
@@ -132,11 +133,11 @@
       });
 
       document.getElementById('rate-panel').innerHTML = `
-        <div style="display:flex;justify-content:center;gap:4px;margin-bottom:8px;">
-          ${Array(selectedRating).fill('<svg width="20" height="20" viewBox="0 0 24 24" fill="#d4af37" stroke="#f5d061" stroke-width="1.6"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>').join('')}
+        <div style="display:flex;justify-content:center;gap:4px;margin-bottom:6px;">
+          ${Array(selectedRating).fill('<svg width="18" height="18" viewBox="0 0 24 24" fill="#d4af37" stroke="#f5d061" stroke-width="1.6"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>').join('')}
         </div>
-        <div style="color:#34d399;font-weight:800;font-size:15px;">Thank You, ${cname}!</div>
-        <div style="color:#94a3b8;font-size:12.5px;margin-top:4px;">Your ${selectedRating}-star verified review has been added to ZEXAQ.</div>
+        <div style="color:#34d399;font-weight:800;font-size:14px;">Thank You, ${cname}!</div>
+        <div style="color:#94a3b8;font-size:11.5px;margin-top:3px;">Your ${selectedRating}-star verified review is added to ZEXAQ.</div>
       `;
     };
   </script>
