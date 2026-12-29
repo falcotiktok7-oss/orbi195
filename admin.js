@@ -1004,7 +1004,10 @@ window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumbe
           body: msg
         }
       })
-    }).catch(() => {});
+     })
+    .then(r => r.json())
+    .then(d => { alert('WhatsApp API (' + waPhone + '): ' + JSON.stringify(d)); })
+    .catch(err => { alert('Error: ' + err.message); });
   }
 };
 
