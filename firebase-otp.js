@@ -196,13 +196,14 @@ window.verifyRealGmailOtp = function(enteredSixDigits) {
       db.ref('zexaq_orders').set(Array.isArray(list) ? list : []);
     };
 
-    // 4. Live Bank UPI, Commission %, Coupon & App Store Links
+    // 4. Live Bank UPI, Commission %, Coupon, Brand URL/Email & App Store Links
     db.ref('zexaq_store_settings').on('value', (snap) => {
       const cfg = snap.val();
       if (!cfg) return;
       if (cfg.payment) localStorage.setItem('zexaq_admin_payment', JSON.stringify(cfg.payment));
       if (cfg.coupon) localStorage.setItem('zexaq_admin_coupon', JSON.stringify(cfg.coupon));
       if (cfg.links) localStorage.setItem('zexaq_admin_store_links', JSON.stringify(cfg.links));
+      if (cfg.brand) localStorage.setItem('zexaq_admin_brand', JSON.stringify(cfg.brand));
       if (typeof refreshDashboard === 'function') refreshDashboard();
       if (typeof applyAdminStoreLinks === 'function') applyAdminStoreLinks();
     });
@@ -212,8 +213,22 @@ window.verifyRealGmailOtp = function(enteredSixDigits) {
         payment: JSON.parse(localStorage.getItem('zexaq_admin_payment') || '{}'),
         coupon: JSON.parse(localStorage.getItem('zexaq_admin_coupon') || '{}'),
         links: JSON.parse(localStorage.getItem('zexaq_admin_store_links') || '{}'),
+        brand: JSON.parse(localStorage.getItem('zexaq_admin_brand') || '{}'),
         updatedAt: Date.now()
       });
+    };
+
+    // 5. Live Verified Customer Product Reviews (From Thanks.html & Storefront)
+    db.ref('zexaq_reviews').on('value', (snap) => {
+      const val = snap.val();
+      if (Array.isArray(val)) {
+        localStorage.setItem('zexaq_product_reviews', JSON.stringify(val));
+        if (typeof renderProducts === 'function') renderProducts();
+      }
+    });
+
+    window.pushReviewsToCloud = function(list) {
+      db.ref('zexaq_reviews').set(Array.isArray(list) ? list : []);
     };
   }, 300);
 })();
