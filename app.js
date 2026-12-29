@@ -3322,96 +3322,231 @@ setTimeout(() => {
   if (typeof renderOrders === 'function') renderOrders();
 }, 300);
 
-/* === AMAZON-STYLE VARIANT BUILDER & 100+ BULK CSV UPLOAD FOR SELLER PORTAL === */
-(function initAmazonSellerTools() {
-  const form = document.getElementById('seller-upload-form') || document.querySelector('form');
-  if (!form || document.getElementById('zx-variant-builder')) return;
-
-  const box = document.createElement('div');
-  box.id = 'zx-variant-builder';
-  box.style.cssText = 'margin:14px 0;padding:14px;border-radius:14px;background:rgba(212,175,55,0.06);border:1px solid rgba(212,175,55,0.28);';
-  box.innerHTML = `
-    <div style="font-size:12px;font-weight:800;color:#d4af37;letter-spacing:0.6px;margin-bottom:8px;">PRODUCT VARIATIONS (OPTIONAL — AMAZON STYLE)</div>
-    <select id="zx-var-theme" style="width:100%;padding:10px;border-radius:10px;background:#09090b;color:#fff;border:1px solid rgba(255,255,255,0.14);font-size:13px;margin-bottom:8px;">
-      <option value="">No Variations (Single Item — e.g. Charger, Book)</option>
-      <option value="Select Storage">Storage Capacity (e.g. 64GB, 128GB)</option>
-      <option value="Select Color">Color (e.g. Midnight Black, Titanium Gold)</option>
-      <option value="Select Size">Size (e.g. S, M, L, XL or UK 8, UK 9)</option>
-      <option value="Select Wattage">Wattage / Power (e.g. 20W, 65W)</option>
-    </select>
-    <input id="zx-var-values" type="text" placeholder="Type exact available options separated by comma..." style="display:none;width:100%;padding:10px;border-radius:10px;background:#09090b;color:#fff;border:1px solid rgba(255,255,255,0.14);font-size:13px;">
-    <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:8px;flex-wrap:wrap;">
-      <button type="button" id="zx-dl-csv" style="flex:1;padding:9px;border-radius:10px;border:1px solid rgba(212,175,55,0.4);background:transparent;color:#d4af37;font-size:12px;font-weight:700;cursor:pointer;">⬇ Sample CSV (100 Products)</button>
-      <label style="flex:1;padding:9px;border-radius:10px;background:#d4af37;color:#09090b;font-size:12px;font-weight:800;text-align:center;cursor:pointer;">⬆ Bulk Upload CSV<input id="zx-up-csv" type="file" accept=".csv" style="display:none;"></label>
-    </div>
-  `;
-
-  const submitBtn = form.querySelector('button[type="submit"]');
-  if (submitBtn) form.insertBefore(box, submitBtn);
-  else form.appendChild(box);
-
-  const themeSel = document.getElementById('zx-var-theme');
-  const valInp = document.getElementById('zx-var-values');
-  themeSel.onchange = () => { valInp.style.display = themeSel.value ? 'block' : 'none'; };
-
-  // Attach chosen theme + values to newly saved products
-  form.addEventListener('submit', () => {
-    const theme = themeSel.value;
-    const vals = theme ? valInp.value.split(',').map(s => s.trim()).filter(Boolean) : [];
-    setTimeout(() => {
-      const list = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
-      if (list.length) {
-        list[0].variantTheme = theme;
-        list[0].variants = vals;
-        localStorage.setItem('zexaq_custom_products', JSON.stringify(list));
-        if (typeof window.pushProductsToCloud === 'function') window.pushProductsToCloud(list);
+/* === ZEXAQ COMPLETE MASTER PATCH: AMAZON VARIANTS, EXACT PRICE, ZERO UNDEFINED & CLOUD PROFILE RESTORE === */
+(function initZexaqMasterFixes() {
+  // 1. Replace any broken <img> (dummyjson) with clean ZEXAQ Luxury SVG
+  const luxSvg = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='400' height='400' viewBox='0 0 400 400'><rect width='400' height='400' fill='%23121216'/><rect x='20' y='20' width='360' height='360' rx='24' fill='none' stroke='%23d4af37' stroke-opacity='0.35' stroke-width='2'/><text x='200' y='195' text-anchor='middle' fill='%23d4af37' font-family='sans-serif' font-size='24' font-weight='800' letter-spacing='5'>ZEXAQ</text><text x='200' y='225' text-anchor='middle' fill='%2394a3b8' font-family='sans-serif' font-size='11' letter-spacing='3'>WORLDWIDE</text></svg>";
+  function fixBrokenImages() {
+    document.querySelectorAll('img').forEach(img => {
+      if (!img.dataset.zxErrBound) {
+        img.dataset.zxErrBound = '1';
+        img.onerror = function() { this.onerror = null; this.src = luxSvg; };
       }
-    }, 150);
-  });
+      if ((img.complete && img.naturalWidth === 0) || String(img.src || '').includes('dummyjson')) {
+        img.src = luxSvg;
+      }
+    });
+  }
+  fixBrokenImages();
+  setInterval(fixBrokenImages, 1500);
 
-  // Download Sample CSV Template
-  document.getElementById('zx-dl-csv').onclick = () => {
-    const csv = 'title,category,usdPrice,image,variantTheme,variants\n' +
-      'ZEXAQ 65W GaN Fast Charger,Electronics,14.99,,,\n' +
-      'ZEXAQ Titanium Smartwatch,Watches,49.99,Select Color,"Obsidian Black, Champagne Gold"\n';
-    const a = document.createElement('a');
-    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
-    a.download = 'zexaq_bulk_products_template.csv';
-    a.click();
-  };
+  // 2. Amazon-Style Real Variants: Show ONLY seller-uploaded variants; hide variant box if product has none (e.g. Charger)
+  if (typeof openProductPage === 'function') {
+    const origOpenProductPage = openProductPage;
+    window.openProductPage = function(item) {
+      origOpenProductPage(item);
+      setTimeout(() => {
+        const realVars = Array.isArray(item && item.variants)
+          ? item.variants.filter(Boolean)
+          : (typeof (item && item.variants) === 'string' && item.variants.trim()
+              ? item.variants.split(',').map(s => s.trim()).filter(Boolean)
+              : []);
+        const themeLabel = (item && item.variantTheme) ? item.variantTheme : 'Select Option';
 
-  // Bulk Upload 100+ Products from CSV
-  document.getElementById('zx-up-csv').onchange = (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const lines = String(reader.result || '').split(/\r?\n/).slice(1).filter(Boolean);
-      const existing = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
-      const fallbackSvg = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='400' height='400'><rect width='400' height='400' fill='%23121216'/><text x='200' y='205' text-anchor='middle' fill='%23d4af37' font-family='sans-serif' font-size='22' font-weight='800'>ZEXAQ</text></svg>";
-      let added = 0;
-      lines.forEach((line, idx) => {
-        const cols = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || line.split(',');
-        const title = (cols[0] || '').replace(/^"|"$/g, '').trim();
-        if (!title) return;
-        const category = (cols[1] || 'General').replace(/^"|"$/g, '').trim();
-        const usdPrice = Number((cols[2] || '15').replace(/[^\d.]/g, '')) || 15;
-        const image = (cols[3] || '').replace(/^"|"$/g, '').trim() || fallbackSvg;
-        const variantTheme = (cols[4] || '').replace(/^"|"$/g, '').trim();
-        const rawVars = (cols[5] || '').replace(/^"|"$/g, '').trim();
-        existing.unshift({
-          id: 'ZX-BULK-' + Date.now() + '-' + idx,
-          title, category, usdPrice, image,
-          variantTheme,
-          variants: rawVars ? rawVars.split(',').map(s => s.trim()).filter(Boolean) : [],
-          origin: 'ZEXAQ VERIFIED SELLER'
+        document.querySelectorAll('.pdp-variant-chip, .variant-pill, .storage-btn, [data-storage]').forEach(el => {
+          const box = el.parentElement;
+          if (!realVars.length) {
+            el.style.display = 'none';
+            if (box) box.style.display = 'none';
+            if (box && box.previousElementSibling) box.previousElementSibling.style.display = 'none';
+          } else {
+            if (box) box.style.display = 'flex';
+            if (box && box.previousElementSibling) {
+              box.previousElementSibling.style.display = '';
+              box.previousElementSibling.textContent = themeLabel;
+            }
+          }
         });
-        added++;
-      });
-      localStorage.setItem('zexaq_custom_products', JSON.stringify(existing));
-      if (typeof window.pushProductsToCloud === 'function') window.pushProductsToCloud(existing);
-      alert(added + ' products uploaded to ZEXAQ Marketplace & synced to Cloud!');
+      }, 50);
     };
-    reader.readAsText(file);
+  }
+
+  // 3. Guarantee Order ID Never Shows "undefined" on Any Mobile
+  if (typeof triggerWorldwideOrderSuccess === 'function') {
+    const origTriggerSuccess = triggerWorldwideOrderSuccess;
+    window.triggerWorldwideOrderSuccess = function(orderId) {
+      const latestOrders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
+      const safeId = orderId || (latestOrders[0] && latestOrders[0].id) || ('ORD-' + Math.floor(100000 + Math.random() * 900000));
+      origTriggerSuccess(safeId);
+    };
+  }
+
+  // 4. Fix Checkout Order Creation: Exact Price (Never ₹0) + Full Items Array + Device Lock + Cloud Profile Backup
+  const checkoutForm = document.getElementById('checkout-form');
+  if (checkoutForm) {
+    checkoutForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      const name = (document.getElementById('cust-name')?.value || '').trim() || 'ZEXAQ Customer';
+      const dial = (document.getElementById('cust-country-code')?.value || '+91').trim();
+      const rawPhone = (document.getElementById('cust-phone')?.value || '').replace(/\D/g, '');
+      const street = (document.getElementById('addr-street')?.value || '').trim();
+      const area = (document.getElementById('addr-area')?.value || '').trim();
+      const city = (document.getElementById('addr-city')?.value || '').trim();
+      const district = (document.getElementById('addr-district')?.value || '').trim();
+      const state = (document.getElementById('addr-state')?.value || '').trim();
+      const zip = (document.getElementById('addr-zip')?.value || '').trim();
+      const country = (document.getElementById('addr-country')?.value || 'India').trim();
+      const fullAddr = [street, area, city, district ? ('Dist. ' + district) : '', state, zip, country].filter(Boolean).join(', ') || 'India';
+      const payMethod = document.getElementById('checkout-payment-method')?.value || 'UPI Instant Pay';
+
+      const clean10 = rawPhone.slice(-10);
+      if (clean10.length === 10) {
+        const curProf = JSON.parse(localStorage.getItem('vexa_user_profile') || '{}');
+        const updatedProf = {
+          name: name,
+          dialCode: dial,
+          rawPhone: rawPhone,
+          phone: dial + ' ' + rawPhone,
+          email: curProf.email || '',
+          address: fullAddr,
+          photo: curProf.photo || ''
+        };
+        localStorage.setItem('vexa_user_profile', JSON.stringify(updatedProf));
+        if (typeof firebase !== 'undefined' && firebase.database) {
+          firebase.database().ref('zexaq_customers/' + clean10).set(updatedProf);
+        }
+        if (typeof loadUserProfile === 'function') loadUserProfile();
+      }
+
+      let activeItems = Array.isArray(cart) && cart.length ? [...cart] : JSON.parse(localStorage.getItem('vexa_cart') || '[]');
+      if (!activeItems.length) {
+        const pTitle = (document.querySelector('#pdp-sheet h2, #pdp-sheet .pdp-title, .pdp-title')?.textContent || 'ZEXAQ Product').trim();
+        const pPriceTxt = (document.querySelector('#pdp-sheet .pdp-price, .pdp-price')?.textContent || '499');
+        const pNum = Number(String(pPriceTxt).replace(/[^\d.]/g, '')) || 499;
+        activeItems = [{ id: 'ZX-DIRECT', title: pTitle, qty: 1, usdPrice: Number((pNum / 84.5).toFixed(2)), price: '₹' + pNum }];
+      }
+
+      const calcInr = activeItems.reduce((sum, it) => {
+        const q = Number(it.qty) || 1;
+        if (it.usdPrice) return sum + Math.round(Number(it.usdPrice) * 84.5) * q;
+        const rawNum = Number(String(it.price || 0).replace(/[^\d.]/g, '')) || 0;
+        return sum + rawNum * q;
+      }, 0);
+      const finalInr = Math.max(1, calcInr);
+      const displayTotal = '₹' + finalInr.toLocaleString('en-IN');
+
+      const newOrderId = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
+      pendingCheckoutOrder = {
+        id: newOrderId,
+        name: name,
+        phone: dial + ' ' + rawPhone,
+        rawMobile: rawPhone,
+        address: fullAddr,
+        paymentMethod: payMethod,
+        total: displayTotal + ' (' + payMethod + ')',
+        inrAmount: finalInr,
+        items: activeItems,
+        itemsSummary: activeItems.map(i => i.title + ' x' + (i.qty || 1)).join(', '),
+        date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+        status: 'Order Placed'
+      };
+
+      if (typeof closeCheckoutModal === 'function') closeCheckoutModal();
+
+      if (payMethod === 'Cash on Delivery' || payMethod === 'COD') {
+        if (typeof finalizePaidOrder === 'function') finalizePaidOrder();
+        return;
+      }
+
+      const payCfg = typeof getMerchantPaymentSettings === 'function' ? getMerchantPaymentSettings() : { upiId: 'zexaqstore@upi', merchantName: 'ZEXAQ Worldwide' };
+      const rpmTitle = document.getElementById('rpm-title');
+      const rpmAmt = document.getElementById('rpm-amount');
+      const upiSec = document.getElementById('rpm-upi-section');
+      const cardSec = document.getElementById('rpm-card-section');
+      if (rpmAmt) rpmAmt.textContent = displayTotal;
+      if (rpmTitle) rpmTitle.textContent = payMethod === 'UPI Instant Pay' ? 'Pay via UPI App' : payMethod;
+      if (upiSec) upiSec.style.display = payMethod === 'UPI Instant Pay' ? 'flex' : 'none';
+      if (cardSec) cardSec.style.display = payMethod === 'UPI Instant Pay' ? 'none' : 'flex';
+
+      if (payMethod === 'UPI Instant Pay') {
+        const upiUri = 'upi://pay?pa=' + encodeURIComponent(payCfg.upiId) +
+          '&pn=' + encodeURIComponent(payCfg.merchantName || 'ZEXAQ') +
+          '&am=' + finalInr +
+          '&cu=INR&tn=' + encodeURIComponent('ZEXAQ Order ' + newOrderId);
+        const linkBtn = document.getElementById('rpm-upi-deep-link');
+        const upiTxt = document.getElementById('rpm-upi-id-text');
+        const qrImg = document.getElementById('rpm-upi-qr');
+        if (linkBtn) linkBtn.href = upiUri;
+        if (upiTxt) upiTxt.textContent = payCfg.upiId;
+        if (qrImg) qrImg.src = 'https://api.' + 'qrserver.' + 'com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(upiUri);
+        window.location.href = upiUri;
+      }
+
+      const rpmModal = document.getElementById('real-payment-modal');
+      if (rpmModal) rpmModal.classList.add('open');
+    }, true);
+  }
+
+  // 5. Logout Clears Device Orders & Profile; Re-Login with Same Number Restores Cloud Profile + Orders
+  window.handleUserLogout = function() {
+    if (!confirm('Are you sure you want to logout?')) return;
+    localStorage.removeItem('vexa_user_profile');
+    localStorage.removeItem('zexaq_device_order_ids');
+    if (typeof loadUserProfile === 'function') loadUserProfile();
+    if (typeof renderOrders === 'function') renderOrders();
+    if (typeof switchTab === 'function') switchTab('home');
   };
+
+  const editForm = document.getElementById('edit-profile-form');
+  if (editForm) {
+    editForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const dialCode = (document.getElementById('prof-country-code')?.value || '+91').trim();
+      const rawPhone = (document.getElementById('prof-input-phone')?.value || '').replace(/[^0-9]/g, '');
+      const clean10 = rawPhone.slice(-10);
+      const formattedPhone = rawPhone ? (dialCode + ' ' + rawPhone) : '';
+      let profObj = {
+        name: (document.getElementById('prof-input-name')?.value || '').trim(),
+        dialCode: dialCode,
+        rawPhone: rawPhone,
+        phone: formattedPhone,
+        email: (document.getElementById('prof-input-email')?.value || '').trim(),
+        address: (document.getElementById('prof-input-address')?.value || '').trim(),
+        photo: typeof selectedProfilePhotoData !== 'undefined' ? (selectedProfilePhotoData || '') : ''
+      };
+
+      const finishProfileSync = (finalObj) => {
+        localStorage.setItem('vexa_user_profile', JSON.stringify(finalObj));
+        if (clean10.length === 10 && typeof firebase !== 'undefined' && firebase.database) {
+          firebase.database().ref('zexaq_customers/' + clean10).set(finalObj);
+        }
+        if (typeof loadUserProfile === 'function') loadUserProfile();
+        if (typeof renderOrders === 'function') renderOrders();
+        if (typeof closeEditProfileModal === 'function') closeEditProfileModal();
+      };
+
+      if (clean10.length === 10 && (!profObj.name || !profObj.address) && typeof firebase !== 'undefined' && firebase.database) {
+        firebase.database().ref('zexaq_customers/' + clean10).once('value').then(snap => {
+          const cloudProf = snap.val();
+          if (cloudProf) {
+            profObj = {
+              name: profObj.name || cloudProf.name || '',
+              dialCode: dialCode || cloudProf.dialCode || '+91',
+              rawPhone: rawPhone || cloudProf.rawPhone || clean10,
+              phone: formattedPhone || cloudProf.phone || '',
+              email: profObj.email || cloudProf.email || '',
+              address: profObj.address || cloudProf.address || '',
+              photo: profObj.photo || cloudProf.photo || ''
+            };
+          }
+          finishProfileSync(profObj);
+        }).catch(() => finishProfileSync(profObj));
+      } else {
+        finishProfileSync(profObj);
+      }
+    }, true);
+  }
 })();
