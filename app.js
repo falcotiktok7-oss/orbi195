@@ -1066,9 +1066,10 @@ function renderOrders() {
     '<div class="cat-card" style="margin-bottom:10px;">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
         '<span class="pin-origin">' + o.id + '</span>' +
-        '<span style="font-size:10px;font-weight:700;color:#16A34A;">' + o.status + '</span>' +
+        '<span style="font-size:10px;font-weight:700;color:' + (o.status === 'Cancelled' ? '#DC2626' : '#16A34A') + ';">' + o.status + '</span>' +
       '</div>' +
       '<div style="font-size:13px;font-weight:700;color:#0D0E12;margin-bottom:3px;">' + o.items.map(i => i.title).join(', ') + '</div>' +
+      (o.courier || o.trackingId ? '<div style="font-size:11px;font-weight:600;color:#2563EB;margin-bottom:3px;">Courier: ' + (o.courier || 'Express') + (o.trackingId ? ' • AWB: ' + o.trackingId : '') + '</div>' : '') +
       '<div style="font-size:11px;color:#686B78;">Deliver to: ' + o.name + ' (' + o.address + ') • ' + o.date + '</div>' +
     '</div>'
   ).join('');
@@ -2824,6 +2825,13 @@ function finalizePaidOrder() {
   const orders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
   orders.unshift(pendingCheckoutOrder);
   localStorage.setItem('vexa_orders', JSON.stringify(orders));
+
+  const devIds = JSON.parse(localStorage.getItem('zexaq_device_order_ids') || '[]');
+  if (pendingCheckoutOrder.id && !devIds.includes(pendingCheckoutOrder.id)) {
+    devIds.unshift(pendingCheckoutOrder.id);
+    localStorage.setItem('zexaq_device_order_ids', JSON.stringify(devIds));
+  }
+
   if (typeof window.pushOrdersToCloud === 'function') window.pushOrdersToCloud(orders);
 
   const confirmedId = pendingCheckoutOrder.id;
@@ -2839,25 +2847,22 @@ function finalizePaidOrder() {
   }
 }
 
-/* === AUTO-LOAD REAL HD PRODUCT THUMBNAILS FOR EXPLORE CATEGORY CARDS === */
-(async function loadExploreCategoryThumbnails() {
+/* === AUTO-LOAD REAL PRODUCT THUMBNAILS FOR EXPLORE CATEGORY CARDS === */
+(function loadExploreCategoryThumbnails() {
   const cards = document.querySelectorAll('#explore-cat-grid .cat-card[data-cats]');
   if (!cards.length) return;
-  const apiHost = 'https://' + 'dummyjson.com';
+  const rawReal = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
+  if (!rawReal.length) return;
 
-  cards.forEach(async (card) => {
+  cards.forEach(card => {
     const imgEl = card.querySelector('.cat-thumb-img');
     if (!imgEl) return;
-    const firstCat = (card.dataset.cats || '').split(',')[0].trim();
-    if (!firstCat) return;
-    try {
-      const res = await fetch(apiHost + '/products/category/' + encodeURIComponent(firstCat) + '?limit=1');
-      const data = await res.json();
-      const prod = data.products && data.products[0];
-      if (prod && prod.thumbnail) {
-        imgEl.src = prod.thumbnail;
-      }
-    } catch (e) {}
+    const cats = (card.dataset.cats || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+    const match = rawReal.find(p => {
+      const pCat = String(p.category || '').toLowerCase().trim();
+      return p.image && cats.some(c => pCat === c || pCat.includes(c) || c.includes(pCat));
+    });
+    if (match && match.image) imgEl.src = match.image;
   });
 })();
 
