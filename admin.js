@@ -896,3 +896,89 @@ window.rejectSellerItem = function(idx) {
   refreshDashboard();
 };
   
+// === 1,000+ SELLERS AUTO-APPROVE & 1-CLICK APPROVE ALL ===
+window.approveAllPendingSellers = function() {
+  const pending = JSON.parse(localStorage.getItem('zexaq_seller_submissions') || '[]');
+  if (pending.length === 0) return;
+  const live = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
+  const stamped = pending.map((item, i) => ({
+    ...item,
+    id: 'seller-' + Date.now() + '-' + i,
+    sponsored: false,
+    tag: 'VERIFIED SELLER'
+  }));
+  const merged = stamped.concat(live);
+  localStorage.setItem('zexaq_custom_products', JSON.stringify(merged));
+  localStorage.setItem('zexaq_seller_submissions', '[]');
+  if (typeof window.pushProductsToCloud === 'function') window.pushProductsToCloud(merged);
+  if (typeof window.pushSellerSubsToCloud === 'function') window.pushSellerSubsToCloud([]);
+  refreshDashboard();
+};
+
+document.getElementById('approve-all-sellers-btn')?.addEventListener('click', function() {
+  window.approveAllPendingSellers();
+});
+
+document.getElementById('toggle-auto-approve-btn')?.addEventListener('click', function() {
+  const pay = JSON.parse(localStorage.getItem('zexaq_admin_payment') || '{}');
+  pay.autoApproveSellers = !pay.autoApproveSellers;
+  localStorage.setItem('zexaq_admin_payment', JSON.stringify(pay));
+  if (typeof window.pushStoreSettingsToCloud === 'function') window.pushStoreSettingsToCloud();
+  if (pay.autoApproveSellers) window.approveAllPendingSellers();
+  refreshDashboard();
+});
+
+window.clearAllTestOrders = function() {
+  if (!confirm('Delete all old/fake test orders from Store & Cloud?')) return;
+  localStorage.setItem('vexa_orders', '[]');
+  if (typeof window.pushOrdersToCloud === 'function') window.pushOrdersToCloud([]);
+  refreshDashboard();
+};
+
+window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumber) {
+  const orders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
+  if (!orders[orderIdx]) return;
+  orders[orderIdx].status = newStatus;
+  orders[orderIdx].courier = courierName;
+  orders[orderIdx].trackingId = awbNumber;
+  orders[orderIdx].updatedAt = new Date().toLocaleString();
+  localStorage.setItem('vexa_orders', JSON.stringify(orders));
+  if (typeof window.pushOrdersToCloud === 'function') window.pushOrdersToCloud(orders);
+  refreshDashboard();
+
+  const rawPh = String(orders[orderIdx].rawMobile || orders[orderIdx].phone || '').replace(/\D/g, '');
+  if ((newStatus === 'Delivered' || newStatus === 'Cancelled') && rawPh.length >= 10) {
+    const waPhone = '91' + rawPh.slice(-10);
+    const custName = orders[orderIdx].name || 'Valued Customer';
+    const ordId = orders[orderIdx].id || '';
+    const itemTxt = orders[orderIdx].itemsSummary || 'ZEXAQ Order';
+    const trackLine = (courierName || awbNumber)
+      ? '\n🚚 *Courier:* ' + (courierName || 'Express') + (awbNumber ? ' (' + awbNumber + ')' : '')
+      : '';
+
+    const brandCfg = JSON.parse(localStorage.getItem('zexaq_admin_brand') || '{}');
+    const fallbackDomain = 'https://orbi195' + '.vercel.app';
+    const cleanSiteUrl = (brandCfg.siteUrl || window.location.origin || fallbackDomain).replace(/\/+$/, '');
+    const cleanEmail = brandCfg.supportEmail || 'support@zexaq.com';
+ const statusPageUrl = cleanSiteUrl + '/' +
+   (newStatus === 'Delivered' ? 'Thanks.html' : 'support.html') +
+   '?id=' + encodeURIComponent(ordId);
+
+    const msg = newStatus === 'Delivered'
+      ? '🎉 *Order Delivered Successfully!* ✅\n\n' +
+        'Hello *' + custName + '*,\n' +
+        'Your *ZEXAQ Worldwide* package has been safely delivered! 📦✨\n\n' +
+        '🧾 *Order ID:* #' + ordId + '\n' +
+        '🛍️ *Items:* ' + itemTxt +
+        trackLine + '\n\n' +
+        '🌟 *View Delivery Receipt & Rate Product:*\n' +
+        '👉 ' + statusPageUrl + '\n\n' +
+        'Thank you for shopping with *ZEXAQ Worldwide*! 💛'
+      : '❌ *Order Cancelled*\n\n' +
+        'Hello *' + custName + '*,\n' +
+        'Your *ZEXAQ Worldwide* order has been cancelled.\n\n' +
+        '🧾 *Order ID:* #' + ordId + '\n' +
+        '🛍️ *Items:* ' + itemTxt + '\n\n' +
+        '🔄 *View Cancellation Details & Shop Again:*\n' +
+        '👉 ' + statusPageUrl + '\n\n' +
+        'Team *ZEXAQ Worldwide* 🤝';
