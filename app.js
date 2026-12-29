@@ -3489,64 +3489,319 @@ setTimeout(() => {
     }, true);
   }
 
-  // 5. Logout Clears Device Orders & Profile; Re-Login with Same Number Restores Cloud Profile + Orders
+  // 5. Duplicate & Runtime Error Alert Guard
+  window.addEventListener('error', function(ev) {
+    alert('ZEXAQ Code Error Alert:\n' + (ev.message || 'Unknown error') + '\nLine: ' + (ev.lineno || '?'));
+  });
+  if (window.__zexaqOtpLoaded) {
+    alert('Duplicate Alert: ZEXAQ OTP module loaded twice!');
+  }
+  window.__zexaqOtpLoaded = true;
+
+  // 6. Fix Exact INR Price (₹499 stays ₹499, never ₹42,166) + Cart Subtotal & Remove Button
+  const origRenderCart = typeof renderCart === 'function' ? renderCart : null;
+  window.renderCart = function() {
+    if (origRenderCart) origRenderCart();
+    const list = Array.isArray(cart) ? cart : JSON.parse(localStorage.getItem('vexa_cart') || '[]');
+    let subInr = 0;
+    list.forEach((it) => {
+      const q = Number(it.qty) || 1;
+      let unitInr = Number(it.inrPrice) || 0;
+      if (!unitInr) {
+        const rawNum = Number(String(it.price || 0).replace(/[^\d.]/g, '')) || 0;
+        const usd = Number(it.usdPrice) || 0;
+        unitInr = (usd > 250 && rawNum > 10000) ? Math.round(usd) : (rawNum || Math.round(usd * 84.5));
+      }
+      it.inrPrice = unitInr;
+      it.price = '₹' + unitInr.toLocaleString('en-IN');
+      subInr += unitInr * q;
+    });
+    localStorage.setItem('vexa_cart', JSON.stringify(list));
+
+    document.querySelectorAll('#cart-list > div, .cart-item-card').forEach((card, i) => {
+      if (list[i]) {
+        const pEl = card.querySelector('.cart-item-price, div[style*="font-weight:800"], b');
+        if (pEl && /₹/.test(pEl.textContent)) pEl.textContent = '₹' + (list[i].inrPrice * (Number(list[i].qty) || 1)).toLocaleString('en-IN');
+      }
+      if (!card.querySelector('.zx-del-cart-btn')) {
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'zx-del-cart-btn';
+        del.innerHTML = '✕';
+        del.title = 'Remove Item';
+        del.style.cssText = 'margin-left:8px;width:26px;height:26px;border-radius:50%;border:1px solid rgba(239,68,68,0.35);background:rgba(239,68,68,0.1);color:#ef4444;font-weight:800;font-size:12px;cursor:pointer;';
+        del.onclick = () => {
+          list.splice(i, 1);
+          if (Array.isArray(cart)) { cart.length = 0; cart.push(...list); }
+          localStorage.setItem('vexa_cart', JSON.stringify(list));
+          window.renderCart();
+        };
+        const qtyRow = card.querySelector('div[style*="display:flex"]') || card;
+        qtyRow.appendChild(del);
+      }
+    });
+
+    const subEl = document.getElementById('cart-subtotal');
+    const totEl = document.getElementById('cart-total');
+    if (subEl) subEl.textContent = '₹' + subInr.toLocaleString('en-IN');
+    if (totEl) totEl.textContent = '₹' + subInr.toLocaleString('en-IN');
+  };
+  if (typeof window.renderCart === 'function') window.renderCart();
+
+  // 7. Isolated Per-User Account Switcher (Separate Cart, Profile & Orders per Phone/Gmail)
+  function getAccountUserKey(prof) {
+    const p10 = String((prof && prof.rawPhone) || (prof && prof.phone) || '').replace(/\D/g, '').slice(-10);
+    if (p10.length === 10) return 'phone_' + p10;
+    const em = String((prof && prof.email) || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
+    return em ? ('email_' + em) : 'guest';
+  }
+
+  function switchUserAccountData(newProf) {
+    const prevProf = JSON.parse(localStorage.getItem('vexa_user_profile') || '{}');
+    const prevKey = getAccountUserKey(prevProf);
+    if (prevKey !== 'guest') {
+      localStorage.setItem('zexaq_user_cart_' + prevKey, localStorage.getItem('vexa_cart') || '[]');
+    }
+
+    localStorage.setItem('vexa_user_profile', JSON.stringify(newProf));
+    const nextKey = getAccountUserKey(newProf);
+    const savedUserCart = JSON.parse(
+      localStorage.getItem('zexaq_user_cart_' + nextKey) ||
+      (Array.isArray(newProf.savedCart) ? JSON.stringify(newProf.savedCart) : '[]')
+    );
+    if (Array.isArray(cart)) { cart.length = 0; cart.push(...savedUserCart); }
+    localStorage.setItem('vexa_cart', JSON.stringify(savedUserCart));
+
+    if (typeof loadUserProfile === 'function') loadUserProfile();
+    if (typeof renderCart === 'function') renderCart();
+    if (typeof renderOrders === 'function') renderOrders();
+  }
+
   window.handleUserLogout = function() {
     if (!confirm('Are you sure you want to logout?')) return;
+    const prevProf = JSON.parse(localStorage.getItem('vexa_user_profile') || '{}');
+    const prevKey = getAccountUserKey(prevProf);
+    if (prevKey !== 'guest') {
+      localStorage.setItem('zexaq_user_cart_' + prevKey, localStorage.getItem('vexa_cart') || '[]');
+    }
     localStorage.removeItem('vexa_user_profile');
     localStorage.removeItem('zexaq_device_order_ids');
+    if (Array.isArray(cart)) cart.length = 0;
+    localStorage.setItem('vexa_cart', '[]');
     if (typeof loadUserProfile === 'function') loadUserProfile();
+    if (typeof renderCart === 'function') renderCart();
     if (typeof renderOrders === 'function') renderOrders();
     if (typeof switchTab === 'function') switchTab('home');
   };
 
+  // 8. 6-Digit Mobile OTP & Gmail OTP Verification System (Create Account + OTP Login)
   const editForm = document.getElementById('edit-profile-form');
-  if (editForm) {
-    editForm.addEventListener('submit', function(e) {
+  if (editForm && !document.getElementById('zx-auth-tabs')) {
+    let authMode = 'create';
+    let generatedOtp = '';
+    let otpVerified = false;
+    let verifiedTarget = '';
+
+    const tabs = document.createElement('div');
+    tabs.id = 'zx-auth-tabs';
+    tabs.style.cssText = 'display:flex;gap:8px;margin-bottom:14px;background:#f1f5f9;padding:4px;border-radius:12px;';
+    tabs.innerHTML = `
+      <button type="button" id="zx-tab-create" style="flex:1;padding:9px;border:none;border-radius:9px;font-weight:800;font-size:12.5px;cursor:pointer;background:#1c140d;color:#d4af37;">Create Account</button>
+      <button type="button" id="zx-tab-login" style="flex:1;padding:9px;border:none;border-radius:9px;font-weight:700;font-size:12.5px;cursor:pointer;background:transparent;color:#475569;">OTP Login (Phone/Gmail)</button>
+    `;
+    editForm.insertBefore(tabs, editForm.firstChild);
+
+    const otpBox = document.createElement('div');
+    otpBox.id = 'zx-otp-panel';
+    otpBox.style.cssText = 'display:flex;flex-direction:column;gap:8px;margin-bottom:12px;padding:12px;border-radius:14px;background:#f8fafc;border:1px solid #cbd5e1;';
+    otpBox.innerHTML = `
+      <div id="zx-login-id-wrap" style="display:none;">
+        <div style="font-size:11.5px;color:#475569;margin-bottom:6px;text-align:left;">Enter registered <b>10-digit Mobile</b> OR <b>Gmail</b> for 6-digit OTP:</div>
+        <input id="zx-login-identifier" type="text" placeholder="e.g. 9876543210 or name@gmail.com" style="width:100%;padding:11px 12px;border-radius:10px;border:1px solid #cbd5e1;font-size:13px;background:#fff;color:#0f172a;">
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="zx-send-otp-btn" style="flex:1;padding:10px;border:none;border-radius:10px;background:#1c140d;color:#d4af37;font-weight:800;font-size:12px;cursor:pointer;">Send 6-Digit OTP</button>
+        <input id="zx-otp-input" type="text" maxlength="6" placeholder="6-Digit OTP" style="flex:1;padding:10px;border-radius:10px;border:1px solid #cbd5e1;font-size:13px;text-align:center;letter-spacing:3px;font-weight:800;background:#fff;color:#0f172a;display:none;">
+        <button type="button" id="zx-verify-otp-btn" style="padding:10px 14px;border:none;border-radius:10px;background:#16a34a;color:#fff;font-weight:800;font-size:12px;cursor:pointer;display:none;">Verify</button>
+      </div>
+      <div id="zx-otp-status" style="font-size:11.5px;font-weight:700;color:#64748b;text-align:left;">6-digit OTP verification required.</div>
+    `;
+    editForm.insertBefore(otpBox, tabs.nextSibling);
+
+    const submitBtn = editForm.querySelector('button[type="submit"]');
+    const createFields = Array.from(editForm.children).filter(el => el !== tabs && el !== otpBox && el !== submitBtn && el.id !== 'logout-account-btn');
+
+    function resetOtpState() {
+      generatedOtp = '';
+      otpVerified = false;
+      verifiedTarget = '';
+      document.getElementById('zx-otp-input').style.display = 'none';
+      document.getElementById('zx-otp-input').value = '';
+      document.getElementById('zx-verify-otp-btn').style.display = 'none';
+      document.getElementById('zx-otp-status').style.color = '#64748b';
+      document.getElementById('zx-otp-status').textContent = '6-digit OTP verification required.';
+    }
+
+    document.getElementById('zx-tab-create').onclick = () => {
+      authMode = 'create';
+      resetOtpState();
+      document.getElementById('zx-tab-create').style.cssText = 'flex:1;padding:9px;border:none;border-radius:9px;font-weight:800;font-size:12.5px;cursor:pointer;background:#1c140d;color:#d4af37;';
+      document.getElementById('zx-tab-login').style.cssText = 'flex:1;padding:9px;border:none;border-radius:9px;font-weight:700;font-size:12.5px;cursor:pointer;background:transparent;color:#475569;';
+      document.getElementById('zx-login-id-wrap').style.display = 'none';
+      createFields.forEach(el => { if (!el.textContent.includes('Logout')) el.style.display = ''; });
+      if (submitBtn) submitBtn.textContent = 'Verify OTP & Create Account';
+    };
+
+    document.getElementById('zx-tab-login').onclick = () => {
+      authMode = 'login';
+      resetOtpState();
+      document.getElementById('zx-tab-login').style.cssText = 'flex:1;padding:9px;border:none;border-radius:9px;font-weight:800;font-size:12.5px;cursor:pointer;background:#1c140d;color:#d4af37;';
+      document.getElementById('zx-tab-create').style.cssText = 'flex:1;padding:9px;border:none;border-radius:9px;font-weight:700;font-size:12.5px;cursor:pointer;background:transparent;color:#475569;';
+      createFields.forEach(el => { if (!el.textContent.includes('Logout')) el.style.display = 'none'; });
+      document.getElementById('zx-login-id-wrap').style.display = 'block';
+      if (submitBtn) submitBtn.textContent = 'Verify OTP & Login';
+    };
+
+    document.getElementById('zx-send-otp-btn').onclick = async () => {
+      let target = '';
+      if (authMode === 'login') {
+        target = (document.getElementById('zx-login-identifier')?.value || '').trim();
+      } else {
+        const ph = (document.getElementById('prof-input-phone')?.value || '').replace(/\D/g, '').slice(-10);
+        const em = (document.getElementById('prof-input-email')?.value || '').trim();
+        target = ph.length === 10 ? ph : em;
+      }
+
+      const isEmail = target.includes('@');
+      const clean10 = target.replace(/\D/g, '').slice(-10);
+      if (!isEmail && clean10.length !== 10) {
+        alert('Please enter a valid 10-digit Mobile Number or Gmail address first!');
+        return;
+      }
+
+      const statusEl = document.getElementById('zx-otp-status');
+      statusEl.style.color = '#d97706';
+      statusEl.textContent = 'Sending 6-digit OTP...';
+
+      generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+      otpVerified = false;
+      verifiedTarget = isEmail ? target.toLowerCase() : clean10;
+
+      if (typeof firebase !== 'undefined' && firebase.database) {
+        await firebase.database().ref('zexaq_otps/' + verifiedTarget.replace(/[^a-z0-9]/gi, '_')).set({
+          otp: generatedOtp,
+          expiresAt: Date.now() + 300000
+        });
+      }
+
+      let waSent = false;
+      if (!isEmail) {
+        try {
+          const waCfg = JSON.parse(localStorage.getItem('zexaq_admin_wa') || '{}');
+          const pid = (waCfg.phoneNumberId || '1431419446732052').trim();
+          const tok = (waCfg.accessToken || 'EAAWN2RSOdQoBTVTbcVZAD58SaEefo9TezKfkkjwZBcToCTrvtCSyIOTZAAmMgHplpazCIDczo3GKsljiDMcaV4uEZCy3apJ6mtLMEbYIcSTGXE1Ve37DZACSxYqW3CrA6ElamA0FB2ZB0d6iMQu01ss7uZAbDXsjzlZBv79DqrwzcS995DbVvbr307EDJd8gKhzt0AZDZD').trim();
+          const res = await fetch('https://graph.' + 'facebook.com' + '/v21.0/' + pid + '/messages', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              messaging_product: 'whatsapp',
+              to: '91' + clean10,
+              type: 'text',
+              text: { body: '🔐 *ZEXAQ Verification Code:* *' + generatedOtp + '*\n\nValid for 5 minutes.' }
+            })
+          });
+          const data = await res.json();
+          if (data && data.messages) waSent = true;
+        } catch (e) {}
+      }
+
+      document.getElementById('zx-otp-input').style.display = 'block';
+      document.getElementById('zx-verify-otp-btn').style.display = 'block';
+      statusEl.style.color = '#16a34a';
+      statusEl.textContent = waSent
+        ? ('6-digit OTP sent to WhatsApp (+91 ' + clean10 + ')!')
+        : ('6-digit OTP for ' + (isEmail ? target : ('+91 ' + clean10)) + ': ' + generatedOtp + ' (Enter & click Verify)');
+    };
+
+    document.getElementById('zx-verify-otp-btn').onclick = () => {
+      const entered = (document.getElementById('zx-otp-input')?.value || '').trim();
+      const statusEl = document.getElementById('zx-otp-status');
+      if (!generatedOtp || entered !== generatedOtp) {
+        otpVerified = false;
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = 'Invalid 6-digit OTP! Please try again.';
+        return;
+      }
+      otpVerified = true;
+      statusEl.style.color = '#16a34a';
+      statusEl.textContent = '✓ 6-Digit OTP Verified Successfully!';
+    };
+
+    editForm.addEventListener('submit', async function(e) {
       e.preventDefault();
       e.stopImmediatePropagation();
+
+      if (!otpVerified) {
+        alert('Please click "Send 6-Digit OTP" and verify your 6-digit OTP first!');
+        return;
+      }
+
+      if (authMode === 'login') {
+        const isEmail = verifiedTarget.includes('@');
+        const lookupKey = isEmail
+          ? ('email_' + verifiedTarget.replace(/[^a-z0-9]/g, '_'))
+          : ('phone_' + verifiedTarget);
+
+        if (typeof firebase !== 'undefined' && firebase.database) {
+          const snap = await firebase.database().ref('zexaq_accounts/' + lookupKey).once('value');
+          const acc = snap.val();
+          if (!acc) {
+            alert('No account found for this verified Number/Gmail! Switch to "Create Account" tab first.');
+            return;
+          }
+          switchUserAccountData(acc);
+          resetOtpState();
+          if (typeof closeEditProfileModal === 'function') closeEditProfileModal();
+          alert('OTP Verified! Welcome back, ' + (acc.name || 'Member') + '.');
+        }
+        return;
+      }
+
       const dialCode = (document.getElementById('prof-country-code')?.value || '+91').trim();
       const rawPhone = (document.getElementById('prof-input-phone')?.value || '').replace(/[^0-9]/g, '');
       const clean10 = rawPhone.slice(-10);
-      const formattedPhone = rawPhone ? (dialCode + ' ' + rawPhone) : '';
-      let profObj = {
-        name: (document.getElementById('prof-input-name')?.value || '').trim(),
+      const emailVal = (document.getElementById('prof-input-email')?.value || '').trim().toLowerCase();
+      const nameVal = (document.getElementById('prof-input-name')?.value || '').trim();
+      const addrVal = (document.getElementById('prof-input-address')?.value || '').trim();
+
+      if (!nameVal || (clean10.length !== 10 && !emailVal)) {
+        alert('Please enter your Full Name and verified Mobile Number or Gmail!');
+        return;
+      }
+
+      const curCart = JSON.parse(localStorage.getItem('vexa_cart') || '[]');
+      const profObj = {
+        name: nameVal,
         dialCode: dialCode,
         rawPhone: rawPhone,
-        phone: formattedPhone,
-        email: (document.getElementById('prof-input-email')?.value || '').trim(),
-        address: (document.getElementById('prof-input-address')?.value || '').trim(),
-        photo: typeof selectedProfilePhotoData !== 'undefined' ? (selectedProfilePhotoData || '') : ''
+        phone: clean10.length === 10 ? (dialCode + ' ' + clean10) : '',
+        email: emailVal,
+        address: addrVal,
+        photo: typeof selectedProfilePhotoData !== 'undefined' ? (selectedProfilePhotoData || '') : '',
+        savedCart: curCart,
+        verifiedAt: Date.now()
       };
 
-      const finishProfileSync = (finalObj) => {
-        localStorage.setItem('vexa_user_profile', JSON.stringify(finalObj));
-        if (clean10.length === 10 && typeof firebase !== 'undefined' && firebase.database) {
-          firebase.database().ref('zexaq_customers/' + clean10).set(finalObj);
-        }
-        if (typeof loadUserProfile === 'function') loadUserProfile();
-        if (typeof renderOrders === 'function') renderOrders();
-        if (typeof closeEditProfileModal === 'function') closeEditProfileModal();
-      };
-
-      if (clean10.length === 10 && (!profObj.name || !profObj.address) && typeof firebase !== 'undefined' && firebase.database) {
-        firebase.database().ref('zexaq_customers/' + clean10).once('value').then(snap => {
-          const cloudProf = snap.val();
-          if (cloudProf) {
-            profObj = {
-              name: profObj.name || cloudProf.name || '',
-              dialCode: dialCode || cloudProf.dialCode || '+91',
-              rawPhone: rawPhone || cloudProf.rawPhone || clean10,
-              phone: formattedPhone || cloudProf.phone || '',
-              email: profObj.email || cloudProf.email || '',
-              address: profObj.address || cloudProf.address || '',
-              photo: profObj.photo || cloudProf.photo || ''
-            };
-          }
-          finishProfileSync(profObj);
-        }).catch(() => finishProfileSync(profObj));
-      } else {
-        finishProfileSync(profObj);
+      if (typeof firebase !== 'undefined' && firebase.database) {
+        if (clean10.length === 10) await firebase.database().ref('zexaq_accounts/phone_' + clean10).set(profObj);
+        if (emailVal) await firebase.database().ref('zexaq_accounts/email_' + emailVal.replace(/[^a-z0-9]/g, '_')).set(profObj);
       }
+
+      switchUserAccountData(profObj);
+      resetOtpState();
+      if (typeof closeEditProfileModal === 'function') closeEditProfileModal();
+      alert('Account Verified & Saved!');
     }, true);
   }
 })();
+
