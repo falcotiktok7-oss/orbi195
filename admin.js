@@ -984,8 +984,9 @@ window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumbe
         'Team *ZEXAQ Worldwide* 🤝';
 
 
-    const phoneNumberId = '1431419446732052';
-    const accessToken = 'EAAWN2RSOdQoBTVTbcVZAD58SaEefo9TezKfkkjwZBcToCTrvtCSyIOTZAAmMgHplpazCIDczo3GKsljiDMcaV4uEZCy3apJ6mtLMEbYIcSTGXE1Ve37DZACSxYqW3CrA6ElamA0FB2ZB0d6iMQu01ss7uZAbDXsjzlZBv79DqrwzcS995DbVvbr307EDJd8gKhzt0AZDZD';
+    const waCfg = JSON.parse(localStorage.getItem('zexaq_admin_wa') || '{}');
+    const phoneNumberId = (waCfg.phoneNumberId || '1431419446732052').trim();
+    const accessToken = (waCfg.accessToken || 'EAAWN2RSOdQoBTVTbcVZAD58SaEefo9TezKfkkjwZBcToCTrvtCSyIOTZAAmMgHplpazCIDczo3GKsljiDMcaV4uEZCy3apJ6mtLMEbYIcSTGXE1Ve37DZACSxYqW3CrA6ElamA0FB2ZB0d6iMQu01ss7uZAbDXsjzlZBv79DqrwzcS995DbVvbr307EDJd8gKhzt0AZDZD').trim();
     const apiUrl = 'https://graph.' + 'facebook.com' + '/v21.0/' + phoneNumberId + '/messages';
 
     fetch(apiUrl, {
@@ -1031,6 +1032,10 @@ document.getElementById('save-admin-settings-btn').addEventListener('click', fun
   localStorage.setItem('zexaq_admin_brand', JSON.stringify({
     siteUrl: (document.getElementById('cfg-site-url')?.value || ('https://orbi195' + '.vercel.app')).trim().replace(/\/+$/, ''),
     supportEmail: (document.getElementById('cfg-support-email')?.value || 'support@zexaq.com').trim()
+  }));
+    localStorage.setItem('zexaq_admin_wa', JSON.stringify({
+    phoneNumberId: (document.getElementById('cfg-wa-phone-id')?.value || '1431419446732052').trim(),
+    accessToken: (document.getElementById('cfg-wa-token')?.value || '').trim()
   }));
   
   if (typeof window.pushStoreSettingsToCloud === 'function') window.pushStoreSettingsToCloud();
@@ -1349,4 +1354,10 @@ document.getElementById('clear-intruder-log-btn')?.addEventListener('click', fun
   const b = JSON.parse(localStorage.getItem('zexaq_admin_brand') || '{}');
   if (document.getElementById('cfg-site-url')) document.getElementById('cfg-site-url').value = b.siteUrl || ('https://orbi195' + '.vercel.app');
   if (document.getElementById('cfg-support-email')) document.getElementById('cfg-support-email').value = b.supportEmail || 'support@zexaq.com';
+})();
+
+(function(){
+  const w = JSON.parse(localStorage.getItem('zexaq_admin_wa') || '{}');
+  if (document.getElementById('cfg-wa-phone-id')) document.getElementById('cfg-wa-phone-id').value = w.phoneNumberId || '1431419446732052';
+  if (document.getElementById('cfg-wa-token') && w.accessToken) document.getElementById('cfg-wa-token').value = w.accessToken;
 })();
