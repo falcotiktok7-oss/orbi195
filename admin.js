@@ -1108,3 +1108,146 @@ function refreshDashboard() {
       sellerBox.appendChild(row);
     });
   }
+
+    const myProds = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
+  const myBox = document.getElementById('admin-my-prods');
+  myBox.innerHTML = '';
+  const countBadge = document.createElement('div');
+  countBadge.style.cssText = 'font-size:11px;font-weight:800;color:#059669;margin-bottom:6px;';
+  countBadge.textContent = 'Total Live Real Products: ' + myProds.length + ' (Showing latest 50 below)';
+  myBox.appendChild(countBadge);
+
+  myProds.slice(0, 50).forEach((p, i) => {
+    const row = document.createElement('div');
+    row.className = 'row-item';
+    const img = document.createElement('img');
+    img.src = p.image;
+    const mid = document.createElement('div');
+    mid.style.cssText = 'flex:1;min-width:0;font-size:11.5px;font-weight:700;';
+    const isSellerProd = String(p.id || '').startsWith('seller-');
+    const paidLabel = isSellerProd ? (p.boostPaid ? (' • PAID UTR: ' + p.boostUtr) : ' • Unpaid Ad') : ' • Owner Item';
+    mid.textContent = p.title + ' • ₹' + Math.round(p.usdPrice * 84.5) + (p.sponsored ? ' ★' : '') + paidLabel;
+    const b1 = document.createElement('button');
+    b1.className = 'mini-btn';
+    b1.style.cssText = 'background:#FEF08A;color:#713F12;';
+    b1.textContent = p.sponsored ? 'Unboost' : (isSellerProd && !p.boostPaid ? 'Unpaid' : '★ Boost');
+    b1.onclick = () => {
+      if (!p.sponsored && isSellerProd && !p.boostPaid) {
+        alert('Blocked: Seller has NOT paid Ad Fee UTR yet!');
+        return;
+      }
+      window.toggleSponsorProd(i);
+    };
+    const b2 = document.createElement('button');
+    b2.className = 'mini-btn btn-del';
+    b2.textContent = 'Del';
+    b2.onclick = () => window.delCustomProd(i);
+    row.appendChild(img);
+    row.appendChild(mid);
+    row.appendChild(b1);
+    row.appendChild(b2);
+    myBox.appendChild(row);
+  });
+
+
+  const pay = JSON.parse(localStorage.getItem('zexaq_admin_payment') || '{}');
+  if (pay.upiId) document.getElementById('cfg-upi').value = pay.upiId;
+  if (pay.commissionPct) document.getElementById('cfg-commission').value = pay.commissionPct;
+  if (pay.adFeeInr) document.getElementById('cfg-ad-fee').value = pay.adFeeInr;
+  if (pay.externalLink) document.getElementById('cfg-ext-link').value = pay.externalLink;
+  if (pay.catalogMode && document.getElementById('cfg-catalog-mode')) {
+    document.getElementById('cfg-catalog-mode').value = pay.catalogMode;
+  }
+  const cpn = JSON.parse(localStorage.getItem('zexaq_admin_coupon') || '{}');
+  if (cpn.code) document.getElementById('cfg-coupon-code').value = cpn.code;
+  if (cpn.discount) document.getElementById('cfg-coupon-disc').value = cpn.discount;
+  const links = JSON.parse(localStorage.getItem('zexaq_admin_store_links') || '{}');
+  if (links.playStoreUrl) document.getElementById('cfg-play-url').value = links.playStoreUrl;
+  if (links.appStoreUrl) document.getElementById('cfg-ios-url').value = links.appStoreUrl;
+
+  const commRate = Number(pay.commissionPct || 15);
+  const orders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
+  const ordBox = document.getElementById('admin-orders-box');
+  ordBox.innerHTML = '';
+  if (orders.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'card-sub';
+    p.textContent = 'No customer orders yet.';
+    ordBox.appendChild(p);
+  } else {
+    orders.forEach((o, idx) => {
+      const rawTotal = o.total || o.totalPrice || o.amount || o.price || '0';
+      const amtNum = Number(o.inrAmount || String(rawTotal).replace(/[^0-9.]/g, '') || 0);
+      const yourProfit = Math.round((amtNum * commRate) / 100);
+      const sellerShare = Math.max(0, amtNum - yourProfit);
+      const totalLabel = String(rawTotal).includes('₹') || String(rawTotal).includes('$') ? rawTotal : ('₹' + amtNum);
+      const itemsLabel = o.itemsSummary || (Array.isArray(o.items) ? o.items.map(x => x.title).join(', ') : 'ZEXAQ Order');
+      const buyerPhone = o.phone || o.mobile || o.customerPhone || 'Verified Buyer';
+      const fullAddr = [o.address, o.city, o.state, o.pincode].filter(Boolean).join(', ') || 'Address Provided';
+
+      const card = document.createElement('div');
+      card.className = 'row-item';
+      card.style.cssText = 'display:block;padding:12px;';
+
+      const head = document.createElement('div');
+      head.style.cssText = 'font-size:12px;font-weight:800;color:#3E140F;';
+      head.textContent = '#' + (o.id || 'ORD') + ' • ' + totalLabel + ' | Your Profit: ₹' + yourProfit + ' • Seller Payout: ₹' + sellerShare;
+
+      const prodLine = document.createElement('div');
+      prodLine.style.cssText = 'font-size:11.5px;font-weight:700;margin-top:4px;';
+      prodLine.textContent = 'Items: ' + itemsLabel;
+
+      const buyerLine = document.createElement('div');
+      buyerLine.style.cssText = 'font-size:11px;color:#374151;margin-top:3px;';
+      buyerLine.textContent = 'Buyer: ' + (o.name || 'Customer') + ' (' + buyerPhone + ') • Payment: ' + (o.paymentMethod || 'UPI');
+
+      const addrLine = document.createElement('div');
+      addrLine.style.cssText = 'font-size:10.5px;color:#686B78;margin-top:2px;';
+      addrLine.textContent = 'Delivery Address: ' + fullAddr;
+
+      const trackGrid = document.createElement('div');
+      trackGrid.className = 'grid-2';
+      trackGrid.style.marginTop = '8px';
+
+      const stSel = document.createElement('select');
+      ['Confirmed', 'Packed', 'Shipped', 'Out for Delivery', 'Delivered', 'Cancelled'].forEach(stName => {
+        const opt = document.createElement('option');
+        opt.value = stName;
+        opt.textContent = 'Status: ' + stName;
+        if ((o.status || 'Confirmed') === stName) opt.selected = true;
+        stSel.appendChild(opt);
+      });
+
+      const courierInp = document.createElement('input');
+      courierInp.placeholder = 'Courier (e.g. Delhivery)';
+      courierInp.value = o.courier || '';
+
+      const awbInp = document.createElement('input');
+      awbInp.placeholder = 'Tracking AWB No.';
+      awbInp.value = o.trackingId || '';
+
+      const saveTrackBtn = document.createElement('button');
+      saveTrackBtn.type = 'button';
+      saveTrackBtn.className = 'btn-primary';
+      saveTrackBtn.style.marginTop = '6px';
+      saveTrackBtn.textContent = 'Update Tracking';
+      saveTrackBtn.onclick = () => {
+        window.updateOrderTracking(idx, stSel.value, courierInp.value.trim(), awbInp.value.trim());
+        saveTrackBtn.textContent = '✓ Tracking Live!';
+      };
+
+      trackGrid.appendChild(stSel);
+      trackGrid.appendChild(courierInp);
+      trackGrid.appendChild(awbInp);
+      trackGrid.appendChild(saveTrackBtn);
+
+      card.appendChild(head);
+      card.appendChild(prodLine);
+      card.appendChild(buyerLine);
+      card.appendChild(addrLine);
+      card.appendChild(trackGrid);
+      ordBox.appendChild(card);
+    });
+  }
+}
+  
