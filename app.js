@@ -3205,91 +3205,125 @@ function openOfficialAppStore() {
   }, 2000);
 })();
 
-/* === AI 1,080+ GLOBAL CATALOG & APPROVED SELLER PRODUCTS SYNC === */
-function buildAi1000GlobalProducts() {
-  if (localStorage.getItem('zexaq_ai_1000_enabled') === '0') return [];
-  const hubs = ['TOKYO • JAPAN', 'MILAN • ITALY', 'GENEVA • SWISS', 'NEW YORK • USA', 'SEOUL • KOREA', 'PARIS • FRANCE', 'DUBAI • UAE', 'MUMBAI • INDIA'];
-  const templates = [
-    { cat: 'mens-watches', name: 'Chronograph Sapphire Edition', base: 145, img: 'https://dummyjson.com' },
-    { cat: 'smartphones', name: 'Ultra Pro 5G Titanium Flagship', base: 699, img: 'https://dummyjson.com' },
-    { cat: 'mens-shoes', name: 'Air Velocity Carbon Runner', base: 118, img: 'https://dummyjson.com' },
-    { cat: 'womens-bags', name: 'Atelier Quilted Leather Tote', base: 240, img: 'https://dummyjson.com' },
-    { cat: 'sunglasses', name: 'Polarized Titanium Aviator', base: 79, img: 'https://dummyjson.com' },
-    { cat: 'fragrances', name: 'Oud Royal Elixir Eau De Parfum', base: 95, img: 'https://dummyjson.com' },
-    { cat: 'mens-shirts', name: 'Egyptian Cotton Tailored Shirt', base: 54, img: 'https://dummyjson.com' },
-    { cat: 'womens-dresses', name: 'Silk Evening Runway Dress', base: 135, img: 'https://dummyjson.com' },
-    { cat: 'womens-jewellery', name: '18K Vermeil Emerald Drop', base: 165, img: 'https://dummyjson.com' },
-    { cat: 'beauty', name: 'Botanical Peptide Glow Serum', base: 42, img: 'https://dummyjson.com' },
-    { cat: 'home-decoration', name: 'Nordic Sculptural Lounge Piece', base: 189, img: 'https://dummyjson.com' },
-    { cat: 'sports-accessories', name: 'Pro Tour Carbon Match Gear', base: 68, img: 'https://dummyjson.com' }
-  ];
-  const editions = ['Series I', 'Atelier Pro', 'Limited Drop', 'Gold Crest', 'Studio Edition', 'Signature X', 'Heritage', 'Apex', 'Noir Edition', 'Vanguard'];
-  const list = [];
-  for (let i = 1; i <= 1080; i++) {
-    const t = templates[i % templates.length];
-    const ed = editions[i % editions.length];
-    const hub = hubs[i % hubs.length];
-    const usd = Number((t.base + (i % 19) * 7).toFixed(2));
-    list.push({
-      id: 'ai-' + i,
-      origin: hub + ' • ' + t.cat.toUpperCase(),
-      category: t.cat,
-      title: 'ZEXAQ ' + t.name + ' (' + ed + ' #' + i + ')',
-      description: 'Factory-direct global edition with 12-point ZEXAQ quality verification & worldwide insured air-express delivery.',
-      rating: Number((4.7 + (i % 4) * 0.1).toFixed(1)),
-      tag: i % 5 === 0 ? '20% OFF' : (i % 7 === 0 ? 'BESTSELLER' : ''),
-      usdPrice: usd,
-      price: formatPrice(usd),
-      image: t.img,
-      images: [t.img]
-    });
-  }
-  return list;
+/* === STRICT REAL PRODUCTS ONLY + DEVICE ORDER PRIVACY MASTER OVERRIDE === */
+function buildAI1080GlobalProducts() {
+  return [];
 }
 
-const prevLoadMarketplaceFinal = loadProducts;
 loadProducts = async function(reset = true) {
-  const realAndSeller = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]').map(item => ({
-    ...item,
-    price: formatPrice(Number(item.usdPrice || 0))
-  }));
-  const aiCatalog = buildAi1000GlobalProducts();
-  const combined = [...realAndSeller, ...aiCatalog];
+  const activeCurr = currentCurrency || 'INR';
+  const rawReal = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
+  const seen = new Set();
+  const realAndSeller = rawReal.filter(item => {
+    if (!item || !item.title) return false;
+    const key = String(item.id || '').trim() + '::' + String(item.title || '').trim().toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).map(item => {
+    const usd = Number(item.usdPrice || 12);
+    const cmpUsd = Number(item.usdComparePrice || 0);
+    return {
+      ...item,
+      price: activeCurr === 'USD' ? '$' + usd.toFixed(2) : '₹' + Math.round(usd * 84.5).toLocaleString('en-IN'),
+      comparePrice: cmpUsd > usd ? (activeCurr === 'USD' ? '$' + cmpUsd.toFixed(2) : '₹' + Math.round(cmpUsd * 84.5).toLocaleString('en-IN')) : '',
+      tag: item.sponsored ? 'SPONSORED' : (item.tag || '')
+    };
+  });
 
-  if (combined.length > 0) {
-    const q = (currentQuery || '').toLowerCase();
-    const cat = (currentCategory || '').toLowerCase();
-    const filtered = combined.filter(p =>
-      (!q || p.title.toLowerCase().includes(q) || p.origin.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)) &&
-      (!cat || p.category.toLowerCase() === cat)
+  realAndSeller.sort((a, b) => (b.sponsored ? 1 : 0) - (a.sponsored ? 1 : 0));
+
+  let filtered = realAndSeller;
+  if (currentCategory && currentCategory.toLowerCase() !== 'all') {
+    const cat = currentCategory.toLowerCase().trim();
+    filtered = filtered.filter(p => {
+      const pCat = String(p.category || '').toLowerCase().trim();
+      return pCat === cat || pCat.includes(cat) || cat.includes(pCat);
+    });
+  }
+  if (currentQuery) {
+    const q = currentQuery.toLowerCase().trim();
+    filtered = filtered.filter(p =>
+      String(p.title || '').toLowerCase().includes(q) ||
+      String(p.origin || '').toLowerCase().includes(q) ||
+      String(p.category || '').toLowerCase().includes(q) ||
+      String(p.description || '').toLowerCase().includes(q)
     );
-
-    const pageSize = 24;
-    if (reset) currentPage = 1;
-    const start = (currentPage - 1) * pageSize;
-    const slice = filtered.slice(start, start + pageSize);
-    hasMore = (start + pageSize) < filtered.length;
-    if (reset) allLoadedProducts = [...slice];
-    else allLoadedProducts = [...allLoadedProducts, ...slice];
-
-    const grid = document.getElementById('product-grid');
-    const html = slice.map(item => {
-      const safeJson = JSON.stringify(item).replace(/'/g, "&apos;");
-      const tagHtml = item.tag ? '<span style="position:absolute;top:8px;right:8px;z-index:5;padding:3px 8px;border-radius:999px;background:linear-gradient(135deg,#3E140F 0%,#6E231A 100%);color:#FDE047;font-size:9px;font-weight:800;">' + item.tag + '</span>' : '';
-      return '<div class="pin-card">' +
-        '<div class="pin-img-box" style="position:relative;cursor:pointer;" onclick=\'openProductPage(' + safeJson + ')\'>' + tagHtml + '<img class="pin-img" src="' + item.image + '" alt="' + item.title + '" /></div>' +
-        '<div class="pin-meta"><div class="pin-origin">' + item.origin + '</div><div class="pin-title">' + item.title + '</div><div class="pin-bottom-row"><span class="pin-price">' + item.price + '</span><button class="cart-icon-btn" onclick=\'addToCart(' + safeJson + ', this)\'>' + CART_ICON_SVG + '</button></div></div>' +
-      '</div>';
-    }).join('');
-
-    if (grid) {
-      if (reset) grid.innerHTML = html || '<p style="color:#686B78;font-size:13px;padding:12px;">No matching products found.</p>';
-      else grid.insertAdjacentHTML('beforeend', html);
-    }
-    const loader = document.getElementById('scroll-loader');
-    if (loader) loader.textContent = hasMore ? '' : 'All ' + filtered.length + ' marketplace drops loaded.';
-    return;
   }
 
-  return prevLoadMarketplaceFinal(reset);
+  const pageSize = 24;
+  if (reset) currentPage = 1;
+  const start = (currentPage - 1) * pageSize;
+  const slice = filtered.slice(start, start + pageSize);
+  hasMore = (start + pageSize) < filtered.length;
+  if (reset) allLoadedProducts = [...slice];
+  else allLoadedProducts = [...allLoadedProducts, ...slice];
+
+  const grid = document.getElementById('product-grid');
+  const html = slice.map(item => {
+    const safeJson = JSON.stringify(item).replace(/'/g, "&apos;");
+    const tagHtml = item.tag ? '<span style="position:absolute;top:8px;right:8px;z-index:5;padding:3px 8px;border-radius:6px;background:#D4AF37;color:#09090B;font-size:9px;font-weight:800;">' + item.tag + '</span>' : '';
+    return '<div class="pin-card">' +
+      '<div class="pin-img-box" style="position:relative;cursor:pointer;" onclick=\'openProductPage(' + safeJson + ')\'>' + tagHtml + '<img class="pin-img" src="' + item.image + '" alt="' + item.title + '" /></div>' +
+      '<div class="pin-meta"><div class="pin-origin">' + (item.origin || 'ZEXAQ DIRECT') + '</div><div class="pin-title">' + item.title + '</div>' +
+      '<div class="pin-bottom-row"><span class="pin-price">' + item.price + '</span>' +
+      '<button class="cart-icon-btn" aria-label="Add to Cart" onclick=\'addToCart(' + safeJson + ', this)\'>' + CART_ICON_SVG + '</button></div></div>' +
+    '</div>';
+  }).join('');
+
+  if (grid) {
+    if (reset) grid.innerHTML = html || '<p style="color:#686B78;font-size:13px;padding:24px 12px;grid-column:1/-1;text-align:center;">No real products found yet. Upload from Seller Portal or ZEXAQ Admin!</p>';
+    else grid.insertAdjacentHTML('beforeend', html);
+  }
+  const loader = document.getElementById('scroll-loader');
+  if (loader) loader.textContent = hasMore ? 'Load more...' : (filtered.length + ' verified real products');
 };
+
+renderOrders = function() {
+  const listEl = document.getElementById('orders-list');
+  const emptyEl = document.getElementById('orders-empty');
+  const badge = document.getElementById('profile-order-count');
+  const allOrders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
+  const prof = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}');
+  const devIds = JSON.parse(localStorage.getItem('zexaq_device_order_ids') || '[]');
+
+  const profPhone = String(prof.phone || '').replace(/\D/g, '').slice(-10);
+  const profEmail = String(prof.email || '').trim().toLowerCase();
+
+  const orders = allOrders.filter(o => {
+    if (!o) return false;
+    const oid = String(o.id || '').trim();
+    if (devIds.includes(oid)) return true;
+    const ordPhone = String(o.rawMobile || o.phone || '').replace(/\D/g, '').slice(-10);
+    if (profPhone.length === 10 && ordPhone === profPhone) return true;
+    const ordEmail = String(o.email || '').trim().toLowerCase();
+    if (profEmail && ordEmail && ordEmail === profEmail) return true;
+    return false;
+  });
+
+  if (badge) badge.textContent = orders.length;
+  if (!listEl) return;
+  if (!orders.length) {
+    listEl.innerHTML = '';
+    if (emptyEl) emptyEl.style.display = 'block';
+    return;
+  }
+  if (emptyEl) emptyEl.style.display = 'none';
+  listEl.innerHTML = orders.map(o =>
+    '<div class="cat-card" style="margin-bottom:10px;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
+        '<span class="pin-origin">' + o.id + '</span>' +
+        '<span style="font-size:10px;font-weight:700;color:' + (o.status === 'Cancelled' ? '#DC2626' : '#16A34A') + ';">' + o.status + '</span>' +
+      '</div>' +
+      '<div style="font-size:13px;font-weight:700;color:#0D0E12;margin-bottom:3px;">' + (o.items || []).map(i => i.title).join(', ') + '</div>' +
+      (o.courier || o.trackingId ? '<div style="font-size:11px;font-weight:600;color:#2563EB;margin-bottom:3px;">Courier: ' + (o.courier || 'Express') + (o.trackingId ? ' • AWB: ' + o.trackingId : '') + '</div>' : '') +
+      '<div style="font-size:11px;color:#686B78;">Deliver to: ' + o.name + ' (' + o.address + ') • ' + o.date + '</div>' +
+    '</div>'
+  ).join('');
+};
+
+setTimeout(() => {
+  if (typeof loadProducts === 'function') loadProducts(true);
+  if (typeof renderOrders === 'function') renderOrders();
+}, 300);
+
