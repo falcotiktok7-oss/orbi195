@@ -613,7 +613,6 @@ document.getElementById('send-pin-otp-btn').addEventListener('click', async func
   }
 });
 
-
 document.getElementById('save-security-btn').addEventListener('click', function() {
   const enteredCode = (document.getElementById('sec-pin-otp-inp').value || '').trim();
   const gmailOk = (typeof window.verifyRealGmailOtp === 'function') && window.verifyRealGmailOtp(enteredCode);
@@ -698,3 +697,103 @@ function parseCsvRows(text) {
     }
     out.push(cur.trim());
     return out;
+    
+ const headers = parseLine(lines[0]).map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ''));
+  const items = [];
+  const defImg = 'https://cdn.' + 'dummyjson.com';
+  for (let r = 1; r < lines.length; r++) {
+    const cols = parseLine(lines[r]);
+    const obj = {};
+    headers.forEach((h, idx) => { obj[h] = cols[idx] || ''; });
+    const title = obj.title || obj.name || obj.productname || '';
+    const priceInr = Number(String(obj.priceinr || obj.price || obj.sellingprice || 0).replace(/[^0-9.]/g, ''));
+    if (!title || priceInr <= 0) continue;
+    const mrpInr = Number(String(obj.mrp || obj.mrpinr || obj.compareprice || 0).replace(/[^0-9.]/g, ''));
+    const imgUrl = obj.imageurl || obj.image || obj.photo || defImg;
+    const tagVal = (obj.tag || '').toUpperCase();
+    items.push({
+      id: 'bulk-' + Date.now() + '-' + r,
+      title: title,
+      usdPrice: Number((priceInr / 84.5).toFixed(2)),
+      usdComparePrice: mrpInr > priceInr ? Number((mrpInr / 84.5).toFixed(2)) : 0,
+      category: obj.category || 'mens-watches',
+      tag: tagVal,
+      sponsored: tagVal === 'SPONSORED',
+      origin: (obj.brand || obj.origin || 'ZEXAQ VERIFIED • INDIA').toUpperCase(),
+      rating: Number(obj.rating || 4.8),
+      description: obj.description || obj.desc || 'Verified ZEXAQ Catalog Product with Express Delivery.',
+      image: imgUrl,
+      images: [imgUrl]
+    });
+  }
+  return items;
+}
+
+document.getElementById('download-csv-sample-btn')?.addEventListener('click', function() {
+  const img1 = 'https://cdn.' + 'dummyjson.com';
+  const img2 = 'https://cdn.' + 'dummyjson.com';
+  const sample = [
+    'Title,PriceINR,MRP,Category,ImageURL,Brand,Tag,Description',
+    '"ZEXAQ Chronograph Steel Watch",1499,2999,mens-watches,"' + img1 + '","ZEXAQ GENEVA","SPONSORED","Waterproof sapphire glass automatic watch"',
+    '"ZEXAQ AirPulse Pro Earbuds",1299,2499,smartphones,"' + img2 + '","ZEXAQ AUDIO","BESTSELLER","Active noise cancellation with 40hr battery"'
+  ].join('\n');
+  const blob = new Blob([sample], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'zexaq-1000-products-sample.csv';
+  a.click();
+});
+
+document.getElementById('bulk-prod-file')?.addEventListener('change', function() {
+  const file = this.files && this.files[0];
+  const st = document.getElementById('bulk-import-status');
+  if (!file) return;
+  st.textContent = 'Reading & importing catalog...';
+  const defImg = 'https://cdn.' + 'dummyjson.com';
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const raw = String(ev.target.result || '');
+      let imported = [];
+      if (file.name.toLowerCase().endsWith('.json')) {
+        const parsed = JSON.parse(raw);
+        const arr = Array.isArray(parsed) ? parsed : (parsed.products || []);
+        imported = arr.map((x, idx) => {
+          const pInr = Number(x.priceInr || x.price || 999);
+          const mInr = Number(x.mrpInr || x.mrp || 0);
+          const im = x.image || x.imageUrl || defImg;
+          return {
+            id: 'bulk-' + Date.now() + '-' + idx,
+            title: String(x.title || x.name || 'ZEXAQ Item #' + (idx + 1)),
+            usdPrice: Number((pInr / 84.5).toFixed(2)),
+            usdComparePrice: mInr > pInr ? Number((mInr / 84.5).toFixed(2)) : 0,
+            category: x.category || 'mens-watches',
+            tag: (x.tag || '').toUpperCase(),
+            sponsored: String(x.tag || '').toUpperCase() === 'SPONSORED',
+            origin: String(x.brand || 'ZEXAQ OFFICIAL • INDIA').toUpperCase(),
+            rating: Number(x.rating || 4.8),
+            description: String(x.description || 'Verified ZEXAQ Product'),
+            image: im,
+            images: [im]
+          };
+        });
+      } else {
+        imported = parseCsvRows(raw);
+      }
+
+      if (imported.length === 0) {
+        st.textContent = 'No valid rows found! Check CSV headers (Title, PriceINR, Category, ImageURL).';
+        return;
+      }
+      const existing = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
+      const merged = imported.concat(existing);
+      localStorage.setItem('zexaq_custom_products', JSON.stringify(merged));
+      if (typeof window.pushProductsToCloud === 'function') window.pushProductsToCloud(merged);
+      st.textContent = '✓ Successfully Published ' + imported.length + ' Real Products Live to Cloud!';
+      refreshDashboard();
+    } catch (err) {
+      st.textContent = 'Import Error: ' + (err.message || 'Invalid file format');
+    }
+  };
+  reader.readAsText(file);
+});
