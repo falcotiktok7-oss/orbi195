@@ -3327,3 +3327,47 @@ setTimeout(() => {
   if (typeof renderOrders === 'function') renderOrders();
 }, 300);
 
+/* === 1-CLICK LIVE SYSTEM DIAGNOSTIC ALERT SCANNER === */
+(function attachZexaqBugScanner() {
+  function runFullDiagnosticAlert() {
+    const prods = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
+    const orders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
+    const devIds = JSON.parse(localStorage.getItem('zexaq_device_order_ids') || '[]');
+    const prof = JSON.parse(localStorage.getItem('vexa_user_profile') || localStorage.getItem('zexaq_user_profile') || '{}');
+    const cartItems = JSON.parse(localStorage.getItem('vexa_cart') || localStorage.getItem('zexaq_cart') || '[]');
+
+    const lastOrd = orders[0] || {};
+    const undefinedFields = [];
+    if (orders.length) {
+      if (!lastOrd.id) undefinedFields.push('id');
+      if (!lastOrd.name) undefinedFields.push('name');
+      if (!lastOrd.itemsSummary && !(lastOrd.items && lastOrd.items.length)) undefinedFields.push('items');
+      if (lastOrd.total === undefined && lastOrd.amount === undefined) undefinedFields.push('total');
+    }
+
+    const cartTotal = cartItems.reduce((s, i) => s + (Number(String(i.price || 0).replace(/[^\d.]/g, '')) * (Number(i.qty) || 1)), 0);
+    const has128GbInDom = document.body.innerText.includes('128GB') || document.body.innerText.includes('256GB');
+    const brokenImgs = Array.from(document.querySelectorAll('img')).filter(img => img.complete && img.naturalWidth === 0).length;
+
+    const report = [
+      '=== ZEXAQ LIVE BUG REPORT ===',
+      '1. Real Products: ' + prods.length + ' | Broken Imgs: ' + brokenImgs,
+      '2. 128GB/256GB Variant Bug: ' + (has128GbInDom ? 'YES (Hardcoded Found!)' : 'NO'),
+      '3. Cart Items: ' + cartItems.length + ' | Cart Total: ₹' + cartTotal,
+      '4. Total Cloud Orders: ' + orders.length + ' | Device Locked IDs: ' + devIds.length,
+      '5. Last Order ID: ' + (lastOrd.id || 'NONE') + ' | Price: ' + (lastOrd.total ?? lastOrd.amount ?? 'UNDEFINED'),
+      '6. Undefined Fields in Last Order: ' + (undefinedFields.length ? undefinedFields.join(', ') : 'NONE'),
+      '7. Logged-In Profile: ' + (prof.phone ? (prof.name + ' (' + prof.phone + ')') : 'LOGGED OUT (Leaking ' + devIds.length + ' device orders!)'),
+      '8. Firebase Cloud: ' + (typeof firebase !== 'undefined' ? 'CONNECTED' : 'MISSING')
+    ].join('\n');
+
+    alert(report);
+  }
+
+  const btn = document.createElement('button');
+  btn.textContent = '🔍 Scan Bugs';
+  btn.style.cssText = 'position:fixed;bottom:78px;right:14px;z-index:99999;padding:9px 14px;border-radius:999px;border:1px solid #d4af37;background:#09090b;color:#d4af37;font-weight:800;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,0.6);cursor:pointer;';
+  btn.onclick = runFullDiagnosticAlert;
+  document.body.appendChild(btn);
+})();
+
