@@ -984,10 +984,17 @@ window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumbe
         'Team *ZEXAQ Worldwide* 🤝';
 
 
-    const waCfg = JSON.parse(localStorage.getItem('zexaq_admin_wa') || '{}');
-    const phoneNumberId = (waCfg.phoneNumberId || '1431419446732052').trim();
-    const accessToken = (waCfg.accessToken || 'EAAWN2RSOdQoBTVTbcVZAD58SaEefo9TezKfkkjwZBcToCTrvtCSyIOTZAAmMgHplpazCIDczo3GKsljiDMcaV4uEZCy3apJ6mtLMEbYIcSTGXE1Ve37DZACSxYqW3CrA6ElamA0FB2ZB0d6iMQu01ss7uZAbDXsjzlZBv79DqrwzcS995DbVvbr307EDJd8gKhzt0AZDZD').trim();
-    const apiUrl = 'https://graph.' + 'facebook.com' + '/v21.0/' + phoneNumberId + '/messages';
+ let waCfg = JSON.parse(localStorage.getItem('zexaq_admin_wa') || '{}');
+ if ((!waCfg.accessToken || !waCfg.phoneNumberId) && typeof firebase !== 'undefined' && firebase.database) {
+   try {
+     const snap = await firebase.database().ref('zexaq_settings/wa').once('value');
+     if (snap.val()) waCfg = snap.val();
+   } catch (e) {}
+ }
+ const phoneNumberId = (waCfg.phoneNumberId || '1431419446732052').trim();
+ const accessToken = (waCfg.accessToken || '').trim();
+ if (!accessToken) { alert('Please save your WhatsApp Access Token in Bank & Ads tab first!'); return; }
+ const apiUrl = 'https://graph.' + 'facebook.com' + '/v21.0/' + phoneNumberId + '/messages';
 
     fetch(apiUrl, {
       method: 'POST',
