@@ -65,19 +65,26 @@
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
     </a>
   </div>
-
+  <script src="firebase-otp.js"></script>
   <script>
     const p = new URLSearchParams(location.search);
     const oid = p.get('id') || 'ZEXAQ';
-    const savedOrders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
-    const matched = savedOrders.find(o => String(o.id || '').replace('#','') === String(oid).replace('#',''));
 
-    const cname = p.get('name') || (matched && matched.name) || 'Valued Customer';
-    const item = p.get('item') || (matched && matched.itemsSummary) || 'ZEXAQ Order';
+    function fillOrderDetails() {
+      const savedOrders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
+      const matched = savedOrders.find(o => String(o.id || '').replace('#','') === String(oid).replace('#',''));
+      const cname = p.get('name') || (matched && matched.name) || 'Valued Customer';
+      const item = p.get('item') || (matched && matched.itemsSummary) || 'ZEXAQ Order';
+      document.getElementById('c-name').textContent = cname;
+      document.getElementById('o-id').textContent = '#' + String(oid).replace('#','');
+      document.getElementById('o-item').textContent = item;
+      const brandCfg = JSON.parse(localStorage.getItem('zexaq_admin_brand') || '{}');
+      document.getElementById('home-link').href = brandCfg.siteUrl || window.location.origin;
+      return { cname, item };
+    }
 
-    document.getElementById('c-name').textContent = cname;
-    document.getElementById('o-id').textContent = '#' + String(oid).replace('#','');
-    document.getElementById('o-item').textContent = item;
+    let info = fillOrderDetails();
+    setTimeout(() => { info = fillOrderDetails(); }, 1200);
 
     const labels = ['', '1/5 • Poor', '2/5 • Fair', '3/5 • Good', '4/5 • Very Good', '5/5 • Luxury Perfection'];
     let selectedRating = 0;
@@ -107,16 +114,18 @@
 
     subBtn.onclick = () => {
       if (!selectedRating) return;
+      info = fillOrderDetails();
       const comment = document.getElementById('rev-txt').value.trim() || 'Verified Buyer Rating';
-      const entry = { orderId: oid, customer: cname, product: item, rating: selectedRating, comment, date: new Date().toLocaleDateString() };
+      const entry = { orderId: oid, customer: info.cname, product: info.item, rating: selectedRating, comment, date: new Date().toLocaleDateString() };
       const all = JSON.parse(localStorage.getItem('zexaq_product_reviews') || '[]');
       all.unshift(entry);
       localStorage.setItem('zexaq_product_reviews', JSON.stringify(all));
+      if (typeof window.pushReviewsToCloud === 'function') window.pushReviewsToCloud(all);
 
-      ['vexa_products', 'zexaq_products', 'products'].forEach(k => {
+      ['zexaq_custom_products', 'vexa_products', 'zexaq_products', 'products'].forEach(k => {
         const list = JSON.parse(localStorage.getItem(k) || '[]');
         if (Array.isArray(list) && list.length) {
-          const clean = item.toLowerCase();
+          const clean = info.item.toLowerCase();
           list.forEach(pr => {
             const pName = String(pr.name || pr.title || '').toLowerCase();
             if (pName && (clean.includes(pName) || pName.includes(clean))) {
@@ -129,6 +138,9 @@
             }
           });
           localStorage.setItem(k, JSON.stringify(list));
+          if (k === 'zexaq_custom_products' && typeof window.pushProductsToCloud === 'function') {
+            window.pushProductsToCloud(list);
+          }
         }
       });
 
@@ -136,14 +148,10 @@
         <div style="display:flex;justify-content:center;gap:4px;margin-bottom:6px;">
           ${Array(selectedRating).fill('<svg width="18" height="18" viewBox="0 0 24 24" fill="#d4af37" stroke="#f5d061" stroke-width="1.6"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>').join('')}
         </div>
-        <div style="color:#34d399;font-weight:800;font-size:14px;">Thank You, ${cname}!</div>
-        <div style="color:#94a3b8;font-size:11.5px;margin-top:3px;">Your ${selectedRating}-star verified review is added to ZEXAQ.</div>
+        <div style="color:#34d399;font-weight:800;font-size:14px;">Thank You, ${info.cname}!</div>
+        <div style="color:#94a3b8;font-size:11.5px;margin-top:3px;">Your ${selectedRating}-star verified review has been added to ZEXAQ.</div>
       `;
     };
-
-    const brandCfg = JSON.parse(localStorage.getItem('zexaq_admin_brand') || '{}');
-    document.getElementById('home-link').href = brandCfg.siteUrl || window.location.origin;
-    
   </script>
 </body>
 </html>
