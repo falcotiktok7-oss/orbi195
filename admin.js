@@ -960,10 +960,9 @@ window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumbe
     const fallbackDomain = 'https://orbi195' + '.vercel.app';
     const cleanSiteUrl = (brandCfg.siteUrl || window.location.origin || fallbackDomain).replace(/\/+$/, '');
     const cleanEmail = brandCfg.supportEmail || 'support@zexaq.com';
-    const statusPageUrl = cleanSiteUrl + '/' +
-      (newStatus === 'Delivered' ? 'Thanks.html' : 'support.html') +
-      '?id=' + encodeURIComponent(ordId) +
-      (newStatus === 'Cancelled' ? '&email=' + encodeURIComponent(cleanEmail) : '');
+ const statusPageUrl = cleanSiteUrl + '/' +
+   (newStatus === 'Delivered' ? 'Thanks.html' : 'support.html') +
+   '?id=' + encodeURIComponent(ordId);
 
     const msg = newStatus === 'Delivered'
       ? '🎉 *Order Delivered Successfully!* ✅\n\n' +
