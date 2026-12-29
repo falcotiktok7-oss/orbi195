@@ -1012,7 +1012,7 @@ window.updateOrderTracking = async function(orderIdx, newStatus, courierName, aw
           body: msg
         }
       })
-   .catch(() => {});
+    }).catch(() => {});
   }
 };
 
