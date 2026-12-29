@@ -612,3 +612,89 @@ document.getElementById('send-pin-otp-btn').addEventListener('click', async func
     showSecToast('Gmail OTP Error: ' + (err.message || err), true);
   }
 });
+
+
+document.getElementById('save-security-btn').addEventListener('click', function() {
+  const enteredCode = (document.getElementById('sec-pin-otp-inp').value || '').trim();
+  const gmailOk = (typeof window.verifyRealGmailOtp === 'function') && window.verifyRealGmailOtp(enteredCode);
+
+  if (!gmailOk) {
+    showSecToast('Invalid or Expired 6-Digit Gmail OTP!', true);
+    return;
+  }
+  const newPin = (document.getElementById('sec-new-pin').value || '').trim();
+  if (newPin.length < 4) {
+    showSecToast('Enter a 4 to 8 digit Secret PIN!', true);
+    return;
+  }
+  localStorage.setItem(SEC_PIN_KEY, newPin);
+  if (typeof window.pushSecurityToCloud === 'function') window.pushSecurityToCloud();
+  document.getElementById('sec-pin-otp-inp').value = '';
+  document.getElementById('sec-new-pin').value = '';
+  document.getElementById('send-pin-otp-btn').textContent = 'Send Gmail OTP';
+  showSecToast('✓ Gmail OTP Verified! Secret PIN Updated.', false);
+});
+
+document.getElementById('open-forgot-pin-btn').addEventListener('click', function() {
+  initVaultGate();
+  const box = document.getElementById('forgot-pin-box');
+  if (box) box.style.display = box.style.display === 'none' ? 'block' : 'none';
+});
+
+document.getElementById('forgot-send-sms-btn').addEventListener('click', async function() {
+  const gmail = (localStorage.getItem(SEC_GMAIL_KEY) || '').trim();
+  const errEl = document.getElementById('pin-err');
+  if (!gmail) {
+    errEl.textContent = 'No Registered Owner Gmail found!';
+    errEl.style.display = 'block';
+    return;
+  }
+  try {
+    this.textContent = 'Sending Gmail OTP...';
+    await window.triggerRealGmailOtp(gmail);
+    this.textContent = 'OTP Sent to Gmail ✓';
+    errEl.style.display = 'none';
+  } catch (err) {
+    this.textContent = 'Send Gmail OTP';
+    errEl.textContent = 'Gmail OTP Error: ' + (err.message || err);
+    errEl.style.display = 'block';
+  }
+});
+
+document.getElementById('submit-forgot-pin-btn').addEventListener('click', function() {
+  const otpCode = (document.getElementById('forgot-sms-otp-inp').value || '').trim();
+  const newPin = (document.getElementById('forgot-new-pin').value || '').trim();
+  const errEl = document.getElementById('pin-err');
+
+  const gmailOk = (typeof window.verifyRealGmailOtp === 'function') && window.verifyRealGmailOtp(otpCode);
+  if (!gmailOk) {
+    errEl.textContent = 'Invalid or Expired 6-Digit Gmail OTP!';
+    errEl.style.display = 'block';
+    return;
+  }
+  if (newPin.length < 4) {
+    errEl.textContent = 'Enter a 4 to 8 digit New Secret PIN!';
+    errEl.style.display = 'block';
+    return;
+  }
+  localStorage.setItem(SEC_PIN_KEY, newPin);
+  if (typeof window.pushSecurityToCloud === 'function') window.pushSecurityToCloud();
+  document.getElementById('forgot-pin-box').style.display = 'none';
+  openVaultSuccess();
+});
+
+// === 1,000+ BULK PRODUCT CSV / JSON IMPORTER ===
+function parseCsvRows(text) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+  if (lines.length < 2) return [];
+  const parseLine = (line) => {
+    const out = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') { inQ = !inQ; }
+      else if (ch === ',' && !inQ) { out.push(cur.trim()); cur = ''; }
+      else { cur += ch; }
+    }
+    out.push(cur.trim());
+    return out;
