@@ -936,7 +936,7 @@ window.clearAllTestOrders = function() {
   refreshDashboard();
 };
 
-window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumber) {
+window.updateOrderTracking = async function(orderIdx, newStatus, courierName, awbNumber) {
   const orders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
   if (!orders[orderIdx]) return;
   orders[orderIdx].status = newStatus;
@@ -1369,3 +1369,7 @@ document.getElementById('clear-intruder-log-btn')?.addEventListener('click', fun
   if (document.getElementById('cfg-wa-phone-id')) document.getElementById('cfg-wa-phone-id').value = w.phoneNumberId || '1431419446732052';
   if (document.getElementById('cfg-wa-token') && w.accessToken) document.getElementById('cfg-wa-token').value = w.accessToken;
 })();
+
+window.addEventListener('error', function(ev) {
+  alert('Admin JS Error: ' + (ev.message || 'Error') + ' (Line ' + (ev.lineno || '?') + ')');
+});
