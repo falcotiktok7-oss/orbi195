@@ -53,7 +53,26 @@
       </a>
     </div>
   </div>
-
+  
+  <script src="firebase-otp.js"></script>
+  <script>
+    const p = new URLSearchParams(location.search);
+    const oid = p.get('id') || 'ZEXAQ';
+    function fillSupportDetails() {
+      const savedOrders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
+      const matched = savedOrders.find(o => String(o.id || '').replace('#','') === String(oid).replace('#',''));
+      document.getElementById('c-name').textContent = p.get('name') || (matched && matched.name) || 'Valued Customer';
+      document.getElementById('o-id').textContent = '#' + String(oid).replace('#','');
+      document.getElementById('o-item').textContent = p.get('item') || (matched && matched.itemsSummary) || 'ZEXAQ Order';
+      const brandCfg = JSON.parse(localStorage.getItem('zexaq_admin_brand') || '{}');
+      const activeEmail = p.get('email') || brandCfg.supportEmail || 'support@zexaq.com';
+      document.getElementById('home-link').href = brandCfg.siteUrl || window.location.origin;
+      document.getElementById('mail-link').href = 'mailto:' + activeEmail;
+    }
+    fillSupportDetails();
+    setTimeout(fillSupportDetails, 1200);
+  </script>
+  
   <script>
     const p = new URLSearchParams(location.search);
     const oid = p.get('id') || 'ZEXAQ';
@@ -70,5 +89,24 @@
     document.getElementById('mail-link').href = 'mailto:' + activeEmail;
     
   </script> 
+
+  <script>
+    const p = new URLSearchParams(location.search);
+    const oid = p.get('id') || 'ZEXAQ';
+    function fillSupportDetails() {
+      const savedOrders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
+      const matched = savedOrders.find(o => String(o.id || '').replace('#','') === String(oid).replace('#',''));
+      document.getElementById('c-name').textContent = p.get('name') || (matched && matched.name) || 'Valued Customer';
+      document.getElementById('o-id').textContent = '#' + String(oid).replace('#','');
+      document.getElementById('o-item').textContent = p.get('item') || (matched && matched.itemsSummary) || 'ZEXAQ Order';
+      const brandCfg = JSON.parse(localStorage.getItem('zexaq_admin_brand') || '{}');
+      const activeEmail = p.get('email') || brandCfg.supportEmail || 'support@zexaq.com';
+      document.getElementById('home-link').href = brandCfg.siteUrl || window.location.origin;
+      document.getElementById('mail-link').href = 'mailto:' + activeEmail;
+    }
+    fillSupportDetails();
+    setTimeout(fillSupportDetails, 1200);
+  </script>
+  
 </body>
 </html>
