@@ -525,4 +525,90 @@ function renderSecurityLists() {
 
 function showSecToast(msg, isErr) {
   const toast = document.getElementById('sec-saved-toast');
-  if (!toast) return;
+    if (!toast) return;
+  toast.textContent = msg;
+  toast.style.color = isErr ? '#DC2626' : '#059669';
+  toast.style.display = 'block';
+  setTimeout(() => { toast.style.display = 'none'; }, 3500);
+}
+
+document.getElementById('sec-owner-phone').addEventListener('input', function() {
+  this.value = this.value.replace(/[^0-9]/g, '');
+});
+
+document.getElementById('save-owner-phone-btn').addEventListener('click', function() {
+  const num = (document.getElementById('sec-owner-phone').value || '').replace(/[^0-9]/g, '');
+  const lbl = (document.getElementById('sec-phone-label').value || '').trim() || 'Owner Mobile';
+  if (num.length !== 10) {
+    showSecToast('Enter a valid 10-digit mobile number!', true);
+    return;
+  }
+  const phones = getPhonesList();
+  const existingIdx = phones.findIndex(p => p.number === num);
+  if (existingIdx >= 0) phones[existingIdx].label = lbl;
+  else phones.push({ label: lbl, number: num });
+
+  localStorage.setItem(SEC_PHONES_LIST_KEY, JSON.stringify(phones));
+  if (typeof window.pushSecurityToCloud === 'function') window.pushSecurityToCloud();
+  document.getElementById('sec-owner-phone').value = '';
+  document.getElementById('sec-phone-label').value = '';
+  renderSecurityLists();
+  showSecToast('✓ Mobile (+91 ' + num + ') Added & Synced to Cloud!', false);
+});
+
+document.getElementById('gen-totp-btn').addEventListener('click', function() {
+  const gmail = (document.getElementById('sec-owner-gmail').value || '').trim();
+  if (!gmail || !gmail.includes('@')) {
+    showSecToast('Enter your Owner Gmail address first!', true);
+    return;
+  }
+  pendingTotpSecret = generateBase32Secret(16);
+  const otpAuthUri = 'otpauth://totp/ZEXAQ:' + encodeURIComponent(gmail) + '?secret=' + pendingTotpSecret + '&issuer=ZEXAQ';
+  document.getElementById('totp-secret-text').textContent = pendingTotpSecret;
+  const qrHolder = document.getElementById('totp-local-qr-box');
+  if (qrHolder) {
+    qrHolder.innerHTML = '';
+    const link = document.createElement('a');
+    link.href = otpAuthUri;
+    link.textContent = '1-Tap Open Google Authenticator App ↗';
+    link.style.cssText = 'display:inline-block;padding:10px 14px;border-radius:12px;background:#3E140F;color:#FDE047;font-size:11.5px;font-weight:800;text-decoration:none;';
+    qrHolder.appendChild(link);
+  }
+  document.getElementById('totp-setup-box').style.display = 'block';
+});
+
+document.getElementById('activate-totp-btn').addEventListener('click', async function() {
+  const code = (document.getElementById('totp-verify-setup-inp').value || '').trim();
+  if (!pendingTotpSecret) return;
+  const ok = await verifyTotpCode(pendingTotpSecret, code);
+  if (!ok) {
+    showSecToast('Invalid 6-Digit Code! Check Google Authenticator code.', true);
+    return;
+  }
+  const gmail = (document.getElementById('sec-owner-gmail').value || '').trim();
+  localStorage.setItem(SEC_TOTP_KEY, pendingTotpSecret);
+  localStorage.setItem(SEC_GMAIL_KEY, gmail);
+  if (typeof window.pushSecurityToCloud === 'function') window.pushSecurityToCloud();
+  pendingTotpSecret = '';
+  document.getElementById('totp-setup-box').style.display = 'none';
+  document.getElementById('totp-verify-setup-inp').value = '';
+  renderSecurityLists();
+  showSecToast('✓ Google Authenticator Activated & Synced!', false);
+});
+
+document.getElementById('send-pin-otp-btn').addEventListener('click', async function() {
+  const gmail = (document.getElementById('sec-owner-gmail').value || localStorage.getItem(SEC_GMAIL_KEY) || '').trim();
+  if (!gmail || !gmail.includes('@')) {
+    showSecToast('Enter & save your Owner Gmail address above first!', true);
+    return;
+  }
+  try {
+    this.textContent = 'Sending Gmail OTP...';
+    await window.triggerRealGmailOtp(gmail);
+    this.textContent = 'Gmail OTP Sent ✓';
+    showSecToast('✓ Real 6-Digit OTP sent to ' + gmail + ' (Check Inbox/Spam)', false);
+  } catch (err) {
+    this.textContent = 'Send Gmail OTP';
+    showSecToast('Gmail OTP Error: ' + (err.message || err), true);
+  }
+});
