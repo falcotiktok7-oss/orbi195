@@ -697,7 +697,8 @@ function parseCsvRows(text) {
     }
     out.push(cur.trim());
     return out;
-    
+    };
+  
  const headers = parseLine(lines[0]).map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ''));
   const items = [];
   const defImg = 'https://cdn.' + 'dummyjson.com';
