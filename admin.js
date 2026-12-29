@@ -956,10 +956,14 @@ window.updateOrderTracking = function(orderIdx, newStatus, courierName, awbNumbe
       ? '\n🚚 *Courier:* ' + (courierName || 'Express') + (awbNumber ? ' (' + awbNumber + ')' : '')
       : '';
 
- const baseDomain = 'https://orbi195' + '.vercel.app/';
- const statusPageUrl = baseDomain +
-   (newStatus === 'Delivered' ? 'Thanks.html' : 'support.html') +
-   '?id=' + encodeURIComponent(ordId);
+    const brandCfg = JSON.parse(localStorage.getItem('zexaq_admin_brand') || '{}');
+    const fallbackDomain = 'https://orbi195' + '.vercel.app';
+    const cleanSiteUrl = (brandCfg.siteUrl || window.location.origin || fallbackDomain).replace(/\/+$/, '');
+    const cleanEmail = brandCfg.supportEmail || 'support@zexaq.com';
+    const statusPageUrl = cleanSiteUrl + '/' +
+      (newStatus === 'Delivered' ? 'Thanks.html' : 'support.html') +
+      '?id=' + encodeURIComponent(ordId) +
+      (newStatus === 'Cancelled' ? '&email=' + encodeURIComponent(cleanEmail) : '');
 
     const msg = newStatus === 'Delivered'
       ? '🎉 *Order Delivered Successfully!* ✅\n\n' +
@@ -1025,6 +1029,11 @@ document.getElementById('save-admin-settings-btn').addEventListener('click', fun
     playStoreUrl: document.getElementById('cfg-play-url').value.trim(),
     appStoreUrl: document.getElementById('cfg-ios-url').value.trim()
   }));
+  localStorage.setItem('zexaq_admin_brand', JSON.stringify({
+    siteUrl: (document.getElementById('cfg-site-url')?.value || ('https://orbi195' + '.vercel.app')).trim().replace(/\/+$/, ''),
+    supportEmail: (document.getElementById('cfg-support-email')?.value || 'support@zexaq.com').trim()
+  }));
+  
   if (typeof window.pushStoreSettingsToCloud === 'function') window.pushStoreSettingsToCloud();
   const t = document.getElementById('saved-toast');
   t.style.display = 'block';
@@ -1336,3 +1345,9 @@ document.getElementById('clear-intruder-log-btn')?.addEventListener('click', fun
   localStorage.removeItem(INTRUDER_LOG_KEY);
   renderSecurityLists();
 });
+
+(function(){
+  const b = JSON.parse(localStorage.getItem('zexaq_admin_brand') || '{}');
+  if (document.getElementById('cfg-site-url')) document.getElementById('cfg-site-url').value = b.siteUrl || ('https://orbi195' + '.vercel.app');
+  if (document.getElementById('cfg-support-email')) document.getElementById('cfg-support-email').value = b.supportEmail || 'support@zexaq.com';
+})();
