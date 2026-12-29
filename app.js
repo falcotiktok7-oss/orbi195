@@ -1040,7 +1040,24 @@ function renderOrders() {
   const listEl = document.getElementById('orders-list');
   const emptyEl = document.getElementById('orders-empty');
   const badge = document.getElementById('profile-order-count');
-  const orders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
+  const allOrders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
+  const prof = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}');
+  const devIds = JSON.parse(localStorage.getItem('zexaq_device_order_ids') || '[]');
+
+  const profPhone = String(prof.phone || '').replace(/\D/g, '').slice(-10);
+  const profEmail = String(prof.email || '').trim().toLowerCase();
+
+  const orders = allOrders.filter(o => {
+    if (!o) return false;
+    const oid = String(o.id || '').trim();
+    if (devIds.includes(oid)) return true;
+    const ordPhone = String(o.rawMobile || o.phone || '').replace(/\D/g, '').slice(-10);
+    if (profPhone.length === 10 && ordPhone === profPhone) return true;
+    const ordEmail = String(o.email || '').trim().toLowerCase();
+    if (profEmail && ordEmail && ordEmail === profEmail) return true;
+    return false;
+  });
+
   if (badge) badge.textContent = orders.length;
   if (!listEl) return;
   if (!orders.length) { listEl.innerHTML = ''; if (emptyEl) emptyEl.style.display = 'block'; return; }
@@ -1056,6 +1073,7 @@ function renderOrders() {
     '</div>'
   ).join('');
 }
+
 
 function openOrdersPage() {
   renderOrders();
@@ -1129,28 +1147,35 @@ async function filterMultiCategoryInExplore(catsCsv, label) {
   ).join('');
 
   try {
-    const cats = catsCsv.split(',').map(s => s.trim()).filter(Boolean);
-    const apiHost = 'https://' + 'dummyjson.com';
-    const results = await Promise.all(
-      cats.map(c => fetch(apiHost + '/products/category/' + encodeURIComponent(c) + '?limit=20').then(r => r.json()).catch(() => ({ products: [] })))
-    );
-    const merged = results.flatMap(r => r.products || []);
+    const cats = catsCsv.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+    const lblLow = String(label || '').toLowerCase().trim();
+    const activeCurr = currentCurrency || 'INR';
+    const rawReal = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
+    const seen = new Set();
+    const realList = rawReal.filter(item => {
+      if (!item || !item.title) return false;
+      const key = String(item.id || '').trim() + '::' + String(item.title || '').trim().toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      const pCat = String(item.category || '').toLowerCase().trim();
+      return cats.some(c => pCat === c || pCat.includes(c) || c.includes(pCat)) ||
+             (lblLow && (pCat.includes(lblLow) || lblLow.includes(pCat)));
+    });
 
-    const mapped = merged.map(item => ({
-      id: 'live-' + item.id,
-      origin: (item.brand ? item.brand.toUpperCase() : 'ZEXAQ DIRECT') + ' • ' + item.category.toUpperCase(),
-      category: item.category.toLowerCase(),
-      title: item.title,
-      description: item.description || '',
-      rating: item.rating || 4.8,
-      usdPrice: Number(item.price),
-      price: formatPrice(Number(item.price)),
-      image: item.images && item.images.length > 0 ? item.images[0] : item.thumbnail,
-      images: item.images && item.images.length > 0 ? item.images : [item.thumbnail]
-    }));
+    const mapped = realList.map(item => {
+      const usd = Number(item.usdPrice || 12);
+      return {
+        ...item,
+        price: activeCurr === 'USD' ? '$' + usd.toFixed(2) : '₹' + Math.round(usd * 84.5).toLocaleString('en-IN')
+      };
+    });
+
+    if (!mapped.length) {
+      prodGrid.innerHTML = '<p style="color:#686B78;font-size:13px;grid-column:1/-1;text-align:center;padding:28px 12px;">No real products in <b>' + label + '</b> yet. Upload from Seller Portal or ZEXAQ Admin!</p>';
+      return;
+    }
 
     allLoadedProducts = [...allLoadedProducts, ...mapped];
-
     prodGrid.innerHTML = mapped.map((item, idx) => {
       const safeJson = JSON.stringify(item).replace(/'/g, "&apos;");
       return '<div class="pin-card" style="animation-delay:' + Math.min(idx * 35, 350) + 'ms">' +
@@ -1158,7 +1183,7 @@ async function filterMultiCategoryInExplore(catsCsv, label) {
           '<img class="pin-img" src="' + item.image + '" alt="' + item.title + '" decoding="async" />' +
         '</div>' +
         '<div class="pin-meta">' +
-          '<div class="pin-origin">' + item.origin + '</div>' +
+          '<div class="pin-origin">' + (item.origin || 'ZEXAQ DIRECT') + '</div>' +
           '<div class="pin-title">' + item.title + '</div>' +
           '<div class="pin-bottom-row">' +
             '<span class="pin-price">' + item.price + '</span>' +
