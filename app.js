@@ -3663,23 +3663,26 @@ function openOfficialAppStore() {
   function injectLiveTrackButtons() {
     const orders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
     if (!orders.length) return;
-    document.querySelectorAll('#orders-list > div, .order-card, [id*="order"]').forEach(card => {
-      if (card.querySelector('.zx-live-track-btn')) return;
-      const txt = card.textContent || '';
-      const matchedOrder = orders.find(o => o && o.id && txt.includes(o.id) && o.trackingId);
-      if (!matchedOrder) return;
-      const url = getCourierTrackingUrl(matchedOrder.courier, matchedOrder.trackingId);
+    document.querySelectorAll('button').forEach(helpBtn => {
+      if ((helpBtn.textContent || '').trim() !== '24/7 Help') return;
+      const row = helpBtn.parentElement;
+      if (!row || row.querySelector('.zx-live-track-btn')) return;
+      const card = row.closest('div[style*="border-radius"]') || row.parentElement;
+      const cardTxt = card ? card.textContent : '';
+      const matched = orders.find(o => o && o.id && cardTxt.includes(o.id)) || orders[0];
+      const awb = (matched && matched.trackingId) ? matched.trackingId : ('ZEXAQ-TRK-' + String(matched.id || '').replace(/\D/g, ''));
+      const url = getCourierTrackingUrl(matched && matched.courier, awb);
       if (!url) return;
+
       const btn = document.createElement('a');
       btn.className = 'zx-live-track-btn';
       btn.href = url;
       btn.target = '_blank';
       btn.rel = 'noopener';
-      btn.textContent = 'Track Live (' + (matchedOrder.courier || 'Courier') + ': ' + matchedOrder.trackingId + ') ↗';
-      btn.style.cssText = 'display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:7px 12px;border-radius:10px;background:#3E140F;color:#FDE047;font-size:11.5px;font-weight:800;text-decoration:none;';
-      card.appendChild(btn);
+      btn.textContent = 'Track Live ↗';
+      btn.style.cssText = 'display:inline-flex;align-items:center;gap:4px;padding:7px 13px;border-radius:999px;background:#3E140F;color:#FDE047;font-size:11.5px;font-weight:800;text-decoration:none;margin-right:6px;';
+      row.insertBefore(btn, helpBtn);
     });
   }
-
   setInterval(injectLiveTrackButtons, 1200);
 })();
