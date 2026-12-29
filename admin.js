@@ -446,4 +446,80 @@ function renderCart() {
 
 function removeCart(idx) {
   cart.splice(idx, 1);
-  
+    if (bioBox) {
+    bioBox.innerHTML = '';
+    fingers.forEach((f, i) => {
+      const chip = document.createElement('span');
+      chip.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.12);color:#FDE047;font-size:10.5px;font-weight:700;margin:3px;';
+      chip.textContent = f.name + ' ';
+      const xBtn = document.createElement('b');
+      xBtn.textContent = '✕';
+      xBtn.style.cssText = 'cursor:pointer;color:#FCA5A5;';
+      xBtn.onclick = () => window.removeFingerProfile(i);
+      chip.appendChild(xBtn);
+      bioBox.appendChild(chip);
+    });
+    faces.forEach((f, i) => {
+      const chip = document.createElement('span');
+      chip.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(34,197,94,0.2);color:#86EFAC;font-size:10.5px;font-weight:700;margin:3px;';
+      chip.textContent = f.name + ' ';
+      const xBtn = document.createElement('b');
+      xBtn.textContent = '✕';
+      xBtn.style.cssText = 'cursor:pointer;color:#FCA5A5;';
+      xBtn.onclick = () => window.removeFaceProfile(i);
+      chip.appendChild(xBtn);
+      bioBox.appendChild(chip);
+    });
+  }
+
+  const phoneListBox = document.getElementById('saved-phones-list');
+  if (phoneListBox) {
+    phoneListBox.innerHTML = '';
+    phones.forEach((p, i) => {
+      const row = document.createElement('div');
+      row.className = 'row-item';
+      const info = document.createElement('div');
+      info.style.flex = '1';
+      const t1 = document.createElement('div');
+      t1.style.cssText = 'font-size:12px;font-weight:800;';
+      t1.textContent = p.label;
+      const t2 = document.createElement('div');
+      t2.style.cssText = 'font-size:11px;color:#059669;font-weight:700;';
+      t2.textContent = '+91 ' + p.number;
+      info.appendChild(t1);
+      info.appendChild(t2);
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'mini-btn btn-del';
+      delBtn.textContent = 'Remove';
+      delBtn.onclick = () => window.removePhoneProfile(i);
+      row.appendChild(info);
+      row.appendChild(delBtn);
+      phoneListBox.appendChild(row);
+    });
+  }
+
+  const otpSel = document.getElementById('sec-otp-phone-select');
+  if (otpSel) {
+    otpSel.innerHTML = '';
+    if (phones.length === 0) {
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = 'Add a 10-digit Mobile Number first';
+      otpSel.appendChild(opt);
+    } else {
+      phones.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.number;
+        opt.textContent = p.label + ' (+91 ' + p.number + ')';
+        otpSel.appendChild(opt);
+      });
+    }
+  }
+
+  const totpBadge = document.getElementById('totp-active-badge');
+  if (totpBadge) {
+    totpBadge.style.display = localStorage.getItem(SEC_TOTP_KEY) ? 'block' : 'none';
+  }
+}
+
