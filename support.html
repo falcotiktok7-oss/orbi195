@@ -3,39 +3,62 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Order Support • ZEXAQ Worldwide</title>
+  <title>Order Cancelled • ZEXAQ Worldwide</title>
   <style>
-    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-    body{min-height:100vh;background:#09090b;color:#fff;display:flex;align-items:center;justify-content:center;padding:18px}
-    .card{max-width:440px;width:100%;background:linear-gradient(165deg,#16161d,#0c0c10);border:1px solid rgba(239,68,68,0.45);border-radius:26px;padding:30px 22px;text-align:center;box-shadow:0 28px 70px rgba(0,0,0,0.85)}
-    .brand{font-size:11px;letter-spacing:3.5px;color:#d4af37;font-weight:800;margin-bottom:14px}
-    .icon{width:76px;height:76px;margin:0 auto 16px;border-radius:50%;background:rgba(239,68,68,0.16);border:2px solid #ef4444;display:flex;align-items:center;justify-content:center;font-size:36px}
-    h1{font-size:24px;margin-bottom:8px;font-weight:800;color:#f87171}
-    p{font-size:14px;color:#cbd5e1;line-height:1.6;margin-bottom:18px}
-    .box{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:16px;padding:14px 16px;text-align:left;margin-bottom:20px;font-size:13px;line-height:1.85}
-    .btn-shop{display:block;width:100%;padding:14px;border-radius:14px;background:linear-gradient(135deg,#d4af37,#b48a1e);color:#09090b;font-weight:800;font-size:15px;text-decoration:none;margin-bottom:10px}
-    .btn-mail{display:block;width:100%;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,0.18);color:#fff;font-weight:700;font-size:14px;text-decoration:none}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+    body{min-height:100vh;background:radial-gradient(circle at top,#191012 0%,#070709 65%);color:#f8fafc;display:flex;align-items:center;justify-content:center;padding:20px}
+    .card{max-width:430px;width:100%;background:linear-gradient(180deg,rgba(24,24,29,0.96) 0%,rgba(12,12,15,0.98) 100%);border:1px solid rgba(212,175,55,0.25);border-radius:28px;padding:32px 24px 26px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,0.85),inset 0 1px 0 rgba(255,255,255,0.08)}
+    .brand{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:3.5px;color:#d4af37;font-weight:800;text-transform:uppercase;margin-bottom:20px;padding:6px 14px;border-radius:999px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.22)}
+    .badge-ring{width:76px;height:76px;margin:0 auto 18px;border-radius:50%;background:radial-gradient(circle,rgba(239,68,68,0.22) 0%,rgba(239,68,68,0.04) 70%);border:1.5px solid rgba(239,68,68,0.55);display:flex;align-items:center;justify-content:center;box-shadow:0 0 35px rgba(239,68,68,0.2)}
+    h1{font-size:24px;letter-spacing:-0.3px;margin-bottom:8px;font-weight:800;background:linear-gradient(135deg,#ffffff 20%,#fca5a5 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .sub{font-size:13.5px;color:#94a3b8;line-height:1.6;margin-bottom:22px}
+    .sub b{color:#f1f5f9}
+    .receipt{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:18px;padding:14px 18px;margin-bottom:22px;text-align:left}
+    .row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.05)}
+    .row:last-child{border-bottom:none}
+    .lbl{color:#94a3b8}
+    .val{color:#f8fafc;font-weight:700;max-width:62%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .pill-can{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.35);color:#f87171;font-size:11px;font-weight:800;letter-spacing:0.6px}
+    .btn-home{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:14px;background:linear-gradient(135deg,#e5c158,#b88c1e);color:#09090b;font-weight:800;font-size:14px;text-decoration:none;margin-bottom:10px;box-shadow:0 10px 25px rgba(212,175,55,0.22)}
+    .btn-concierge{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:14px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.03);color:#e2e8f0;font-weight:700;font-size:13.5px;text-decoration:none}
   </style>
 </head>
 <body>
   <div class="card">
-    <div class="brand">ZEXAQ WORLDWIDE SUPPORT</div>
-    <div class="icon">❌</div>
-    <h1>Order Cancelled</h1>
-    <p>Hello <b id="c-name">Valued Customer</b>, your <b>ZEXAQ Worldwide</b> order has been cancelled. Our 24/7 Concierge Desk is here if you need any help or wish to reorder.</p>
-    <div class="box">
-      <div><span style="color:#94a3b8">Order ID:</span> <b id="o-id">#ZEXAQ</b></div>
-      <div><span style="color:#94a3b8">Items:</span> <b id="o-item">ZEXAQ Order</b></div>
-      <div><span style="color:#94a3b8">Status:</span> <b style="color:#f87171">CANCELLED ❌</b></div>
+    <div class="brand">ZEXAQ CONCIERGE</div>
+    <div class="badge-ring">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 6L6 18M6 6l12 12"/>
+      </svg>
     </div>
-    <a class="btn-shop" href="https://vercel.app">Shop Again on ZEXAQ →</a>
-    <a class="btn-mail" href="mailto:support@zexaq.com">Contact Support (support@zexaq.com)</a>
+    <h1>Order Cancelled</h1>
+    <p class="sub">Hello <b id="c-name">Valued Customer</b>, your <b>ZEXAQ Worldwide</b> order has been cancelled. If you need assistance or wish to reorder, our team is available 24/7.</p>
+
+    <div class="receipt">
+      <div class="row"><span class="lbl">Order ID</span><span class="val" id="o-id">#ZEXAQ</span></div>
+      <div class="row"><span class="lbl">Product</span><span class="val" id="o-item">ZEXAQ Order</span></div>
+      <div class="row"><span class="lbl">Order Status</span><span class="pill-can">CANCELLED</span></div>
+    </div>
+
+    <a class="btn-home" href="https://orbi195.vercel.app">
+      <span>Explore Store & Reorder</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+    <a class="btn-concierge" href="mailto:support@zexaq.com">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      <span>Contact 24/7 Concierge Desk</span>
+    </a>
   </div>
+
   <script>
     const p = new URLSearchParams(location.search);
-    document.getElementById('c-name').textContent = p.get('name') || 'Valued Customer';
-    document.getElementById('o-id').textContent = '#' + (p.get('id') || 'ZEXAQ');
-    document.getElementById('o-item').textContent = p.get('item') || 'ZEXAQ Order';
+    const oid = p.get('id') || 'ZEXAQ';
+    const savedOrders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
+    const matched = savedOrders.find(o => String(o.id || '').replace('#','') === String(oid).replace('#',''));
+
+    document.getElementById('c-name').textContent = p.get('name') || (matched && matched.name) || 'Valued Customer';
+    document.getElementById('o-id').textContent = '#' + String(oid).replace('#','');
+    document.getElementById('o-item').textContent = p.get('item') || (matched && matched.itemsSummary) || 'ZEXAQ Order';
   </script>
 </body>
 </html>
