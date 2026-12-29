@@ -37,7 +37,7 @@ document.getElementById('seller-prod-form').addEventListener('submit', function(
   const brandName = acc.brand || 'ZEXAQ Partner';
   const priceInr = Number(document.getElementById('sp-price').value || 0);
   const mrpInr = Number(document.getElementById('sp-mrp').value || 0);
-  const fallbackImg = 'https://cdn.' + 'dummyjson.com';
+  const fallbackImg = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='500' height='500' viewBox='0 0 500 500'><rect width='500' height='500' fill='%23121216'/><rect x='24' y='24' width='452' height='452' rx='28' fill='none' stroke='%23d4af37' stroke-opacity='0.35' stroke-width='2'/><text x='250' y='242' text-anchor='middle' fill='%23d4af37' font-family='sans-serif' font-size='28' font-weight='800' letter-spacing='6'>ZEXAQ</text><text x='250' y='278' text-anchor='middle' fill='%2394a3b8' font-family='sans-serif' font-size='14' letter-spacing='3'>WORLDWIDE DIRECT</text></svg>";
   const imgUrl = sellerImgData || document.getElementById('sp-url').value.trim() || fallbackImg;
 
   const newItem = {
