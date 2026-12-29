@@ -1251,3 +1251,120 @@ function refreshDashboard() {
   }
 }
   
+
+/* === 5-LAYER ANTI-BOT, ANTI-BRUTE-FORCE & INTRUDER SHIELD === */
+const FAIL_COUNT_KEY = 'zexaq_vault_fail_count';
+const LOCK_UNTIL_KEY = 'zexaq_vault_lock_until';
+const INTRUDER_LOG_KEY = 'zexaq_vault_intruder_logs';
+const vaultLoadedAt = Date.now();
+let lastActivityTime = Date.now();
+
+function logIntruderEvent(reason) {
+  const logs = JSON.parse(localStorage.getItem(INTRUDER_LOG_KEY) || '[]');
+  logs.unshift({
+    time: new Date().toLocaleString(),
+    reason: reason,
+    agent: (navigator.userAgent || 'Unknown').slice(0, 55)
+  });
+  localStorage.setItem(INTRUDER_LOG_KEY, JSON.stringify(logs.slice(0, 20)));
+}
+
+function checkVaultFreezeState() {
+  const lockUntil = Number(localStorage.getItem(LOCK_UNTIL_KEY) || 0);
+  const errEl = document.getElementById('pin-err');
+  const unlockBtn = document.getElementById('unlock-admin-btn');
+  if (lockUntil > Date.now()) {
+    const minsLeft = Math.ceil((lockUntil - Date.now()) / 60000);
+    if (errEl) {
+      errEl.textContent = 'VAULT FROZEN: Too many failed attempts. Try after ' + minsLeft + ' min.';
+      errEl.style.display = 'block';
+    }
+    if (unlockBtn) unlockBtn.disabled = true;
+    return true;
+  }
+  if (unlockBtn) unlockBtn.disabled = false;
+  return false;
+}
+checkVaultFreezeState();
+
+document.getElementById('unlock-admin-btn').addEventListener('click', function(e) {
+  if (checkVaultFreezeState()) {
+    e.stopImmediatePropagation();
+    return;
+  }
+  const trapVal = (document.getElementById('bot-trap-field')?.value || '').trim();
+  const isTooFast = (Date.now() - vaultLoadedAt) < 400;
+  if (trapVal !== '' || isTooFast) {
+    e.stopImmediatePropagation();
+    logIntruderEvent('Automated Bot Blocked (Honeypot / Speed Trap)');
+    localStorage.setItem(LOCK_UNTIL_KEY, String(Date.now() + 15 * 60 * 1000));
+    checkVaultFreezeState();
+    return;
+  }
+
+  const enteredPin = (document.getElementById('admin-pin-inp').value || '').trim();
+  const realPin = localStorage.getItem(SEC_PIN_KEY) || '7860';
+  if (enteredPin !== realPin) {
+    const fails = Number(localStorage.getItem(FAIL_COUNT_KEY) || 0) + 1;
+    localStorage.setItem(FAIL_COUNT_KEY, String(fails));
+    logIntruderEvent('Failed PIN Attempt #' + fails);
+    if (fails >= 3) {
+      localStorage.setItem(LOCK_UNTIL_KEY, String(Date.now() + 15 * 60 * 1000));
+      localStorage.setItem(FAIL_COUNT_KEY, '0');
+      checkVaultFreezeState();
+    }
+  } else {
+    localStorage.setItem(FAIL_COUNT_KEY, '0');
+  }
+}, true);
+
+['click', 'touchstart', 'keydown'].forEach(evt => {
+  document.addEventListener(evt, () => { lastActivityTime = Date.now(); }, { passive: true });
+});
+
+setInterval(() => {
+  const gate = document.getElementById('pin-gate');
+  if (gate && gate.style.display === 'none' && (Date.now() - lastActivityTime) > 15 * 60 * 1000) {
+    document.getElementById('lock-vault-now-btn')?.click();
+  }
+}, 15000);
+
+const origRenderSecLists = renderSecurityLists;
+renderSecurityLists = function() {
+  origRenderSecLists();
+  const box = document.getElementById('intruder-log-box');
+  if (!box) return;
+  const logs = JSON.parse(localStorage.getItem(INTRUDER_LOG_KEY) || '[]');
+  box.innerHTML = '';
+  if (logs.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'card-sub';
+    p.textContent = '✓ Clean: Zero bot or unauthorized attempts detected.';
+    box.appendChild(p);
+  } else {
+    logs.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'row-item';
+      row.style.display = 'block';
+      row.textContent = '⚠ ' + item.reason + ' • ' + item.time;
+      box.appendChild(row);
+    });
+  }
+};
+
+document.getElementById('clear-intruder-log-btn')?.addEventListener('click', function() {
+  localStorage.removeItem(INTRUDER_LOG_KEY);
+  renderSecurityLists();
+});
+
+(function(){
+  const b = JSON.parse(localStorage.getItem('zexaq_admin_brand') || '{}');
+  if (document.getElementById('cfg-site-url')) document.getElementById('cfg-site-url').value = b.siteUrl || ('https://orbi195' + '.vercel.app');
+  if (document.getElementById('cfg-support-email')) document.getElementById('cfg-support-email').value = b.supportEmail || 'support@zexaq.com';
+})();
+
+(function(){
+  const w = JSON.parse(localStorage.getItem('zexaq_admin_wa') || '{}');
+  if (document.getElementById('cfg-wa-phone-id')) document.getElementById('cfg-wa-phone-id').value = w.phoneNumberId || '1431419446732052';
+  if (document.getElementById('cfg-wa-token') && w.accessToken) document.getElementById('cfg-wa-token').value = w.accessToken;
+})();
