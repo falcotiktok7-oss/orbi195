@@ -1012,7 +1012,10 @@ window.updateOrderTracking = async function(orderIdx, newStatus, courierName, aw
           body: msg
         }
       })
-    }).catch(() => {});
+     })
+ .then(r => r.json())
+ .then(d => { alert('WhatsApp (' + waPhone + '): ' + JSON.stringify(d)); })
+ .catch(err => { alert('WhatsApp Fetch Error: ' + err.message); });
   }
 };
 
@@ -1045,6 +1048,9 @@ document.getElementById('save-admin-settings-btn').addEventListener('click', fun
     phoneNumberId: (document.getElementById('cfg-wa-phone-id')?.value || '1431419446732052').trim(),
     accessToken: (document.getElementById('cfg-wa-token')?.value || '').trim()
   }));
+    if (typeof firebase !== 'undefined' && firebase.database) {
+    firebase.database().ref('zexaq_settings/wa').set(JSON.parse(localStorage.getItem('zexaq_admin_wa') || '{}'));
+    }
   
   if (typeof window.pushStoreSettingsToCloud === 'function') window.pushStoreSettingsToCloud();
   const t = document.getElementById('saved-toast');
