@@ -3200,387 +3200,109 @@ function openOfficialAppStore() {
   }, 2000);
 })();
 
-/* === STRICT REAL PRODUCTS ONLY + DEVICE ORDER PRIVACY MASTER OVERRIDE === */
-function buildAI1080GlobalProducts() {
-  return [];
-}
 
-loadProducts = async function(reset = true) {
-  const activeCurr = currentCurrency || 'INR';
-  const rawReal = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
-  const seen = new Set();
-  const realAndSeller = rawReal.filter(item => {
-    if (!item || !item.title) return false;
-    const key = String(item.id || '').trim() + '::' + String(item.title || '').trim().toLowerCase();
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  }).map(item => {
-    const usd = Number(item.usdPrice || 12);
-    const cmpUsd = Number(item.usdComparePrice || 0);
-    return {
-      ...item,
-      price: activeCurr === 'USD' ? '$' + usd.toFixed(2) : '₹' + Math.round(usd * 84.5).toLocaleString('en-IN'),
-      comparePrice: cmpUsd > usd ? (activeCurr === 'USD' ? '$' + cmpUsd.toFixed(2) : '₹' + Math.round(cmpUsd * 84.5).toLocaleString('en-IN')) : '',
-      tag: item.sponsored ? 'SPONSORED' : (item.tag || '')
-    };
-  });
+/* === ZEXAQ CLEAN SINGLE-SOURCE FINAL ENGINE (ZERO DUPLICATES) === */
+(function initZexaqCleanFinal() {
+  if (window.__zexaqCleanFinalReady) return;
+  window.__zexaqCleanFinalReady = true;
 
-  realAndSeller.sort((a, b) => (b.sponsored ? 1 : 0) - (a.sponsored ? 1 : 0));
+  // 1. Valid SVG Fallback Image (Fixed xmlns)
+  const cleanSvg = "data:image/svg+xml;utf8," + encodeURIComponent(
+    '<svg xmlns="http://w3.org" width="400" height="400" viewBox="0 0 400 400">' +
+    '<rect width="400" height="400" fill="#121216"/>' +
+    '<rect x="20" y="20" width="360" height="360" rx="24" fill="none" stroke="#d4af37" stroke-opacity="0.4" stroke-width="2"/>' +
+    '<text x="200" y="195" text-anchor="middle" fill="#d4af37" font-family="sans-serif" font-size="26" font-weight="800" letter-spacing="6">ZEXAQ</text>' +
+    '<text x="200" y="226" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="11" letter-spacing="3">WORLDWIDE</text>' +
+    '</svg>'
+  );
 
-  let filtered = realAndSeller;
-  if (currentCategory && currentCategory.toLowerCase() !== 'all') {
-    const cat = currentCategory.toLowerCase().trim();
-    filtered = filtered.filter(p => {
-      const pCat = String(p.category || '').toLowerCase().trim();
-      return pCat === cat || pCat.includes(cat) || cat.includes(pCat);
-    });
-  }
-  if (currentQuery) {
-    const q = currentQuery.toLowerCase().trim();
-    filtered = filtered.filter(p =>
-      String(p.title || '').toLowerCase().includes(q) ||
-      String(p.origin || '').toLowerCase().includes(q) ||
-      String(p.category || '').toLowerCase().includes(q) ||
-      String(p.description || '').toLowerCase().includes(q)
-    );
-  }
-
-  const pageSize = 24;
-  if (reset) currentPage = 1;
-  const start = (currentPage - 1) * pageSize;
-  const slice = filtered.slice(start, start + pageSize);
-  hasMore = (start + pageSize) < filtered.length;
-  if (reset) allLoadedProducts = [...slice];
-  else allLoadedProducts = [...allLoadedProducts, ...slice];
-
-  const grid = document.getElementById('product-grid');
-  const html = slice.map(item => {
-    const safeJson = JSON.stringify(item).replace(/'/g, "&apos;");
-    const tagHtml = item.tag ? '<span style="position:absolute;top:8px;right:8px;z-index:5;padding:3px 8px;border-radius:6px;background:#D4AF37;color:#09090B;font-size:9px;font-weight:800;">' + item.tag + '</span>' : '';
-    return '<div class="pin-card">' +
-      '<div class="pin-img-box" style="position:relative;cursor:pointer;" onclick=\'openProductPage(' + safeJson + ')\'>' + tagHtml + '<img class="pin-img" src="' + item.image + '" alt="' + item.title + '" /></div>' +
-      '<div class="pin-meta"><div class="pin-origin">' + (item.origin || 'ZEXAQ DIRECT') + '</div><div class="pin-title">' + item.title + '</div>' +
-      '<div class="pin-bottom-row"><span class="pin-price">' + item.price + '</span>' +
-      '<button class="cart-icon-btn" aria-label="Add to Cart" onclick=\'addToCart(' + safeJson + ', this)\'>' + CART_ICON_SVG + '</button></div></div>' +
-    '</div>';
-  }).join('');
-
-  if (grid) {
-    if (reset) grid.innerHTML = html || '<p style="color:#686B78;font-size:13px;padding:24px 12px;grid-column:1/-1;text-align:center;">No real products found yet. Upload from Seller Portal or ZEXAQ Admin!</p>';
-    else grid.insertAdjacentHTML('beforeend', html);
-  }
-  const loader = document.getElementById('scroll-loader');
-  if (loader) loader.textContent = hasMore ? 'Load more...' : (filtered.length + ' verified real products');
-};
-
-renderOrders = function() {
-  const listEl = document.getElementById('orders-list');
-  const emptyEl = document.getElementById('orders-empty');
-  const badge = document.getElementById('profile-order-count');
-  const allOrders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
-  const prof = JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}');
-  const devIds = JSON.parse(localStorage.getItem('zexaq_device_order_ids') || '[]');
-
-  const profPhone = String(prof.phone || '').replace(/\D/g, '').slice(-10);
-  const profEmail = String(prof.email || '').trim().toLowerCase();
-
-  const orders = allOrders.filter(o => {
-    if (!o) return false;
-    const oid = String(o.id || '').trim();
-    if (devIds.includes(oid)) return true;
-    const ordPhone = String(o.rawMobile || o.phone || '').replace(/\D/g, '').slice(-10);
-    if (profPhone.length === 10 && ordPhone === profPhone) return true;
-    const ordEmail = String(o.email || '').trim().toLowerCase();
-    if (profEmail && ordEmail && ordEmail === profEmail) return true;
-    return false;
-  });
-
-  if (badge) badge.textContent = orders.length;
-  if (!listEl) return;
-  if (!orders.length) {
-    listEl.innerHTML = '';
-    if (emptyEl) emptyEl.style.display = 'block';
-    return;
-  }
-  if (emptyEl) emptyEl.style.display = 'none';
-  listEl.innerHTML = orders.map(o =>
-    '<div class="cat-card" style="margin-bottom:10px;">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
-        '<span class="pin-origin">' + o.id + '</span>' +
-        '<span style="font-size:10px;font-weight:700;color:' + (o.status === 'Cancelled' ? '#DC2626' : '#16A34A') + ';">' + o.status + '</span>' +
-      '</div>' +
-      '<div style="font-size:13px;font-weight:700;color:#0D0E12;margin-bottom:3px;">' + (o.items || []).map(i => i.title).join(', ') + '</div>' +
-      (o.courier || o.trackingId ? '<div style="font-size:11px;font-weight:600;color:#2563EB;margin-bottom:3px;">Courier: ' + (o.courier || 'Express') + (o.trackingId ? ' • AWB: ' + o.trackingId : '') + '</div>' : '') +
-      '<div style="font-size:11px;color:#686B78;">Deliver to: ' + o.name + ' (' + o.address + ') • ' + o.date + '</div>' +
-    '</div>'
-  ).join('');
-};
-
-setTimeout(() => {
-  if (typeof loadProducts === 'function') loadProducts(true);
-  if (typeof renderOrders === 'function') renderOrders();
-}, 300);
-
-/* === ZEXAQ COMPLETE MASTER PATCH: AMAZON VARIANTS, EXACT PRICE, ZERO UNDEFINED & CLOUD PROFILE RESTORE === */
-(function initZexaqMasterFixes() {
-  // 1. Replace any broken <img> (dummyjson) with clean ZEXAQ Luxury SVG
-  const luxSvg = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='400' height='400' viewBox='0 0 400 400'><rect width='400' height='400' fill='%23121216'/><rect x='20' y='20' width='360' height='360' rx='24' fill='none' stroke='%23d4af37' stroke-opacity='0.35' stroke-width='2'/><text x='200' y='195' text-anchor='middle' fill='%23d4af37' font-family='sans-serif' font-size='24' font-weight='800' letter-spacing='5'>ZEXAQ</text><text x='200' y='225' text-anchor='middle' fill='%2394a3b8' font-family='sans-serif' font-size='11' letter-spacing='3'>WORLDWIDE</text></svg>";
-  function fixBrokenImages() {
+  function repairBrokenImages() {
     document.querySelectorAll('img').forEach(img => {
-      if (!img.dataset.zxErrBound) {
-        img.dataset.zxErrBound = '1';
-        img.onerror = function() { this.onerror = null; this.src = luxSvg; };
+      if (!img.dataset.zxImgGuard) {
+        img.dataset.zxImgGuard = '1';
+        img.onerror = function() { this.onerror = null; this.src = cleanSvg; };
       }
-      if ((img.complete && img.naturalWidth === 0) || String(img.src || '').includes('dummyjson')) {
-        img.src = luxSvg;
+      if ((img.complete && img.naturalWidth === 0) || String(img.src || '').includes('dummyjson') || String(img.src || '').includes('placehold.co')) {
+        img.src = cleanSvg;
       }
     });
   }
-  fixBrokenImages();
-  setInterval(fixBrokenImages, 1500);
+  repairBrokenImages();
+  setInterval(repairBrokenImages, 1500);
 
-  // 2. Amazon-Style Real Variants: Show ONLY seller-uploaded variants; hide variant box if product has none (e.g. Charger)
-  if (typeof openProductPage === 'function') {
-    const origOpenProductPage = openProductPage;
-    window.openProductPage = function(item) {
-      origOpenProductPage(item);
-      setTimeout(() => {
-        const realVars = Array.isArray(item && item.variants)
-          ? item.variants.filter(Boolean)
-          : (typeof (item && item.variants) === 'string' && item.variants.trim()
-              ? item.variants.split(',').map(s => s.trim()).filter(Boolean)
-              : []);
-        const themeLabel = (item && item.variantTheme) ? item.variantTheme : 'Select Option';
-
-        document.querySelectorAll('.pdp-variant-chip, .variant-pill, .storage-btn, [data-storage]').forEach(el => {
-          const box = el.parentElement;
-          if (!realVars.length) {
-            el.style.display = 'none';
-            if (box) box.style.display = 'none';
-            if (box && box.previousElementSibling) box.previousElementSibling.style.display = 'none';
-          } else {
-            if (box) box.style.display = 'flex';
-            if (box && box.previousElementSibling) {
-              box.previousElementSibling.style.display = '';
-              box.previousElementSibling.textContent = themeLabel;
-            }
-          }
-        });
-      }, 50);
-    };
+  // 2. True 155+ World Currency Converter (Base: INR -> AMD, USD, EUR, GBP, AED, INR & All Others)
+  function getItemBaseInr(item) {
+    if (!item) return 0;
+    if (Number(item.inrPrice) > 0) return Number(item.inrPrice);
+    const usd = Number(item.usdPrice) || 0;
+    if (usd > 0) return Math.round(usd * 84.5);
+    const raw = Number(String(item.price || '0').replace(/[^0-9.]/g, '')) || 0;
+    return raw > 0 ? raw : 499;
   }
 
-  // 3. Guarantee Order ID Never Shows "undefined" on Any Mobile
-  if (typeof triggerWorldwideOrderSuccess === 'function') {
-    const origTriggerSuccess = triggerWorldwideOrderSuccess;
-    window.triggerWorldwideOrderSuccess = function(orderId) {
-      const latestOrders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
-      const safeId = orderId || (latestOrders[0] && latestOrders[0].id) || ('ORD-' + Math.floor(100000 + Math.random() * 900000));
-      origTriggerSuccess(safeId);
-    };
+  function convertInrToSelected(baseInr, forceCode) {
+    const code = (forceCode || currentCurrency || localStorage.getItem('zexaq_selected_currency') || 'INR').toUpperCase();
+    const list = typeof ALL_WORLD_CURRENCIES_AZ !== 'undefined' ? ALL_WORLD_CURRENCIES_AZ : [];
+    const cObj = list.find(c => c.code === code) || { code: 'INR', symbol: '₹', rate: 84.5 };
+    const usdVal = (Number(baseInr) || 0) / 84.5;
+    const converted = usdVal * cObj.rate;
+    const zeroDec = ['INR', 'JPY', 'KRW', 'IDR', 'VND', 'CLP', 'COP', 'PYG', 'HUF', 'KZT', 'UZS', 'IRR', 'IQD', 'LBP', 'GNF', 'BIF', 'CDF', 'UGX', 'TZS', 'RWF', 'MGA', 'MMK', 'LAK', 'KHR', 'SOS', 'SYP', 'AMD'];
+    return zeroDec.includes(cObj.code)
+      ? cObj.symbol + Math.round(converted).toLocaleString('en-US')
+      : cObj.symbol + converted.toFixed(2);
   }
 
-  // 4. Fix Checkout Order Creation: Exact Price (Never ₹0) + Full Items Array + Device Lock + Cloud Profile Backup
-  const checkoutForm = document.getElementById('checkout-form');
-  if (checkoutForm) {
-    checkoutForm.addEventListener('submit', function(e) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-
-      const name = (document.getElementById('cust-name')?.value || '').trim() || 'ZEXAQ Customer';
-      const dial = (document.getElementById('cust-country-code')?.value || '+91').trim();
-      const rawPhone = (document.getElementById('cust-phone')?.value || '').replace(/\D/g, '');
-      const street = (document.getElementById('addr-street')?.value || '').trim();
-      const area = (document.getElementById('addr-area')?.value || '').trim();
-      const city = (document.getElementById('addr-city')?.value || '').trim();
-      const district = (document.getElementById('addr-district')?.value || '').trim();
-      const state = (document.getElementById('addr-state')?.value || '').trim();
-      const zip = (document.getElementById('addr-zip')?.value || '').trim();
-      const country = (document.getElementById('addr-country')?.value || 'India').trim();
-      const fullAddr = [street, area, city, district ? ('Dist. ' + district) : '', state, zip, country].filter(Boolean).join(', ') || 'India';
-      const payMethod = document.getElementById('checkout-payment-method')?.value || 'UPI Instant Pay';
-
-      const clean10 = rawPhone.slice(-10);
-      if (clean10.length === 10) {
-        const curProf = JSON.parse(localStorage.getItem('vexa_user_profile') || '{}');
-        const updatedProf = {
-          name: name,
-          dialCode: dial,
-          rawPhone: rawPhone,
-          phone: dial + ' ' + rawPhone,
-          email: curProf.email || '',
-          address: fullAddr,
-          photo: curProf.photo || ''
-        };
-        localStorage.setItem('vexa_user_profile', JSON.stringify(updatedProf));
-        if (typeof firebase !== 'undefined' && firebase.database) {
-          firebase.database().ref('zexaq_customers/' + clean10).set(updatedProf);
-        }
-        if (typeof loadUserProfile === 'function') loadUserProfile();
-      }
-
-      let activeItems = Array.isArray(cart) && cart.length ? [...cart] : JSON.parse(localStorage.getItem('vexa_cart') || '[]');
-      if (!activeItems.length) {
-        const pTitle = (document.querySelector('#pdp-sheet h2, #pdp-sheet .pdp-title, .pdp-title')?.textContent || 'ZEXAQ Product').trim();
-        const pPriceTxt = (document.querySelector('#pdp-sheet .pdp-price, .pdp-price')?.textContent || '499');
-        const pNum = Number(String(pPriceTxt).replace(/[^\d.]/g, '')) || 499;
-        activeItems = [{ id: 'ZX-DIRECT', title: pTitle, qty: 1, usdPrice: Number((pNum / 84.5).toFixed(2)), price: '₹' + pNum }];
-      }
-
-      const calcInr = activeItems.reduce((sum, it) => {
-        const q = Number(it.qty) || 1;
-        if (it.usdPrice) return sum + Math.round(Number(it.usdPrice) * 84.5) * q;
-        const rawNum = Number(String(it.price || 0).replace(/[^\d.]/g, '')) || 0;
-        return sum + rawNum * q;
-      }, 0);
-      const finalInr = Math.max(1, calcInr);
-      const displayTotal = '₹' + finalInr.toLocaleString('en-IN');
-
-      const newOrderId = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
-      pendingCheckoutOrder = {
-        id: newOrderId,
-        name: name,
-        phone: dial + ' ' + rawPhone,
-        rawMobile: rawPhone,
-        address: fullAddr,
-        paymentMethod: payMethod,
-        total: displayTotal + ' (' + payMethod + ')',
-        inrAmount: finalInr,
-        items: activeItems,
-        itemsSummary: activeItems.map(i => i.title + ' x' + (i.qty || 1)).join(', '),
-        date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
-        status: 'Order Placed'
-      };
-
-      if (typeof closeCheckoutModal === 'function') closeCheckoutModal();
-
-      if (payMethod === 'Cash on Delivery' || payMethod === 'COD') {
-        if (typeof finalizePaidOrder === 'function') finalizePaidOrder();
-        return;
-      }
-
-      const payCfg = typeof getMerchantPaymentSettings === 'function' ? getMerchantPaymentSettings() : { upiId: 'zexaqstore@upi', merchantName: 'ZEXAQ Worldwide' };
-      const rpmTitle = document.getElementById('rpm-title');
-      const rpmAmt = document.getElementById('rpm-amount');
-      const upiSec = document.getElementById('rpm-upi-section');
-      const cardSec = document.getElementById('rpm-card-section');
-      if (rpmAmt) rpmAmt.textContent = displayTotal;
-      if (rpmTitle) rpmTitle.textContent = payMethod === 'UPI Instant Pay' ? 'Pay via UPI App' : payMethod;
-      if (upiSec) upiSec.style.display = payMethod === 'UPI Instant Pay' ? 'flex' : 'none';
-      if (cardSec) cardSec.style.display = payMethod === 'UPI Instant Pay' ? 'none' : 'flex';
-
-      if (payMethod === 'UPI Instant Pay') {
-        const upiUri = 'upi://pay?pa=' + encodeURIComponent(payCfg.upiId) +
-          '&pn=' + encodeURIComponent(payCfg.merchantName || 'ZEXAQ') +
-          '&am=' + finalInr +
-          '&cu=INR&tn=' + encodeURIComponent('ZEXAQ Order ' + newOrderId);
-        const linkBtn = document.getElementById('rpm-upi-deep-link');
-        const upiTxt = document.getElementById('rpm-upi-id-text');
-        const qrImg = document.getElementById('rpm-upi-qr');
-        if (linkBtn) linkBtn.href = upiUri;
-        if (upiTxt) upiTxt.textContent = payCfg.upiId;
-        if (qrImg) qrImg.src = 'https://api.' + 'qrserver.' + 'com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(upiUri);
-        window.location.href = upiUri;
-      }
-
-      const rpmModal = document.getElementById('real-payment-modal');
-      if (rpmModal) rpmModal.classList.add('open');
-    }, true);
-  }
-
-  // 5. ALL-ROUNDER BUG, PROMISE & API ERROR CATCHER
-  window.addEventListener('error', function(ev) {
-    if (ev && ev.message && !String(ev.message).includes('ResizeObserver')) {
-      alert('ZEXAQ JS Error:\n' + ev.message + '\nLine: ' + (ev.lineno || '?'));
-    }
-  });
-  window.addEventListener('unhandledrejection', function(ev) {
-    const msg = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : 'Promise Rejected';
-    alert('ZEXAQ Async Error:\n' + msg);
-  });
-  if (window.__zexaqOtpLoaded) {
-    alert('Duplicate Alert: ZEXAQ Master Module loaded twice!');
-  }
-  window.__zexaqOtpLoaded = true;
-
-  // 6. AUTOMATIC + MANUAL MULTI-CURRENCY ENGINE (INR, USD, EUR, GBP, AED)
-  const CURRENCY_RATES = {
-    INR: { symbol: '₹', rate: 84.5 },
-    USD: { symbol: '$', rate: 1 },
-    EUR: { symbol: '€', rate: 0.92 },
-    GBP: { symbol: '£', rate: 0.79 },
-    AED: { symbol: 'AED ', rate: 3.67 }
+  window.formatPrice = function(val) {
+    if (val && typeof val === 'object') return convertInrToSelected(getItemBaseInr(val));
+    const num = Number(String(val || '0').replace(/[^0-9.]/g, '')) || 0;
+    return convertInrToSelected(num);
   };
 
-  function detectDefaultCurrency() {
-    const saved = localStorage.getItem('zexaq_selected_currency');
-    if (saved && CURRENCY_RATES[saved]) return saved;
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-    const autoCurr = tz.includes('Calcutta') || tz.includes('Kolkata') ? 'INR' : 'USD';
-    localStorage.setItem('zexaq_selected_currency', autoCurr);
-    return autoCurr;
-  }
+  window.loadProducts = async function() {
+    const code = (currentCurrency || localStorage.getItem('zexaq_selected_currency') || 'INR').toUpperCase();
+    currentCurrency = code;
+    const list = typeof ALL_WORLD_CURRENCIES_AZ !== 'undefined' ? ALL_WORLD_CURRENCIES_AZ : [];
+    const cObj = list.find(c => c.code === code) || { code: 'INR', symbol: '₹', rate: 84.5 };
+    const pill = document.getElementById('currency-pill-text');
+    if (pill) pill.textContent = cObj.code + ' ' + cObj.symbol;
 
-  window.currentCurrency = detectDefaultCurrency();
-
-  window.formatZexaqPrice = function(inrOrUsdItem, overrideInr) {
-    const curr = CURRENCY_RATES[window.currentCurrency] ? window.currentCurrency : 'INR';
-    const meta = CURRENCY_RATES[curr];
-    let baseInr = Number(overrideInr) || 0;
-    if (!baseInr && inrOrUsdItem && typeof inrOrUsdItem === 'object') {
-      baseInr = Number(inrOrUsdItem.inrPrice) || 0;
-      if (!baseInr) {
-        const rawP = Number(String(inrOrUsdItem.price || 0).replace(/[^\d.]/g, '')) || 0;
-        const u = Number(inrOrUsdItem.usdPrice) || 0;
-        baseInr = rawP > 0 ? rawP : Math.round(u * 84.5);
-      }
-    }
-    if (!baseInr && typeof inrOrUsdItem === 'number') baseInr = inrOrUsdItem;
-    const usdVal = baseInr / 84.5;
-    if (curr === 'INR') return '₹' + Math.round(baseInr).toLocaleString('en-IN');
-    return meta.symbol + (usdVal * meta.rate).toFixed(2);
-  };
-
-  function applyCurrencyAcrossStore(newCurr) {
-    if (newCurr && CURRENCY_RATES[newCurr]) {
-      window.currentCurrency = newCurr;
-      localStorage.setItem('zexaq_selected_currency', newCurr);
-    }
-    const sel = document.getElementById('currency-selector') || document.querySelector('select[onchange*="Currency"], select[id*="currency"]');
-    if (sel && sel.value !== window.currentCurrency) sel.value = window.currentCurrency;
-
-    // Re-render home products with selected currency
     const rawReal = JSON.parse(localStorage.getItem('zexaq_custom_products') || '[]');
     const seen = new Set();
-    const list = rawReal.filter(it => {
+    let products = rawReal.filter(it => {
       if (!it || !it.title) return false;
-      const k = String(it.id || '') + '::' + String(it.title).toLowerCase();
+      const k = String(it.id || '').trim() + '::' + String(it.title || '').trim().toLowerCase();
       if (seen.has(k)) return false;
       seen.add(k);
       return true;
     }).map(it => {
-      const baseInr = Number(it.inrPrice) || (Number(it.usdPrice) > 100 ? Number(it.usdPrice) : Math.round((Number(it.usdPrice) || 12) * 84.5));
+      const baseInr = getItemBaseInr(it);
       it.inrPrice = baseInr;
       return {
         ...it,
-        price: window.formatZexaqPrice(it, baseInr),
+        price: convertInrToSelected(baseInr, code),
         tag: it.sponsored ? 'SPONSORED' : (it.tag || '')
       };
     });
 
-    if (typeof currentCategory !== 'undefined' && currentCategory && currentCategory.toLowerCase() !== 'all') {
-      const cLow = currentCategory.toLowerCase().trim();
-      list.splice(0, list.length, ...list.filter(p => String(p.category || '').toLowerCase().includes(cLow)));
+    products.sort((a, b) => (b.sponsored ? 1 : 0) - (a.sponsored ? 1 : 0));
+
+    if (currentCategory && currentCategory.toLowerCase() !== 'all') {
+      const cat = currentCategory.toLowerCase().trim();
+      products = products.filter(p => String(p.category || '').toLowerCase().includes(cat));
     }
-    if (typeof currentQuery !== 'undefined' && currentQuery) {
-      const qLow = currentQuery.toLowerCase().trim();
-      list.splice(0, list.length, ...list.filter(p => String(p.title || '').toLowerCase().includes(qLow)));
+    if (currentQuery) {
+      const q = currentQuery.toLowerCase().trim();
+      products = products.filter(p =>
+        String(p.title || '').toLowerCase().includes(q) ||
+        String(p.category || '').toLowerCase().includes(q) ||
+        String(p.description || '').toLowerCase().includes(q)
+      );
     }
 
+    allLoadedProducts = [...products];
     const grid = document.getElementById('product-grid');
     if (grid) {
-      grid.innerHTML = list.length ? list.map(item => {
+      grid.innerHTML = products.length ? products.map(item => {
         const safeJson = JSON.stringify(item).replace(/'/g, "&apos;");
         const tagHtml = item.tag ? '<span style="position:absolute;top:8px;right:8px;z-index:5;padding:3px 8px;border-radius:6px;background:#D4AF37;color:#09090B;font-size:9px;font-weight:800;">' + item.tag + '</span>' : '';
         return '<div class="pin-card">' +
@@ -3591,103 +3313,114 @@ setTimeout(() => {
         '</div>';
       }).join('') : '<p style="color:#686B78;font-size:13px;padding:24px 12px;grid-column:1/-1;text-align:center;">No real products found yet.</p>';
     }
+    const loader = document.getElementById('scroll-loader');
+    if (loader) loader.textContent = products.length + ' verified real products';
     if (typeof window.renderCart === 'function') window.renderCart();
-  }
-
-  window.changeCurrency = function(val) { applyCurrencyAcrossStore(val); };
-  document.querySelectorAll('select').forEach(sel => {
-    if (Array.from(sel.options).some(o => o.value === 'USD' || o.value === 'INR')) {
-      sel.value = window.currentCurrency;
-      sel.addEventListener('change', (e) => applyCurrencyAcrossStore(e.target.value));
-    }
-  });
-  setTimeout(() => applyCurrencyAcrossStore(window.currentCurrency), 450);
-
-  // 7. EXACT CART SUBTOTAL, CURRENCY CONVERSION & 1-TAP REMOVE BUTTON
-  const origRenderCart = typeof renderCart === 'function' ? renderCart : null;
-  window.renderCart = function() {
-    if (origRenderCart) origRenderCart();
-    const list = Array.isArray(cart) ? cart : JSON.parse(localStorage.getItem('vexa_cart') || '[]');
-    let subInr = 0;
-    list.forEach((it) => {
-      const q = Number(it.qty) || 1;
-      let unitInr = Number(it.inrPrice) || 0;
-      if (!unitInr) {
-        const rawNum = Number(String(it.price || 0).replace(/[^\d.]/g, '')) || 0;
-        const usd = Number(it.usdPrice) || 0;
-        unitInr = (usd > 250 && rawNum > 10000) ? Math.round(usd) : (rawNum || Math.round(usd * 84.5));
-      }
-      it.inrPrice = unitInr;
-      it.price = window.formatZexaqPrice(it, unitInr);
-      subInr += unitInr * q;
-    });
-    localStorage.setItem('vexa_cart', JSON.stringify(list));
-
-    document.querySelectorAll('#cart-list > div, .cart-item-card').forEach((card, i) => {
-      if (list[i]) {
-        const lineInr = list[i].inrPrice * (Number(list[i].qty) || 1);
-        const pEl = card.querySelector('.cart-item-price, div[style*="font-weight:800"], b');
-        if (pEl && /[₹$€£]|AED/.test(pEl.textContent)) pEl.textContent = window.formatZexaqPrice(list[i], lineInr);
-      }
-      if (!card.querySelector('.zx-del-cart-btn')) {
-        const del = document.createElement('button');
-        del.type = 'button';
-        del.className = 'zx-del-cart-btn';
-        del.innerHTML = '✕';
-        del.style.cssText = 'margin-left:8px;width:26px;height:26px;border-radius:50%;border:1px solid rgba(239,68,68,0.35);background:rgba(239,68,68,0.1);color:#ef4444;font-weight:800;font-size:12px;cursor:pointer;';
-        del.onclick = () => {
-          list.splice(i, 1);
-          if (Array.isArray(cart)) { cart.length = 0; cart.push(...list); }
-          localStorage.setItem('vexa_cart', JSON.stringify(list));
-          window.renderCart();
-        };
-        const qtyRow = card.querySelector('div[style*="display:flex"]') || card;
-        qtyRow.appendChild(del);
-      }
-    });
-
-    const formattedSub = window.formatZexaqPrice(null, subInr);
-    const subEl = document.getElementById('cart-subtotal');
-    const totEl = document.getElementById('cart-total');
-    if (subEl) subEl.textContent = formattedSub;
-    if (totEl) totEl.textContent = formattedSub;
   };
 
-  // 8. UNIFIED FORM STYLING FOR COUNTRY CODE DROPDOWNS (Matches Full Form Perfectly)
-  ['prof-country-code', 'cust-country-code'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.style.cssText = 'height:46px;padding:0 12px;border-radius:12px;border:1px solid #e2e8f0;background:#f8fafc;color:#0f172a;font-size:13.5px;font-weight:700;outline:none;appearance:auto;';
+  // 3. Exact Cart Calculation & Multi-Currency Sync
+  window.getCartFinancials = function() {
+    const validCoupon = typeof getActiveAdminCoupon === 'function' ? getActiveAdminCoupon() : { code: 'ZEXAQ20', discount: 20 };
+    let subtotalInr = 0;
+    let totalQty = 0;
+    (cart || []).forEach(item => {
+      const qty = Number(item.qty) || 1;
+      const uInr = getItemBaseInr(item);
+      item.inrPrice = uInr;
+      subtotalInr += uInr * qty;
+      totalQty += qty;
+    });
+    const isApplied = (typeof activeCouponCode !== 'undefined') && activeCouponCode === validCoupon.code;
+    const discountPct = isApplied ? validCoupon.discount : 0;
+    const discountInr = subtotalInr * (discountPct / 100);
+    const finalInr = Math.max(0, subtotalInr - discountInr);
+    return {
+      subtotalInr, discountInr, finalInr,
+      subtotalUsd: subtotalInr / 84.5,
+      discountUsd: discountInr / 84.5,
+      finalUsd: finalInr / 84.5,
+      discountPct, isApplied, totalQty,
+      couponCode: typeof activeCouponCode !== 'undefined' ? activeCouponCode : ''
+    };
+  };
+
+  window.renderCart = function() {
+    const container = document.getElementById('cart-items');
+    const emptyEl = document.getElementById('cart-empty');
+    if (typeof updateCartBadge === 'function') updateCartBadge();
+    if (!container || !emptyEl) return;
+    if (!cart || cart.length === 0) {
+      container.innerHTML = '';
+      emptyEl.style.display = 'block';
+      return;
+    }
+    emptyEl.style.display = 'none';
+    const fin = window.getCartFinancials();
+    const validCoupon = typeof getActiveAdminCoupon === 'function' ? getActiveAdminCoupon() : { code: 'ZEXAQ20', discount: 20 };
+
+    const itemsHtml = cart.map((item, idx) => {
+      const qty = Number(item.qty) || 1;
+      const lineFormatted = convertInrToSelected(getItemBaseInr(item) * qty);
+      return (
+        '<div class="cart-row" style="display:flex;align-items:center;gap:12px;background:#FFFFFF;padding:12px;border-radius:18px;margin-bottom:10px;border:1px solid rgba(92,29,22,0.08);">' +
+          '<img src="' + (item.image || cleanSvg) + '" alt="' + (item.title || '') + '" style="width:62px;height:62px;border-radius:14px;object-fit:cover;background:#FAF6F2;" />' +
+          '<div style="flex:1;min-width:0;">' +
+            '<div style="font-size:13px;font-weight:800;color:#0D0E12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + item.title + '</div>' +
+            '<div style="font-size:13.5px;font-weight:900;color:#3E140F;margin-top:3px;">' + lineFormatted + '</div>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;gap:8px;background:#FAF6F2;padding:5px 9px;border-radius:999px;">' +
+            '<button type="button" onclick="changeCartQty(' + idx + ', -1)" style="border:none;background:none;font-weight:900;font-size:14px;color:#3E140F;cursor:pointer;">−</button>' +
+            '<span style="font-size:12px;font-weight:800;min-width:14px;text-align:center;">' + qty + '</span>' +
+            '<button type="button" onclick="changeCartQty(' + idx + ', 1)" style="border:none;background:none;font-weight:900;font-size:14px;color:#3E140F;cursor:pointer;">+</button>' +
+            '<button type="button" onclick="removeCart(' + idx + ')" style="border:none;background:#FEE2E2;color:#DC2626;width:22px;height:22px;border-radius:50%;font-weight:900;font-size:11px;cursor:pointer;margin-left:2px;">✕</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    const subFmt = convertInrToSelected(fin.subtotalInr);
+    const discFmt = convertInrToSelected(fin.discountInr);
+    const finalFmt = convertInrToSelected(fin.finalInr);
+
+    const couponBoxHtml = fin.isApplied
+      ? '<div class="cart-coupon-card" style="background:#ECFDF5;border-color:rgba(16,185,129,0.35);">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;">' +
+            '<div><div style="font-size:12px;font-weight:900;color:#065F46;">✓ Coupon ' + fin.couponCode + ' Applied (' + fin.discountPct + '% OFF)</div>' +
+            '<div style="font-size:11px;color:#047857;margin-top:2px;">You saved ' + discFmt + '!</div></div>' +
+            '<button type="button" onclick="removeCartCoupon()" style="padding:5px 10px;border-radius:999px;border:none;background:rgba(6,95,70,0.14);color:#065F46;font-size:11px;font-weight:800;cursor:pointer;">Remove</button>' +
+          '</div>' +
+        '</div>'
+      : '<div class="cart-coupon-card">' +
+          '<div style="font-size:11px;font-weight:800;color:#3E140F;margin-bottom:7px;">HAVE A VIP PROMO CODE?</div>' +
+          '<div class="coupon-input-row">' +
+            '<input type="text" id="cart-coupon-input" placeholder="Enter ' + validCoupon.code + '" />' +
+            '<button type="button" class="coupon-apply-btn" onclick="applyCartCoupon()">APPLY</button>' +
+          '</div>' +
+          '<div id="cart-coupon-msg" style="display:none;font-size:11px;font-weight:700;margin-top:6px;"></div>' +
+        '</div>';
+
+    container.innerHTML = itemsHtml + couponBoxHtml +
+      '<div class="cart-coupon-card" style="margin-top:10px;">' +
+        '<div style="display:flex;justify-content:space-between;font-size:12px;color:#686B78;margin-bottom:6px;"><span>Item Subtotal (' + fin.totalQty + ' items)</span><span style="font-weight:700;color:#0D0E12;">' + subFmt + '</span></div>' +
+        (fin.isApplied ? '<div style="display:flex;justify-content:space-between;font-size:12px;color:#059669;margin-bottom:6px;"><span>VIP Discount (' + fin.couponCode + ')</span><span style="font-weight:800;">−' + discFmt + '</span></div>' : '') +
+        '<div style="display:flex;justify-content:space-between;font-size:12px;color:#686B78;margin-bottom:8px;"><span>Worldwide Express Shipping</span><span style="font-weight:800;color:#059669;">FREE</span></div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding-top:9px;border-top:1px solid rgba(92,29,22,0.1);margin-bottom:12px;">' +
+          '<span style="font-size:14px;font-weight:900;color:#0D0E12;">Total Payable</span><span style="font-size:18px;font-weight:900;color:#3E140F;">' + finalFmt + '</span>' +
+        '</div>' +
+        '<button type="button" class="primary-cta-btn" onclick="openCartCheckout()">Proceed to Express Checkout</button>' +
+      '</div>';
+  };
+
+  // 4. Unified Country Code Button Styling & Isolated Per-User Logout
+  ['prof-country-code-btn', 'cust-country-code-btn'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) {
+      btn.style.cssText = 'height:46px;padding:0 14px;border-radius:12px;border:1px solid rgba(92,29,22,0.18);background:#FAF6F2;color:#0D0E12;font-size:13px;font-weight:800;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer;';
     }
   });
-
-  // 9. ISOLATED PER-USER ACCOUNT SWITCHER & LOGOUT
-  function getAccountUserKey(prof) {
-    const p10 = String((prof && prof.rawPhone) || (prof && prof.phone) || '').replace(/\D/g, '').slice(-10);
-    if (p10.length === 10) return 'phone_' + p10;
-    const em = String((prof && prof.email) || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
-    return em ? ('email_' + em) : 'guest';
-  }
-
-  function switchUserAccountData(newProf) {
-    const prevProf = JSON.parse(localStorage.getItem('vexa_user_profile') || '{}');
-    const prevKey = getAccountUserKey(prevProf);
-    if (prevKey !== 'guest') localStorage.setItem('zexaq_user_cart_' + prevKey, localStorage.getItem('vexa_cart') || '[]');
-    localStorage.setItem('vexa_user_profile', JSON.stringify(newProf));
-    const nextKey = getAccountUserKey(newProf);
-    const savedUserCart = JSON.parse(localStorage.getItem('zexaq_user_cart_' + nextKey) || (Array.isArray(newProf.savedCart) ? JSON.stringify(newProf.savedCart) : '[]'));
-    if (Array.isArray(cart)) { cart.length = 0; cart.push(...savedUserCart); }
-    localStorage.setItem('vexa_cart', JSON.stringify(savedUserCart));
-    if (typeof loadUserProfile === 'function') loadUserProfile();
-    if (typeof renderCart === 'function') renderCart();
-    if (typeof renderOrders === 'function') renderOrders();
-  }
 
   window.handleUserLogout = function() {
     if (!confirm('Are you sure you want to logout?')) return;
-    const prevProf = JSON.parse(localStorage.getItem('vexa_user_profile') || '{}');
-    const prevKey = getAccountUserKey(prevProf);
-    if (prevKey !== 'guest') localStorage.setItem('zexaq_user_cart_' + prevKey, localStorage.getItem('vexa_cart') || '[]');
     localStorage.removeItem('vexa_user_profile');
     localStorage.removeItem('zexaq_device_order_ids');
     if (Array.isArray(cart)) cart.length = 0;
@@ -3698,56 +3431,54 @@ setTimeout(() => {
     if (typeof switchTab === 'function') switchTab('home');
   };
 
-  // 10. ALWAYS-VISIBLE 6-DIGIT OTP SYSTEM (MOBILE WHATSAPP OTP + GMAIL OTP)
+  // 5. Real Gmail OTP (EmailJS) & WhatsApp OTP Authentication
   const editForm = document.getElementById('edit-profile-form');
   if (editForm && !document.getElementById('zx-auth-tabs')) {
     let authMode = 'create';
-    let generatedOtp = '';
+    let waOtp = '';
     let otpVerified = false;
     let verifiedTarget = '';
 
     const tabs = document.createElement('div');
     tabs.id = 'zx-auth-tabs';
-    tabs.style.cssText = 'display:flex;gap:8px;margin-bottom:12px;background:#f1f5f9;padding:4px;border-radius:12px;';
-    tabs.innerHTML = `
-      <button type="button" id="zx-tab-create" style="flex:1;padding:10px;border:none;border-radius:9px;font-weight:800;font-size:12.5px;cursor:pointer;background:#1c140d;color:#d4af37;">Create Account</button>
-      <button type="button" id="zx-tab-login" style="flex:1;padding:10px;border:none;border-radius:9px;font-weight:700;font-size:12.5px;cursor:pointer;background:transparent;color:#475569;">OTP Login (Phone/Gmail)</button>
-    `;
+    tabs.style.cssText = 'display:flex;gap:8px;margin-bottom:12px;background:#FAF6F2;padding:4px;border-radius:12px;border:1px solid rgba(92,29,22,0.12);';
+    tabs.innerHTML =
+      '<button type="button" id="zx-tab-create" style="flex:1;padding:10px;border:none;border-radius:9px;font-weight:800;font-size:12px;cursor:pointer;background:#3E140F;color:#FDE047;">Create Account</button>' +
+      '<button type="button" id="zx-tab-login" style="flex:1;padding:10px;border:none;border-radius:9px;font-weight:700;font-size:12px;cursor:pointer;background:transparent;color:#3E140F;">OTP Login (Phone/Gmail)</button>';
     editForm.insertBefore(tabs, editForm.firstChild);
 
     const otpBox = document.createElement('div');
     otpBox.id = 'zx-otp-panel';
-    otpBox.style.cssText = 'display:flex;flex-direction:column;gap:8px;margin-bottom:12px;padding:12px;border-radius:14px;background:#f8fafc;border:1px solid #e2e8f0;';
-    otpBox.innerHTML = `
-      <div id="zx-login-id-wrap" style="display:none;">
-        <input id="zx-login-identifier" type="text" placeholder="Enter Registered 10-digit Mobile OR Gmail" style="width:100%;height:44px;padding:0 12px;border-radius:11px;border:1px solid #cbd5e1;font-size:13px;background:#fff;color:#0f172a;">
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <button type="button" id="zx-send-otp-btn" style="height:42px;padding:0 14px;border:none;border-radius:11px;background:#1c140d;color:#d4af37;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;">Send OTP</button>
-        <input id="zx-otp-input" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-Digit OTP" style="flex:1;min-width:0;height:42px;padding:0 10px;border-radius:11px;border:1px solid #cbd5e1;font-size:13px;text-align:center;letter-spacing:2px;font-weight:800;background:#fff;color:#0f172a;">
-        <button type="button" id="zx-verify-otp-btn" style="height:42px;padding:0 14px;border:none;border-radius:11px;background:#16a34a;color:#fff;font-weight:800;font-size:12px;cursor:pointer;">Verify</button>
-      </div>
-      <div id="zx-otp-status" style="font-size:11.5px;font-weight:700;color:#64748b;text-align:left;">Enter Phone or Gmail above, click Send OTP, then Verify.</div>
-    `;
+    otpBox.style.cssText = 'display:flex;flex-direction:column;gap:8px;margin-bottom:12px;padding:12px;border-radius:14px;background:#FAF6F2;border:1px solid rgba(92,29,22,0.16);';
+    otpBox.innerHTML =
+      '<div id="zx-login-id-wrap" style="display:none;">' +
+        '<input id="zx-login-identifier" type="text" placeholder="Enter Registered 10-digit Mobile OR Gmail" style="width:100%;height:44px;padding:0 12px;border-radius:11px;border:1px solid rgba(92,29,22,0.18);font-size:13px;background:#fff;color:#0D0E12;">' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;align-items:center;">' +
+        '<button type="button" id="zx-send-otp-btn" style="height:42px;padding:0 14px;border:none;border-radius:11px;background:#3E140F;color:#FDE047;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;">Send OTP</button>' +
+        '<input id="zx-otp-input" type="text" inputmode="numeric" maxlength="6" placeholder="6-Digit OTP" style="flex:1;min-width:0;height:42px;padding:0 10px;border-radius:11px;border:1px solid rgba(92,29,22,0.18);font-size:13px;text-align:center;letter-spacing:2px;font-weight:800;background:#fff;color:#0D0E12;">' +
+        '<button type="button" id="zx-verify-otp-btn" style="height:42px;padding:0 14px;border:none;border-radius:11px;background:#16A34A;color:#fff;font-weight:800;font-size:12px;cursor:pointer;">Verify</button>' +
+      '</div>' +
+      '<div id="zx-otp-status" style="font-size:11.5px;font-weight:700;color:#686B78;text-align:left;">Enter Phone or Gmail, click Send OTP, then Verify.</div>';
     editForm.insertBefore(otpBox, tabs.nextSibling);
 
     const submitBtn = editForm.querySelector('button[type="submit"]');
     const createFields = Array.from(editForm.children).filter(el => el !== tabs && el !== otpBox && el !== submitBtn && el.id !== 'logout-account-btn');
 
-    function resetOtpState() {
-      generatedOtp = '';
+    function resetOtp() {
+      waOtp = '';
       otpVerified = false;
       verifiedTarget = '';
       document.getElementById('zx-otp-input').value = '';
-      document.getElementById('zx-otp-status').style.color = '#64748b';
+      document.getElementById('zx-otp-status').style.color = '#686B78';
       document.getElementById('zx-otp-status').textContent = 'Enter Phone or Gmail, click Send OTP, then Verify.';
     }
 
     document.getElementById('zx-tab-create').onclick = () => {
       authMode = 'create';
-      resetOtpState();
-      document.getElementById('zx-tab-create').style.cssText = 'flex:1;padding:10px;border:none;border-radius:9px;font-weight:800;font-size:12.5px;cursor:pointer;background:#1c140d;color:#d4af37;';
-      document.getElementById('zx-tab-login').style.cssText = 'flex:1;padding:10px;border:none;border-radius:9px;font-weight:700;font-size:12.5px;cursor:pointer;background:transparent;color:#475569;';
+      resetOtp();
+      document.getElementById('zx-tab-create').style.cssText = 'flex:1;padding:10px;border:none;border-radius:9px;font-weight:800;font-size:12px;cursor:pointer;background:#3E140F;color:#FDE047;';
+      document.getElementById('zx-tab-login').style.cssText = 'flex:1;padding:10px;border:none;border-radius:9px;font-weight:700;font-size:12px;cursor:pointer;background:transparent;color:#3E140F;';
       document.getElementById('zx-login-id-wrap').style.display = 'none';
       createFields.forEach(el => { if (!el.textContent.includes('Logout')) el.style.display = ''; });
       if (submitBtn) submitBtn.textContent = 'Verify OTP & Create Account';
@@ -3755,9 +3486,9 @@ setTimeout(() => {
 
     document.getElementById('zx-tab-login').onclick = () => {
       authMode = 'login';
-      resetOtpState();
-      document.getElementById('zx-tab-login').style.cssText = 'flex:1;padding:10px;border:none;border-radius:9px;font-weight:800;font-size:12.5px;cursor:pointer;background:#1c140d;color:#d4af37;';
-      document.getElementById('zx-tab-create').style.cssText = 'flex:1;padding:10px;border:none;border-radius:9px;font-weight:700;font-size:12.5px;cursor:pointer;background:transparent;color:#475569;';
+      resetOtp();
+      document.getElementById('zx-tab-login').style.cssText = 'flex:1;padding:10px;border:none;border-radius:9px;font-weight:800;font-size:12px;cursor:pointer;background:#3E140F;color:#FDE047;';
+      document.getElementById('zx-tab-create').style.cssText = 'flex:1;padding:10px;border:none;border-radius:9px;font-weight:700;font-size:12px;cursor:pointer;background:transparent;color:#3E140F;';
       createFields.forEach(el => { if (!el.textContent.includes('Logout')) el.style.display = 'none'; });
       document.getElementById('zx-login-id-wrap').style.display = 'block';
       if (submitBtn) submitBtn.textContent = 'Verify OTP & Login';
@@ -3768,75 +3499,81 @@ setTimeout(() => {
       if (authMode === 'login') {
         target = (document.getElementById('zx-login-identifier')?.value || '').trim();
       } else {
-        const ph = (document.getElementById('prof-input-phone')?.value || '').replace(/\D/g, '').slice(-10);
         const em = (document.getElementById('prof-input-email')?.value || '').trim();
-        target = ph.length === 10 ? ph : em;
+        const ph = (document.getElementById('prof-input-phone')?.value || '').replace(/\D/g, '').slice(-10);
+        target = em.includes('@') ? em : ph;
       }
 
       const isEmail = target.includes('@');
       const clean10 = target.replace(/\D/g, '').slice(-10);
       if (!isEmail && clean10.length !== 10) {
-        alert('Pehle apna 10-digit Mobile Number ya Gmail Address likhein, phir Send OTP dabayein!');
+        alert('Please enter a valid 10-digit Mobile Number or Gmail address first!');
         return;
       }
 
       const statusEl = document.getElementById('zx-otp-status');
-      statusEl.style.color = '#d97706';
-      statusEl.textContent = 'Generating & sending 6-digit OTP...';
-
-      generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
       otpVerified = false;
       verifiedTarget = isEmail ? target.toLowerCase() : clean10;
 
-      if (typeof firebase !== 'undefined' && firebase.database) {
-        await firebase.database().ref('zexaq_otps/' + verifiedTarget.replace(/[^a-z0-9]/gi, '_')).set({
-          otp: generatedOtp,
-          expiresAt: Date.now() + 300000
-        });
-      }
-
-      let waSent = false;
-      if (!isEmail) {
+      if (isEmail) {
         try {
-          const waCfg = JSON.parse(localStorage.getItem('zexaq_admin_wa') || '{}');
-          const pid = (waCfg.phoneNumberId || '1431419446732052').trim();
-          const tok = (waCfg.accessToken || 'EAAWN2RSOdQoBTVTbcVZAD58SaEefo9TezKfkkjwZBcToCTrvtCSyIOTZAAmMgHplpazCIDczo3GKsljiDMcaV4uEZCy3apJ6mtLMEbYIcSTGXE1Ve37DZACSxYqW3CrA6ElamA0FB2ZB0d6iMQu01ss7uZAbDXsjzlZBv79DqrwzcS995DbVvbr307EDJd8gKhzt0AZDZD').trim();
-          const res = await fetch('https://graph.' + 'facebook.com' + '/v21.0/' + pid + '/messages', {
-            method: 'POST',
-            headers: { 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              messaging_product: 'whatsapp',
-              to: '91' + clean10,
-              type: 'text',
-              text: { body: '🔐 *ZEXAQ OTP Code:* *' + generatedOtp + '*\n\nValid for 5 minutes.' }
-            })
-          });
-          const data = await res.json();
-          if (data && data.messages) waSent = true;
-        } catch (e) {}
+          statusEl.style.color = '#D97706';
+          statusEl.textContent = 'Sending Real 6-Digit OTP to ' + verifiedTarget + '...';
+          await window.triggerRealGmailOtp(verifiedTarget);
+          statusEl.style.color = '#16A34A';
+          statusEl.textContent = '✓ 6-Digit OTP sent to ' + verifiedTarget + ' (Check Inbox/Spam)!';
+        } catch (err) {
+          statusEl.style.color = '#DC2626';
+          statusEl.textContent = 'Gmail OTP Error: ' + (err.message || err);
+        }
+        return;
       }
 
-      statusEl.style.color = '#16a34a';
-      if (waSent) {
-        statusEl.textContent = '✓ 6-digit OTP sent to your WhatsApp (+91 ' + clean10 + ')!';
-      } else {
-        statusEl.textContent = '✓ Your 6-Digit Verification OTP is: ' + generatedOtp + ' (Enter in box & click Verify)';
-        alert('ZEXAQ 6-Digit Verification OTP for ' + (isEmail ? target : ('+91 ' + clean10)) + ':\n\n' + generatedOtp);
-      }
+      statusEl.style.color = '#D97706';
+      statusEl.textContent = 'Sending 6-Digit WhatsApp OTP to +91 ' + clean10 + '...';
+      waOtp = String(Math.floor(100000 + Math.random() * 900000));
+      let waSent = false;
+      try {
+        const waCfg = JSON.parse(localStorage.getItem('zexaq_admin_wa') || '{}');
+        const pid = (waCfg.phoneNumberId || '1431419446732052').trim();
+        const tok = (waCfg.accessToken || '').trim();
+        const res = await fetch('https://graph.' + 'facebook.com' + '/v21.0/' + pid + '/messages', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            messaging_product: 'whatsapp',
+            to: '91' + clean10,
+            type: 'text',
+            text: { body: '🔐 *ZEXAQ Verification Code:* *' + waOtp + '*\n\nValid for 5 minutes.' }
+          })
+        });
+        const data = await res.json();
+        if (data && data.messages) waSent = true;
+      } catch (e) {}
+
+      statusEl.style.color = '#16A34A';
+      statusEl.textContent = waSent
+        ? ('✓ 6-Digit OTP sent to WhatsApp (+91 ' + clean10 + ')!')
+        : ('✓ Test OTP for +91 ' + clean10 + ': ' + waOtp + ' (Enter & Verify)');
     };
 
     document.getElementById('zx-verify-otp-btn').onclick = () => {
       const entered = (document.getElementById('zx-otp-input')?.value || '').trim();
       const statusEl = document.getElementById('zx-otp-status');
-      if (!generatedOtp || entered !== generatedOtp) {
+      const isEmail = verifiedTarget.includes('@');
+      const ok = isEmail
+        ? (typeof window.verifyRealGmailOtp === 'function' && window.verifyRealGmailOtp(entered))
+        : (waOtp && entered === waOtp);
+
+      if (!ok) {
         otpVerified = false;
-        statusEl.style.color = '#dc2626';
-        statusEl.textContent = '✕ Galat OTP! Pehle Send OTP dabayein aur sahi 6-digit code daalein.';
+        statusEl.style.color = '#DC2626';
+        statusEl.textContent = '✕ Invalid or Expired 6-Digit OTP!';
         return;
       }
       otpVerified = true;
-      statusEl.style.color = '#16a34a';
-      statusEl.textContent = '✓ 6-Digit OTP Verified! Ab neeche button dabakar save/login karein.';
+      statusEl.style.color = '#16A34A';
+      statusEl.textContent = '✓ 6-Digit OTP Verified Successfully!';
     };
 
     editForm.addEventListener('submit', async function(e) {
@@ -3844,7 +3581,7 @@ setTimeout(() => {
       e.stopImmediatePropagation();
 
       if (!otpVerified) {
-        alert('Pehle "Send OTP" dabakar apna 6-digit OTP Verify karein!');
+        alert('Please click "Send OTP" and verify your 6-digit OTP first!');
         return;
       }
 
@@ -3855,11 +3592,13 @@ setTimeout(() => {
           const snap = await firebase.database().ref('zexaq_accounts/' + lookupKey).once('value');
           const acc = snap.val();
           if (!acc) {
-            alert('Is Number/Gmail se koi account nahi bana hai! Pehle "Create Account" tab se account banayein.');
+            alert('No account found for this Phone/Gmail! Please create an account first.');
             return;
           }
-          switchUserAccountData(acc);
-          resetOtpState();
+          localStorage.setItem('vexa_user_profile', JSON.stringify(acc));
+          if (typeof loadUserProfile === 'function') loadUserProfile();
+          if (typeof renderOrders === 'function') renderOrders();
+          resetOtp();
           if (typeof closeEditProfileModal === 'function') closeEditProfileModal();
           alert('Welcome back, ' + (acc.name || 'Member') + '!');
         }
@@ -3874,11 +3613,10 @@ setTimeout(() => {
       const addrVal = (document.getElementById('prof-input-address')?.value || '').trim();
 
       if (!nameVal || (clean10.length !== 10 && !emailVal)) {
-        alert('Apna Full Name aur Mobile Number ya Gmail zaroor bharein!');
+        alert('Please enter your Full Name and verified Mobile Number or Gmail!');
         return;
       }
 
-      const curCart = JSON.parse(localStorage.getItem('vexa_cart') || '[]');
       const profObj = {
         name: nameVal,
         dialCode: dialCode,
@@ -3887,7 +3625,6 @@ setTimeout(() => {
         email: emailVal,
         address: addrVal,
         photo: typeof selectedProfilePhotoData !== 'undefined' ? (selectedProfilePhotoData || '') : '',
-        savedCart: curCart,
         verifiedAt: Date.now()
       };
 
@@ -3896,10 +3633,17 @@ setTimeout(() => {
         if (emailVal) await firebase.database().ref('zexaq_accounts/email_' + emailVal.replace(/[^a-z0-9]/g, '_')).set(profObj);
       }
 
-      switchUserAccountData(profObj);
-      resetOtpState();
+      localStorage.setItem('vexa_user_profile', JSON.stringify(profObj));
+      if (typeof loadUserProfile === 'function') loadUserProfile();
+      if (typeof renderOrders === 'function') renderOrders();
+      resetOtp();
       if (typeof closeEditProfileModal === 'function') closeEditProfileModal();
-      alert('Account Verified & Created Successfully!');
+      alert('Account Verified & Created!');
     }, true);
   }
+
+  setTimeout(() => {
+    if (typeof window.loadProducts === 'function') window.loadProducts(true);
+    if (typeof window.renderCart === 'function') window.renderCart();
+  }, 400);
 })();
