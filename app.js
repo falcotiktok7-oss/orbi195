@@ -3669,9 +3669,15 @@ function openOfficialAppStore() {
       if (!row || row.querySelector('.zx-live-track-btn')) return;
       const card = row.closest('div[style*="border-radius"]') || row.parentElement;
       const cardTxt = card ? card.textContent : '';
-      const matched = orders.find(o => o && o.id && cardTxt.includes(o.id)) || orders[0];
-      const awb = (matched && matched.trackingId) ? matched.trackingId : ('ZEXAQ-TRK-' + String(matched.id || '').replace(/\D/g, ''));
-      const url = getCourierTrackingUrl(matched && matched.courier, awb);
+      const matched = orders.find(o => o && o.id && cardTxt.includes(o.id));
+      if (!matched) return;
+
+      // Hide Track Live on Delivered or Cancelled orders
+      const st = String(matched.status || '').toLowerCase();
+      if (st.includes('deliver') || st.includes('cancel')) return;
+
+      const awb = matched.trackingId ? matched.trackingId : ('ZEXAQ-TRK-' + String(matched.id || '').replace(/\D/g, ''));
+      const url = getCourierTrackingUrl(matched.courier, awb);
       if (!url) return;
 
       const btn = document.createElement('a');
@@ -3679,8 +3685,8 @@ function openOfficialAppStore() {
       btn.href = url;
       btn.target = '_blank';
       btn.rel = 'noopener';
-      btn.textContent = 'Track Live ↗';
-      btn.style.cssText = 'display:inline-flex;align-items:center;gap:4px;padding:7px 13px;border-radius:999px;background:#3E140F;color:#FDE047;font-size:11.5px;font-weight:800;text-decoration:none;margin-right:6px;';
+      btn.innerHTML = '<span>📍</span><span>Track Live ↗</span>';
+      btn.style.cssText = 'display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:999px;background:linear-gradient(135deg,#FFFDF9,#F8EFE4);color:#3E140F;border:1px solid rgba(180,130,60,0.45);box-shadow:0 2px 6px rgba(62,20,15,0.08);font-size:11.5px;font-weight:800;text-decoration:none;margin-right:6px;';
       row.insertBefore(btn, helpBtn);
     });
   }
