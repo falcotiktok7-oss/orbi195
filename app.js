@@ -3653,24 +3653,50 @@ function openOfficialAppStore() {
   document.addEventListener('click', function(e) {
     const btn = e.target.closest('button');
     if (btn && (btn.textContent || '').includes('Use Current Location') && navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(pos => {
-        window.__zexaqCapturedGps = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      navigator.geolocation.getCurrentPosition(async pos => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        window.__zexaqCapturedGps = { lat, lng };
         localStorage.setItem('zexaq_last_exact_gps', JSON.stringify(window.__zexaqCapturedGps));
-        setTimeout(() => {
+
+        let foundArea = '';
+        // 1. Try Photon (Komoot High-Detail Locality/Street Engine)
+        try {
+          const pRes = await fetch('https://photon.' + 'komoot.' + 'io/reverse?lat=' + lat + '&lon=' + lng);
+          const pData = await pRes.json();
+          const props = (pData && pData.features && pData.features[0] && pData.features[0].properties) || {};
+          foundArea = props.district || props.suburb || props.locality || props.street || props.name || '';
+        } catch (err) {}
+
+        // 2. Fallback to OpenStreetMap Zoom-18 Exact Suburb/Neighbourhood/Road
+        if (!foundArea || foundArea.toLowerCase() === 'mauranipur') {
+          try {
+            const nRes = await fetch('https://nominatim.' + 'openstreetmap.' + 'org/reverse?format=json&zoom=18&addressdetails=1&lat=' + lat + '&lon=' + lng);
+            const nData = await nRes.json();
+            const a = (nData && nData.address) || {};
+            foundArea = a.neighbourhood || a.suburb || a.quarter || a.residential || a.hamlet || a.road || a.village || '';
+          } catch (err) {}
+        }
+
+        const applyArea = () => {
           const areaEl = document.querySelector('input[placeholder*="Area / Mohalla"]');
           const cityEl = document.querySelector('input[placeholder*="City"]');
           const houseEl = document.querySelector('input[placeholder*="House No."]');
-          if (areaEl && cityEl && areaEl.value.trim().toLowerCase() === cityEl.value.trim().toLowerCase()) {
-            areaEl.value = '';
+          const cityTxt = (cityEl ? cityEl.value : '').trim().toLowerCase();
+          if (areaEl && foundArea && foundArea.trim().toLowerCase() !== cityTxt) {
+            areaEl.value = foundArea.trim();
           }
           if (houseEl && !houseEl.value.trim()) {
             houseEl.style.borderColor = '#D97706';
             houseEl.focus();
           }
-        }, 900);
+        };
+        applyArea();
+        setTimeout(applyArea, 1000);
       }, () => {}, { enableHighAccuracy: true, timeout: 8000 });
     }
   }, true);
+
 
 
   const origSetItem = localStorage.setItem.bind(localStorage);
