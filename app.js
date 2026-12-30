@@ -3660,12 +3660,18 @@ function openOfficialAppStore() {
           const areaEl = document.querySelector('input[placeholder*="Area / Mohalla"]');
           const cityEl = document.querySelector('input[placeholder*="City"]');
           const houseEl = document.querySelector('input[placeholder*="House No."]');
-          if (areaEl && !areaEl.value.trim() && cityEl && cityEl.value.trim()) areaEl.value = cityEl.value.trim();
-          if (houseEl && !houseEl.value.trim()) { houseEl.style.borderColor = '#D97706'; houseEl.focus(); }
+          if (areaEl && cityEl && areaEl.value.trim().toLowerCase() === cityEl.value.trim().toLowerCase()) {
+            areaEl.value = '';
+          }
+          if (houseEl && !houseEl.value.trim()) {
+            houseEl.style.borderColor = '#D97706';
+            houseEl.focus();
+          }
         }, 900);
       }, () => {}, { enableHighAccuracy: true, timeout: 8000 });
     }
   }, true);
+
 
   const origSetItem = localStorage.setItem.bind(localStorage);
   localStorage.setItem = function(key, val) {
