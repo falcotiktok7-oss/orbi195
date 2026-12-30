@@ -3647,7 +3647,35 @@ function openOfficialAppStore() {
     if (typeof window.renderCart === 'function') window.renderCart();
   }, 400);
 
-  // 6. IN-APP AMAZON-STYLE LIVE DELIVERY BOY MAP & REAL-TIME GPS RADAR (Zero External Redirect)
+    // 6. EXACT GPS CUSTOMER HOME PIN + "OUT FOR DELIVERY" ONLY LIVE RIDER RADAR
+  window.__zexaqCapturedGps = null;
+
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('button');
+    if (btn && (btn.textContent || '').includes('Use Current Location') && navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(pos => {
+        window.__zexaqCapturedGps = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        localStorage.setItem('zexaq_last_exact_gps', JSON.stringify(window.__zexaqCapturedGps));
+      }, () => {}, { enableHighAccuracy: true, timeout: 8000 });
+    }
+  }, true);
+
+  const origSetItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function(key, val) {
+    if (key === 'vexa_orders') {
+      try {
+        const arr = JSON.parse(val || '[]');
+        const gps = window.__zexaqCapturedGps || JSON.parse(localStorage.getItem('zexaq_last_exact_gps') || 'null');
+        if (Array.isArray(arr) && arr[0] && gps && gps.lat && !arr[0].homeLat) {
+          arr[0].homeLat = gps.lat;
+          arr[0].homeLng = gps.lng;
+          val = JSON.stringify(arr);
+        }
+      } catch (e) {}
+    }
+    return origSetItem(key, val);
+  };
+
   let liveMapTimer = null;
   let liveGpsRef = null;
 
@@ -3661,7 +3689,7 @@ function openOfficialAppStore() {
   window.openZexaqLiveMap = function(orderId) {
     window.closeZexaqLiveMap();
     const orders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
-    const order = orders.find(o => o && o.id === orderId) || { id: orderId, status: 'Shipped', address: 'Destination Address' };
+    const order = orders.find(o => o && o.id === orderId) || { id: orderId, status: 'Out for Delivery', address: 'Destination Address' };
 
     const modal = document.createElement('div');
     modal.id = 'zx-live-map-modal';
@@ -3669,65 +3697,66 @@ function openOfficialAppStore() {
     modal.innerHTML =
       '<div style="width:100%;max-width:480px;background:#FAF6F2;border-radius:26px 26px 0 0;overflow:hidden;box-shadow:0 -10px 40px rgba(0,0,0,0.25);">' +
         '<div style="padding:14px 18px;background:#fff;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(92,29,22,0.1);">' +
-          '<div><div style="font-size:14px;font-weight:900;color:#3E140F;">🛵 Live Delivery Radar • #' + order.id + '</div>' +
-          '<div id="zx-map-eta" style="font-size:11.5px;font-weight:700;color:#059669;">Arriving Today • Live Satellite Sync</div></div>' +
+          '<div><div style="font-size:14px;font-weight:900;color:#3E140F;">🛵 Out for Delivery • #' + order.id + '</div>' +
+          '<div id="zx-map-eta" style="font-size:11.5px;font-weight:700;color:#059669;">Arriving Today • Exact GPS Pin Locked</div></div>' +
           '<button type="button" onclick="closeZexaqLiveMap()" style="width:32px;height:32px;border-radius:50%;border:none;background:#FAF6F2;font-weight:900;font-size:15px;color:#3E140F;cursor:pointer;">✕</button>' +
         '</div>' +
-        '<div id="zx-leaflet-box" style="width:100%;height:290px;background:#E5E7EB;position:relative;"></div>' +
+        '<div id="zx-leaflet-box" style="width:100%;height:300px;background:#111827;position:relative;"></div>' +
         '<div style="padding:16px 18px;background:#fff;">' +
           '<div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#FAF6F2;border:1px solid rgba(92,29,22,0.1);margin-bottom:10px;">' +
             '<div style="width:44px;height:44px;border-radius:50%;background:#3E140F;color:#FDE047;display:flex;align-items:center;justify-content:center;font-size:20px;">🛵</div>' +
             '<div style="flex:1;min-width:0;">' +
               '<div id="zx-rider-name" style="font-size:13px;font-weight:900;color:#0D0E12;">ZEXAQ Express Partner</div>' +
-              '<div id="zx-rider-sub" style="font-size:11px;color:#686B78;">En route to: ' + (order.address || 'Your Location') + '</div>' +
+              '<div id="zx-rider-sub" style="font-size:11px;color:#686B78;">Delivering to: ' + (order.address || 'Your Exact GPS Location') + '</div>' +
             '</div>' +
             '<a id="zx-rider-call" href="tel:+919277094586" style="padding:8px 13px;border-radius:999px;background:#16A34A;color:#fff;font-size:11.5px;font-weight:800;text-decoration:none;">📞 Call</a>' +
           '</div>' +
-          '<div style="font-size:11px;color:#686B78;text-align:center;">Status: <b style="color:#3E140F;">' + (order.status || 'In Transit').toUpperCase() + '</b> • AWB: <b>' + (order.trackingId || ('ZEXAQ-TRK-' + String(order.id).replace(/\D/g, ''))) + '</b></div>' +
+          '<div style="font-size:11px;color:#686B78;text-align:center;">Status: <b style="color:#059669;">OUT FOR DELIVERY</b> • AWB: <b>' + (order.trackingId || ('ZEXAQ-TRK-' + String(order.id).replace(/\D/g, ''))) + '</b></div>' +
         '</div>' +
       '</div>';
     document.body.appendChild(modal);
 
-    // Load Leaflet Map Dynamically Inside ZEXAQ
     const bootMap = async () => {
       const L = window.L;
       if (!L) return;
 
-      // 1. Geocode Customer Address to Exact Street Coordinates
-      let homeLat = 25.2458, homeLng = 79.1337;
-      try {
-        const cleanAddr = String(order.address || '').replace(/Dist\./gi, '').trim();
-        if (cleanAddr) {
+      let homeLat = Number(order.homeLat) || 0;
+      let homeLng = Number(order.homeLng) || 0;
+      if (!homeLat || !homeLng) {
+        const savedGps = window.__zexaqCapturedGps || JSON.parse(localStorage.getItem('zexaq_last_exact_gps') || 'null');
+        if (savedGps && savedGps.lat) {
+          homeLat = Number(savedGps.lat);
+          homeLng = Number(savedGps.lng);
+        }
+      }
+      if (!homeLat || !homeLng) {
+        try {
+          const cleanAddr = String(order.address || '').replace(/Dist\./gi, '').trim();
           const gRes = await fetch('https://nominatim.' + 'openstreetmap.' + 'org/search?format=json&limit=1&q=' + encodeURIComponent(cleanAddr));
           const gData = await gRes.json();
           if (gData && gData[0]) {
             homeLat = parseFloat(gData[0].lat);
             homeLng = parseFloat(gData[0].lon);
           }
-        }
-      } catch (e) {}
+        } catch (e) {}
+      }
+      if (!homeLat || !homeLng) { homeLat = 25.2458; homeLng = 79.1337; }
 
-      let riderLat = homeLat - 0.006, riderLng = homeLng - 0.006;
+      let riderLat = homeLat - 0.0055, riderLng = homeLng - 0.0055;
       const map = L.map('zx-leaflet-box', { zoomControl: false, preferCanvas: true }).setView([riderLat, riderLng], 17);
 
-      // Ultra-Sharp Retina HD Satellite Layer with Vivid Contrast & Clarity Filter
       const satLayer = L.tileLayer('https://mt1.' + 'google.' + 'com/vt/lyrs=y&x={x}&y={y}&z={z}', {
-        maxZoom: 21,
-        detectRetina: true,
-        className: 'zx-hd-sat-tiles',
-        attribution: '© ZEXAQ 4K Satellite'
+        maxZoom: 21, detectRetina: true, className: 'zx-hd-sat-tiles', attribution: '© ZEXAQ 4K Satellite'
       }).addTo(map);
 
       const streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        detectRetina: true,
-        attribution: '© ZEXAQ Street'
+        maxZoom: 19, detectRetina: true, attribution: '© ZEXAQ Street'
       });
 
       const toggleBtn = document.createElement('button');
       toggleBtn.type = 'button';
       toggleBtn.textContent = '🗺️ Street Map';
-      toggleBtn.style.cssText = 'position:absolute;top:10px;right:10px;z-index:1000;padding:6px 12px;border-radius:999px;border:1px solid rgba(253,224,71,0.5);background:rgba(13,14,18,0.85);color:#FDE047;font-size:11px;font-weight:800;backdrop-filter:blur(6px);box-shadow:0 3px 10px rgba(0,0,0,0.35);cursor:pointer;';
+      toggleBtn.style.cssText = 'position:absolute;top:10px;right:10px;z-index:1000;padding:6px 12px;border-radius:999px;border:1px solid rgba(253,224,71,0.5);background:rgba(13,14,18,0.85);color:#FDE047;font-size:11px;font-weight:800;backdrop-filter:blur(6px);cursor:pointer;';
       let isSat = true;
       toggleBtn.onclick = () => {
         isSat = !isSat;
@@ -3736,7 +3765,6 @@ function openOfficialAppStore() {
       };
       document.getElementById('zx-leaflet-box').appendChild(toggleBtn);
 
-      // 2. Fetch Real Turn-by-Turn Road Coordinates
       let roadCoords = [[riderLat, riderLng], [homeLat, homeLng]];
       try {
         const rRes = await fetch('https://router.' + 'project-osrm.' + 'org/route/v1/driving/' + riderLng + ',' + riderLat + ';' + homeLng + ',' + homeLat + '?overview=full&geometries=geojson');
@@ -3745,6 +3773,7 @@ function openOfficialAppStore() {
           roadCoords = rData.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
         }
       } catch (e) {}
+      roadCoords.push([homeLat, homeLng]);
 
       if (!document.getElementById('zx-sat-bike-css')) {
         const st = document.createElement('style');
@@ -3758,7 +3787,6 @@ function openOfficialAppStore() {
         document.head.appendChild(st);
       }
 
-      // High-Contrast Glowing Route Line
       L.polyline(roadCoords, { color: '#000000', weight: 8, opacity: 0.55, lineCap: 'round' }).addTo(map);
       const activeRoad = L.polyline(roadCoords, { color: '#FDE047', weight: 4.5, opacity: 0.98, lineCap: 'round' }).addTo(map);
       map.setView(roadCoords[0], 17);
@@ -3809,7 +3837,6 @@ function openOfficialAppStore() {
         if (bikeEl) bikeEl.style.transform = 'rotate(' + Math.round(currentAngle) + 'deg)';
       }
 
-      // Real GPS Listener from delivery.html
       let realGpsActive = false;
       let lastGpsPt = null;
       if (typeof firebase !== 'undefined' && firebase.database) {
@@ -3833,7 +3860,6 @@ function openOfficialAppStore() {
         });
       }
 
-      // Smooth Aerial Bike Movement + Camera Auto-Follow (Bike NEVER leaves the map!)
       let stepIdx = 0;
       const totalSteps = Math.max(1, roadCoords.length - 1);
       liveMapTimer = setInterval(() => {
@@ -3845,7 +3871,6 @@ function openOfficialAppStore() {
         riderMarker.setLatLng(next);
         activeRoad.setLatLngs(roadCoords.slice(stepIdx));
 
-        // Keep Camera Locked on Rider (and fit both Rider + Home when nearing destination!)
         if (totalSteps - stepIdx <= 5) {
           map.fitBounds(L.latLngBounds([next, [homeLat, homeLng]]), { padding: [45, 45], maxZoom: 18, animate: true });
         } else {
@@ -3856,11 +3881,14 @@ function openOfficialAppStore() {
         const mins = Math.max(1, Math.round(remPct * 10));
         const km = Math.max(0.1, (remPct * 1.8)).toFixed(1);
         const etaEl = document.getElementById('zx-map-eta');
-        if (etaEl) etaEl.textContent = '🛵 ' + km + ' km away • Arriving in ' + mins + ' mins';
+        if (etaEl) {
+          etaEl.textContent = stepIdx >= totalSteps
+            ? '🏠 Rider has arrived at your doorstep!'
+            : ('🛵 ' + km + ' km away • Arriving in ' + mins + ' mins');
+        }
       }, 1200);
     };
-    
-    
+
     if (window.L) {
       bootMap();
     } else {
@@ -3875,6 +3903,7 @@ function openOfficialAppStore() {
     }
   };
 
+  // Show "📍 Track Live" ONLY when status is "Out for Delivery"
   const origRenderOrdersForTrack = typeof window.renderOrders === 'function' ? window.renderOrders : null;
   function attachInstantTrackButtons() {
     const orders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
@@ -3887,8 +3916,9 @@ function openOfficialAppStore() {
       const cardTxt = card ? card.textContent : '';
       const matched = orders.find(o => o && o.id && cardTxt.includes(o.id));
       if (!matched) return;
+
       const st = String(matched.status || '').toLowerCase();
-      if (st.includes('deliver') || st.includes('cancel')) return;
+      if (!st.includes('out for delivery')) return;
 
       const btn = document.createElement('button');
       btn.type = 'button';
