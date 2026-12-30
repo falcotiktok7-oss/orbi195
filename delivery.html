@@ -14,14 +14,14 @@
       color: #1A110E;
       min-height: 100dvh;
     }
-    @keyframes zxEarthRotateRL {
-      0% { stroke-dashoffset: 0; }
-      100% { stroke-dashoffset: -48; }
+    @keyframes zxEarthSpinRL {
+      0% { transform: translateX(0px); }
+      100% { transform: translateX(-10px); }
     }
-    .zx-globe-meridian {
-      stroke-dasharray: 8 4;
-      animation: zxEarthRotateRL 2.8s linear infinite;
+    .zx-earth-track {
+      animation: zxEarthSpinRL 1.6s linear infinite;
     }
+
     .app-shell { max-width: 480px; margin: 0 auto; }
     .auth-wrap { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 14px; }
     .glass-card {
