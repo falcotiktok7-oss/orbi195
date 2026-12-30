@@ -3,45 +3,116 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZEXAQ Delivery Partner — Live GPS</title>
+  <title>ZEXAQ Delivery Partner App</title>
   <style>
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:#FAF6F2; color:#0D0E12; padding:20px; }
-    .card { max-width:440px; margin:20px auto; background:#fff; border-radius:22px; padding:22px; box-shadow:0 10px 30px rgba(62,20,15,0.08); border:1px solid rgba(92,29,22,0.12); }
-    h1 { margin:0 0 6px; font-size:20px; color:#3E140F; }
-    p { margin:0 0 16px; font-size:12.5px; color:#686B78; }
-    input { width:100%; box-sizing:border-box; height:46px; padding:0 14px; border-radius:12px; border:1px solid rgba(92,29,22,0.2); font-size:14px; margin-bottom:10px; background:#FAF6F2; }
-    button { width:100%; height:48px; border:none; border-radius:14px; background:#3E140F; color:#FDE047; font-weight:800; font-size:14px; cursor:pointer; }
-    .stop { background:#DC2626; color:#fff; margin-top:8px; display:none; }
-    .status { margin-top:14px; padding:12px; border-radius:12px; background:#ECFDF5; color:#065F46; font-size:12px; font-weight:700; display:none; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:#FAF6F2; color:#0D0E12; padding:16px; }
+    .wrap { max-width:460px; margin:0 auto; }
+    .hdr { background:#3E140F; color:#FDE047; padding:18px; border-radius:22px; margin-bottom:14px; box-shadow:0 8px 24px rgba(62,20,15,0.2); }
+    .hdr h1 { margin:0 0 4px; font-size:19px; }
+    .hdr p { margin:0; font-size:12px; color:#FDE68A; opacity:0.9; }
+    .card { background:#fff; border-radius:20px; padding:16px; margin-bottom:12px; border:1px solid rgba(92,29,22,0.12); box-shadow:0 6px 20px rgba(62,20,15,0.06); }
+    input, select { width:100%; box-sizing:border-box; height:44px; padding:0 13px; border-radius:12px; border:1px solid rgba(92,29,22,0.2); font-size:13.5px; margin-bottom:9px; background:#FAF6F2; }
+    .btn-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+    .btn { height:44px; border:none; border-radius:12px; font-weight:800; font-size:12.5px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; text-decoration:none; }
+    .btn-nav { background:#2563EB; color:#fff; }
+    .btn-call { background:#16A34A; color:#fff; }
+    .btn-gps { background:#3E140F; color:#FDE047; width:100%; margin-top:6px; }
+    .btn-stop { background:#DC2626; color:#fff; width:100%; margin-top:6px; display:none; }
+    .badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:10.5px; font-weight:800; background:#FEF3C7; color:#92400E; }
+    .status-box { margin-top:10px; padding:10px; border-radius:12px; background:#ECFDF5; color:#065F46; font-size:11.5px; font-weight:700; display:none; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>🛵 ZEXAQ Delivery Partner</h1>
-    <p>Share real-time GPS location directly to the customer's ZEXAQ Live Map.</p>
-    <input id="d-order-id" type="text" placeholder="Enter Order ID (e.g. ORD-501711)" />
-    <input id="d-rider-name" type="text" placeholder="Rider Name (e.g. Rahul Verma)" />
-    <input id="d-rider-phone" type="tel" placeholder="Rider Mobile Number" />
-    <button id="start-gps-btn" onclick="startLiveDelivery()">▶ Start Live GPS Tracking</button>
-    <button id="stop-gps-btn" class="stop" onclick="stopLiveDelivery()">■ Complete / Stop Tracking</button>
-    <div id="gps-status" class="status"></div>
+  <div class="wrap">
+    <div class="hdr">
+      <h1>🛵 ZEXAQ Delivery Rider App</h1>
+      <p>Live GPS Tracking • Turn-by-Turn Google Maps • 1-Tap Customer Call</p>
+    </div>
+
+    <div class="card">
+      <div style="font-size:13px;font-weight:900;color:#3E140F;margin-bottom:8px;">1. Rider Details & Live GPS Broadcast</div>
+      <input id="d-rider-name" type="text" placeholder="Your Rider Name (e.g. Rahul Verma)" />
+      <input id="d-rider-phone" type="tel" placeholder="Your Mobile Number (+91...)" />
+      <select id="d-order-select" onchange="selectOrderForDelivery()">
+        <option value="">-- Select Active Order from Cloud --</option>
+      </select>
+      <input id="d-order-id" type="text" placeholder="Or Enter Order ID (e.g. ORD-928960)" />
+
+      <div id="cust-info-card" style="display:none;padding:12px;border-radius:14px;background:#FAF6F2;border:1px solid rgba(92,29,22,0.1);margin:8px 0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <b id="c-name" style="font-size:13.5px;color:#0D0E12;">Customer</b>
+          <span id="c-status" class="badge">Out for Delivery</span>
+        </div>
+        <div id="c-addr" style="font-size:12px;color:#4B5563;line-height:1.4;margin-bottom:8px;">Address</div>
+        <div class="btn-row">
+          <a id="c-nav-link" href="#" target="_blank" class="btn btn-nav">🧭 Navigate Map</a>
+          <a id="c-call-link" href="#" class="btn btn-call">📞 Call Customer</a>
+        </div>
+      </div>
+
+      <button id="start-gps-btn" class="btn btn-gps" onclick="startLiveDelivery()">▶ Start Live GPS Tracking</button>
+      <button id="stop-gps-btn" class="btn btn-stop" onclick="stopLiveDelivery()">■ Stop Live Tracking</button>
+      <div id="gps-status" class="status-box"></div>
+    </div>
   </div>
 
   <script src="https://gstatic.com"></script>
   <script src="https://gstatic.com"></script>
   <script src="firebase-otp.js"></script>
   <script>
+    let cloudOrders = [];
     let watchId = null;
+
+    function renderOrderDropdown(list) {
+      cloudOrders = Array.isArray(list) ? list : [];
+      const sel = document.getElementById('d-order-select');
+      const cur = sel.value;
+      sel.innerHTML = '<option value="">-- Select Active Order (' + cloudOrders.length + ') --</option>';
+      cloudOrders.forEach(o => {
+        if (!o || !o.id) return;
+        const opt = document.createElement('option');
+        opt.value = o.id;
+        opt.textContent = '#' + o.id + ' • ' + (o.name || 'Customer') + ' (' + (o.status || 'Placed') + ')';
+        sel.appendChild(opt);
+      });
+      if (cur) sel.value = cur;
+    }
+
+    try { renderOrderDropdown(JSON.parse(localStorage.getItem('vexa_orders') || '[]')); } catch (e) {}
+    if (typeof firebase !== 'undefined' && firebase.database) {
+      firebase.database().ref('vexa_orders').on('value', snap => {
+        const val = snap.val();
+        if (Array.isArray(val)) renderOrderDropdown(val);
+        else if (val && typeof val === 'object') renderOrderDropdown(Object.values(val));
+      });
+    }
+
+    function selectOrderForDelivery() {
+      const id = document.getElementById('d-order-select').value;
+      document.getElementById('d-order-id').value = id;
+      const ord = cloudOrders.find(o => o && o.id === id);
+      const box = document.getElementById('cust-info-card');
+      if (!ord) { box.style.display = 'none'; return; }
+      box.style.display = 'block';
+      document.getElementById('c-name').textContent = ord.name || 'Valued Customer';
+      document.getElementById('c-status').textContent = ord.status || 'Out for Delivery';
+      document.getElementById('c-addr').textContent = '📍 ' + (ord.address || 'Address');
+      const ph = String(ord.phone || '').replace(/\D/g, '');
+      document.getElementById('c-call-link').href = ph ? ('tel:+91' + ph.slice(-10)) : '#';
+      const navDest = (ord.homeLat && ord.homeLng) ? (ord.homeLat + ',' + ord.homeLng) : encodeURIComponent(ord.address || '');
+      document.getElementById('c-nav-link').href = 'https://www.' + 'google.' + 'com/maps/dir/?api=1&destination=' + navDest + '&travelmode=two-wheeler';
+    }
+
     function startLiveDelivery() {
       const ordId = document.getElementById('d-order-id').value.trim().replace(/^#/, '');
       const rider = document.getElementById('d-rider-name').value.trim() || 'ZEXAQ Express Rider';
-      const phone = document.getElementById('d-rider-phone').value.trim() || '+91 90000 00000';
-      if (!ordId) { alert('Please enter Order ID!'); return; }
-      if (!navigator.geolocation) { alert('GPS not supported on this device!'); return; }
+      const phone = document.getElementById('d-rider-phone').value.trim() || '+91 92770 94586';
+      if (!ordId) { alert('Please select or enter Order ID!'); return; }
+      if (!navigator.geolocation) { alert('GPS not supported on this phone!'); return; }
 
       const st = document.getElementById('gps-status');
       st.style.display = 'block';
-      st.textContent = 'Connecting to satellite GPS...';
+      st.textContent = 'Connecting to Satellite GPS...';
       document.getElementById('start-gps-btn').style.display = 'none';
       document.getElementById('stop-gps-btn').style.display = 'block';
 
@@ -56,11 +127,11 @@
         if (typeof firebase !== 'undefined' && firebase.database) {
           firebase.database().ref('zexaq_live_gps/' + ordId).set(payload);
         }
-        st.textContent = '🟢 LIVE GPS ACTIVE for #' + ordId + ' (' + payload.lat.toFixed(5) + ', ' + payload.lng.toFixed(5) + ')';
+        st.textContent = '🟢 LIVE GPS BROADCASTING for #' + ordId + ' (' + payload.lat.toFixed(5) + ', ' + payload.lng.toFixed(5) + ')';
       }, err => {
         st.style.background = '#FEF2F2';
         st.style.color = '#991B1B';
-        st.textContent = 'GPS Permission Denied: ' + err.message;
+        st.textContent = 'Please enable phone Location/GPS: ' + err.message;
       }, { enableHighAccuracy: true, maximumAge: 2000 });
     }
 
@@ -68,9 +139,8 @@
       if (watchId !== null) navigator.geolocation.clearWatch(watchId);
       document.getElementById('start-gps-btn').style.display = 'block';
       document.getElementById('stop-gps-btn').style.display = 'none';
-      document.getElementById('gps-status').textContent = 'Tracking Stopped.';
+      document.getElementById('gps-status').textContent = 'Live GPS Tracking Stopped.';
     }
   </script>
 </body>
 </html>
-
