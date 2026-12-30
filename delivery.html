@@ -126,8 +126,11 @@
             </button>
             <input id="reg-phone" type="tel" placeholder="Mobile Number" style="margin-bottom:0;" />
           </div>
-          <div style="font-size:11px;color:#686B78;margin-bottom:12px;">Creates your permanent lifetime Partner ID linked to your country & number. Choose your payout currency & vehicle inside dashboard.</div>
-          <button type="button" class="btn btn-luxury" onclick="registerGlobalPartner()">Create Lifetime Partner ID →</button>
+          <div id="reg-otp-row" style="display:none;">
+            <input id="reg-otp-inp" type="tel" maxlength="4" placeholder="Enter 4-Digit Registration OTP" style="text-align:center;font-weight:900;letter-spacing:5px;" />
+            <div id="reg-otp-hint" style="font-size:11px;color:#059669;font-weight:800;text-align:center;margin-bottom:8px;"></div>
+          </div>
+          <button type="button" id="reg-action-btn" class="btn btn-luxury" onclick="registerGlobalPartner()">Send Registration OTP →</button>
         </div>
 
         <div id="form-log" style="display:none;">
@@ -513,12 +516,41 @@
       return Number(adminRatesMap[code]) || 0;
     }
 
+    let generatedRegOtp = '';
+
     function registerGlobalPartner() {
       const name = document.getElementById('reg-name').value.trim();
       const digits = document.getElementById('reg-phone').value.replace(/\D/g, '');
-      if (!name || digits.length < 6) { alert('Enter Full Name and valid Mobile Number.'); return; }
+      if (!name) { alert('Please enter your Full Legal Name.'); return; }
+      if (digits.length < 6) { alert('Please enter a valid mobile number.'); return; }
+
       const fullPhone = selectedRegCountry.dial + digits;
       const partnerId = 'ZEX-' + selectedRegCountry.iso + '-' + digits.slice(-4);
+
+      if (!generatedRegOtp) {
+        const sendRegCode = (exists) => {
+          if (exists) {
+            alert('This mobile number is already registered (' + partnerId + '). Please use OTP Login tab.');
+            switchAuthMode('log');
+            return;
+          }
+          generatedRegOtp = String(Math.floor(1000 + Math.random() * 9000));
+          document.getElementById('reg-otp-row').style.display = 'block';
+          document.getElementById('reg-otp-hint').textContent = 'Registration OTP Sent to ' + fullPhone + ': ' + generatedRegOtp;
+          document.getElementById('reg-action-btn').textContent = 'Verify OTP & Create Partner ID →';
+        };
+        if (typeof firebase !== 'undefined' && firebase.database) {
+          firebase.database().ref('zexaq_riders/' + partnerId).once('value').then(s => sendRegCode(Boolean(s.val()))).catch(() => sendRegCode(false));
+        } else sendRegCode(false);
+        return;
+      }
+
+      if (document.getElementById('reg-otp-inp').value.trim() !== generatedRegOtp) {
+        alert('Invalid 4-Digit Registration OTP. Please try again.');
+        return;
+      }
+
+      generatedRegOtp = '';
       riderProfile = {
         partnerId, name, phone: fullPhone, countryIso: selectedRegCountry.iso,
         countryName: selectedRegCountry.name, vehicle: 'Two-Wheeler Bike',
@@ -540,14 +572,24 @@
       const partnerId = 'ZEX-' + selectedLogCountry.iso + '-' + digits.slice(-4);
 
       if (!generatedLoginOtp) {
-        generatedLoginOtp = String(Math.floor(1000 + Math.random() * 9000));
-        document.getElementById('otp-verify-row').style.display = 'block';
-        document.getElementById('otp-hint-box').textContent = 'Login OTP Sent to ' + fullPhone + ': ' + generatedLoginOtp;
-        document.getElementById('log-action-btn').textContent = 'Verify OTP & Sign In →';
+        const sendLogCode = (existing) => {
+          if (!existing) {
+            alert('No Partner Account found for ' + fullPhone + '. Please register first.');
+            switchAuthMode('reg');
+            return;
+          }
+          generatedLoginOtp = String(Math.floor(1000 + Math.random() * 9000));
+          document.getElementById('otp-verify-row').style.display = 'block';
+          document.getElementById('otp-hint-box').textContent = 'Login OTP Sent to ' + fullPhone + ': ' + generatedLoginOtp;
+          document.getElementById('log-action-btn').textContent = 'Verify OTP & Sign In →';
+        };
+        if (typeof firebase !== 'undefined' && firebase.database) {
+          firebase.database().ref('zexaq_riders/' + partnerId).once('value').then(s => sendLogCode(s.val())).catch(() => sendLogCode(null));
+        } else sendLogCode({ partnerId, name, phone: fullPhone });
         return;
       }
 
-      if (document.getElementById('log-otp-inp').value.trim() !== generatedLoginOtp) { alert('Invalid 4-Digit OTP.'); return; }
+      if (document.getElementById('log-otp-inp').value.trim() !== generatedLoginOtp) { alert('Invalid 4-Digit Login OTP.'); return; }
       const finishLogin = (existing) => {
         riderProfile = existing || {
           partnerId, name, phone: fullPhone, countryIso: selectedLogCountry.iso,
@@ -563,6 +605,7 @@
         firebase.database().ref('zexaq_riders/' + partnerId).once('value').then(s => finishLogin(s.val())).catch(() => finishLogin(null));
       } else finishLogin(null);
     }
+
 
     function savePartnerSettings() {
       if (!riderProfile) return;
