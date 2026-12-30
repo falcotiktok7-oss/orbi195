@@ -3660,7 +3660,8 @@ function openOfficialAppStore() {
     return 'https://www.' + 'google.' + 'com/search?q=' + encodeURIComponent((courier || 'courier') + ' tracking ' + awb);
   }
 
-  function injectLiveTrackButtons() {
+  const origRenderOrdersForTrack = typeof window.renderOrders === 'function' ? window.renderOrders : null;
+  function attachInstantTrackButtons() {
     const orders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
     if (!orders.length) return;
     document.querySelectorAll('button').forEach(helpBtn => {
@@ -3671,8 +3672,6 @@ function openOfficialAppStore() {
       const cardTxt = card ? card.textContent : '';
       const matched = orders.find(o => o && o.id && cardTxt.includes(o.id));
       if (!matched) return;
-
-      // Hide Track Live on Delivered or Cancelled orders
       const st = String(matched.status || '').toLowerCase();
       if (st.includes('deliver') || st.includes('cancel')) return;
 
@@ -3690,5 +3689,9 @@ function openOfficialAppStore() {
       row.insertBefore(btn, helpBtn);
     });
   }
-  setInterval(injectLiveTrackButtons, 1200);
-})();
+
+  window.renderOrders = function() {
+    if (origRenderOrdersForTrack) origRenderOrdersForTrack();
+    attachInstantTrackButtons();
+  };
+  attachInstantTrackButtons();
