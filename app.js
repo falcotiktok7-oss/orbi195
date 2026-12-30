@@ -3707,17 +3707,20 @@ function openOfficialAppStore() {
         }
       } catch (e) {}
 
-      let riderLat = homeLat - 0.007, riderLng = homeLng - 0.007;
-      const map = L.map('zx-leaflet-box', { zoomControl: false }).setView([(homeLat + riderLat) / 2, (homeLng + riderLng) / 2], 16);
+      let riderLat = homeLat - 0.006, riderLng = homeLng - 0.006;
+      const map = L.map('zx-leaflet-box', { zoomControl: false, preferCanvas: true }).setView([riderLat, riderLng], 17);
 
-      // Ultra-Sharp 4K Satellite + Road Names Layer (Crystal clear roofs, trees & streets in India)
+      // Ultra-Sharp Retina HD Satellite Layer with Vivid Contrast & Clarity Filter
       const satLayer = L.tileLayer('https://mt1.' + 'google.' + 'com/vt/lyrs=y&x={x}&y={y}&z={z}', {
-        maxZoom: 20,
-        attribution: '© ZEXAQ HD Satellite'
+        maxZoom: 21,
+        detectRetina: true,
+        className: 'zx-hd-sat-tiles',
+        attribution: '© ZEXAQ 4K Satellite'
       }).addTo(map);
 
       const streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
+        detectRetina: true,
         attribution: '© ZEXAQ Street'
       });
 
@@ -3747,6 +3750,7 @@ function openOfficialAppStore() {
         const st = document.createElement('style');
         st.id = 'zx-sat-bike-css';
         st.textContent = `
+          .zx-hd-sat-tiles { filter: contrast(1.18) saturate(1.24) brightness(1.03); }
           .leaflet-marker-icon.zx-sat-bike-marker { transition: transform 1.15s linear !important; }
           @keyframes zxSatHomeWave { 0% { transform: scale(0.8); opacity: 0.95; } 100% { transform: scale(2.3); opacity: 0; } }
           .zx-sat-ring { position:absolute; inset:-7px; border-radius:50%; border:3px solid #FDE047; animation: zxSatHomeWave 1.5s ease-out infinite; }
@@ -3755,9 +3759,9 @@ function openOfficialAppStore() {
       }
 
       // High-Contrast Glowing Route Line
-      L.polyline(roadCoords, { color: '#000000', weight: 8, opacity: 0.5, lineCap: 'round' }).addTo(map);
-      const activeRoad = L.polyline(roadCoords, { color: '#FDE047', weight: 4.5, opacity: 0.95, lineCap: 'round' }).addTo(map);
-      map.fitBounds(activeRoad.getBounds(), { padding: [36, 36], maxZoom: 17 });
+      L.polyline(roadCoords, { color: '#000000', weight: 8, opacity: 0.55, lineCap: 'round' }).addTo(map);
+      const activeRoad = L.polyline(roadCoords, { color: '#FDE047', weight: 4.5, opacity: 0.98, lineCap: 'round' }).addTo(map);
+      map.setView(roadCoords[0], 17);
 
       const homeIcon = L.divIcon({
         html: '<div style="position:relative;width:36px;height:36px;border-radius:50%;background:#16A34A;border:3px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;box-shadow:0 4px 16px rgba(0,0,0,0.6);"><div class="zx-sat-ring"></div>🏠</div>',
@@ -3792,7 +3796,6 @@ function openOfficialAppStore() {
         return ((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360;
       }
 
-      // Shortest-Angle Turn (Prevents 360-degree spinning on small road turns!)
       let currentAngle = roadCoords.length > 1 ? calcBearing(roadCoords[0], roadCoords[1]) : 0;
       setTimeout(() => {
         const b0 = document.getElementById('zx-aerial-bike');
@@ -3822,7 +3825,7 @@ function openOfficialAppStore() {
             lastGpsPt = newPt;
             riderMarker.setLatLng(newPt);
             activeRoad.setLatLngs([newPt, [homeLat, homeLng]]);
-            map.panTo(newPt);
+            map.panTo(newPt, { animate: true, duration: 1.0 });
             if (d.riderName) document.getElementById('zx-rider-name').textContent = d.riderName + ' (Live GPS)';
             if (d.riderPhone) document.getElementById('zx-rider-call').href = 'tel:' + d.riderPhone;
             document.getElementById('zx-map-eta').textContent = '🟢 Live Satellite GPS Connected';
@@ -3830,7 +3833,7 @@ function openOfficialAppStore() {
         });
       }
 
-      // Smooth Aerial Bike Movement + Natural Corner Turning
+      // Smooth Aerial Bike Movement + Camera Auto-Follow (Bike NEVER leaves the map!)
       let stepIdx = 0;
       const totalSteps = Math.max(1, roadCoords.length - 1);
       liveMapTimer = setInterval(() => {
@@ -3841,6 +3844,14 @@ function openOfficialAppStore() {
         smoothTurnTo(calcBearing(prev, next));
         riderMarker.setLatLng(next);
         activeRoad.setLatLngs(roadCoords.slice(stepIdx));
+
+        // Keep Camera Locked on Rider (and fit both Rider + Home when nearing destination!)
+        if (totalSteps - stepIdx <= 5) {
+          map.fitBounds(L.latLngBounds([next, [homeLat, homeLng]]), { padding: [45, 45], maxZoom: 18, animate: true });
+        } else {
+          map.panTo(next, { animate: true, duration: 1.0 });
+        }
+
         const remPct = Math.max(0, 1 - stepIdx / totalSteps);
         const mins = Math.max(1, Math.round(remPct * 10));
         const km = Math.max(0.1, (remPct * 1.8)).toFixed(1);
@@ -3849,7 +3860,7 @@ function openOfficialAppStore() {
       }, 1200);
     };
     
-
+    
     if (window.L) {
       bootMap();
     } else {
