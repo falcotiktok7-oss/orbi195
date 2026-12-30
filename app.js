@@ -3693,7 +3693,7 @@ function openOfficialAppStore() {
       const L = window.L;
       if (!L) return;
 
-      // 1. Geocode Customer Address to Real City/Area Coordinates
+      // 1. Geocode Customer Address to Exact Street Coordinates
       let homeLat = 25.2458, homeLng = 79.1337;
       try {
         const cleanAddr = String(order.address || '').replace(/Dist\./gi, '').trim();
@@ -3707,19 +3707,13 @@ function openOfficialAppStore() {
         }
       } catch (e) {}
 
-      let riderLat = homeLat - 0.008, riderLng = homeLng - 0.008;
-      const map = L.map('zx-leaflet-box', { zoomControl: false }).setView([(homeLat + riderLat) / 2, (homeLng + riderLng) / 2], 17);
+      let riderLat = homeLat - 0.007, riderLng = homeLng - 0.007;
+      const map = L.map('zx-leaflet-box', { zoomControl: false }).setView([(homeLat + riderLat) / 2, (homeLng + riderLng) / 2], 16);
 
-      // DEFAULT: Ultra-HD Real Satellite Earth View (Shows real roofs, houses, trees & roads)
-      const satLayer = L.tileLayer('https://server.arcgisonline.' + 'com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 19,
+      // Ultra-Sharp 4K Satellite + Road Names Layer (Crystal clear roofs, trees & streets in India)
+      const satLayer = L.tileLayer('https://mt1.' + 'google.' + 'com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+        maxZoom: 20,
         attribution: '© ZEXAQ HD Satellite'
-      }).addTo(map);
-
-      // Transparent Road & Landmark Labels on top of Satellite View
-      const labelsLayer = L.tileLayer('https://server.arcgisonline.' + 'com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 19,
-        opacity: 0.75
       }).addTo(map);
 
       const streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -3727,25 +3721,15 @@ function openOfficialAppStore() {
         attribution: '© ZEXAQ Street'
       });
 
-      // Toggle Pill (Satellite HD Default <-> Street Map)
       const toggleBtn = document.createElement('button');
       toggleBtn.type = 'button';
       toggleBtn.textContent = '🗺️ Street Map';
-      toggleBtn.style.cssText = 'position:absolute;top:10px;right:10px;z-index:1000;padding:6px 12px;border-radius:999px;border:1px solid rgba(253,224,71,0.5);background:rgba(13,14,18,0.82);color:#FDE047;font-size:11px;font-weight:800;backdrop-filter:blur(6px);box-shadow:0 3px 10px rgba(0,0,0,0.3);cursor:pointer;';
+      toggleBtn.style.cssText = 'position:absolute;top:10px;right:10px;z-index:1000;padding:6px 12px;border-radius:999px;border:1px solid rgba(253,224,71,0.5);background:rgba(13,14,18,0.85);color:#FDE047;font-size:11px;font-weight:800;backdrop-filter:blur(6px);box-shadow:0 3px 10px rgba(0,0,0,0.35);cursor:pointer;';
       let isSat = true;
       toggleBtn.onclick = () => {
         isSat = !isSat;
-        if (isSat) {
-          map.removeLayer(streetLayer);
-          satLayer.addTo(map);
-          labelsLayer.addTo(map);
-          toggleBtn.textContent = '🗺️ Street Map';
-        } else {
-          map.removeLayer(satLayer);
-          map.removeLayer(labelsLayer);
-          streetLayer.addTo(map);
-          toggleBtn.textContent = '🛰️ HD Satellite';
-        }
+        if (isSat) { map.removeLayer(streetLayer); satLayer.addTo(map); toggleBtn.textContent = '🗺️ Street Map'; }
+        else { map.removeLayer(satLayer); streetLayer.addTo(map); toggleBtn.textContent = '🛰️ HD Satellite'; }
       };
       document.getElementById('zx-leaflet-box').appendChild(toggleBtn);
 
@@ -3759,37 +3743,33 @@ function openOfficialAppStore() {
         }
       } catch (e) {}
 
-      // 3. Smooth Top-Down Bike Transition & Destination Pulse CSS
       if (!document.getElementById('zx-sat-bike-css')) {
         const st = document.createElement('style');
         st.id = 'zx-sat-bike-css';
         st.textContent = `
-          .leaflet-marker-icon.zx-sat-bike-marker { transition: transform 1.1s linear !important; }
+          .leaflet-marker-icon.zx-sat-bike-marker { transition: transform 1.15s linear !important; }
           @keyframes zxSatHomeWave { 0% { transform: scale(0.8); opacity: 0.95; } 100% { transform: scale(2.3); opacity: 0; } }
           .zx-sat-ring { position:absolute; inset:-7px; border-radius:50%; border:3px solid #FDE047; animation: zxSatHomeWave 1.5s ease-out infinite; }
         `;
         document.head.appendChild(st);
       }
 
-      // High-Contrast Glowing Gold Route Line over Satellite Road
-      L.polyline(roadCoords, { color: '#000000', weight: 8, opacity: 0.45, lineCap: 'round' }).addTo(map);
+      // High-Contrast Glowing Route Line
+      L.polyline(roadCoords, { color: '#000000', weight: 8, opacity: 0.5, lineCap: 'round' }).addTo(map);
       const activeRoad = L.polyline(roadCoords, { color: '#FDE047', weight: 4.5, opacity: 0.95, lineCap: 'round' }).addTo(map);
-      map.fitBounds(activeRoad.getBounds(), { padding: [36, 36] });
+      map.fitBounds(activeRoad.getBounds(), { padding: [36, 36], maxZoom: 17 });
 
-      // Glowing Destination Home Marker
       const homeIcon = L.divIcon({
         html: '<div style="position:relative;width:36px;height:36px;border-radius:50%;background:#16A34A;border:3px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;box-shadow:0 4px 16px rgba(0,0,0,0.6);"><div class="zx-sat-ring"></div>🏠</div>',
         className: '', iconSize: [36, 36], iconAnchor: [18, 18]
       });
 
-      // Realistic Top-Down Aerial Delivery Bike SVG (Headlight Cone + Front Wheel + Rider Helmet + Gold ZEXAQ Box + Shadow)
       const topDownBikeHtml =
-        '<div id="zx-aerial-bike" style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;transition:transform 0.45s ease;filter:drop-shadow(3px 5px 5px rgba(0,0,0,0.75));">' +
-          '<svg width="46" height="46" viewBox="0 0 48 48" fill="none" xmlns="http://w3.org">' +
-            '<polygon points="24,1 14,15 34,15" fill="url(#zxHeadlight)" opacity="0.7"/>' +
-            '<defs><linearGradient id="zxHeadlight" x1="24" y1="1" x2="24" y2="15" gradientUnits="userSpaceOnUse"><stop stop-color="#FEF08A" stop-opacity="0.9"/><stop offset="1" stop-color="#FEF08A" stop-opacity="0"/></linearGradient></defs>' +
+        '<div id="zx-aerial-bike" style="width:46px;height:46px;display:flex;align-items:center;justify-content:center;transition:transform 0.45s ease-out;filter:drop-shadow(2px 4px 4px rgba(0,0,0,0.8));">' +
+          '<svg width="44" height="44" viewBox="0 0 48 48" fill="none" xmlns="http://w3.org">' +
+            '<polygon points="24,1 15,15 33,15" fill="#FEF08A" opacity="0.55"/>' +
             '<rect x="22.2" y="7" width="3.6" height="8" rx="1.8" fill="#0F172A"/>' +
-            '<rect x="16" y="15" width="16" height="2.6" rx="1.3" fill="#CBD5E1"/>' +
+            '<rect x="16" y="15" width="16" height="2.6" rx="1.3" fill="#E2E8F0"/>' +
             '<path d="M20 14 H28 L29 26 H19 Z" fill="#DC2626"/>' +
             '<circle cx="24" cy="21" r="4.5" fill="#FDE047" stroke="#0F172A" stroke-width="1.2"/>' +
             '<rect x="19" y="26.5" width="10" height="9" rx="2" fill="#3E140F" stroke="#FDE047" stroke-width="1.3"/>' +
@@ -3799,7 +3779,7 @@ function openOfficialAppStore() {
 
       const bikeIcon = L.divIcon({
         html: topDownBikeHtml,
-        className: 'zx-sat-bike-marker', iconSize: [48, 48], iconAnchor: [24, 24]
+        className: 'zx-sat-bike-marker', iconSize: [46, 46], iconAnchor: [23, 23]
       });
 
       L.marker([homeLat, homeLng], { icon: homeIcon }).addTo(map);
@@ -3812,8 +3792,23 @@ function openOfficialAppStore() {
         return ((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360;
       }
 
+      // Shortest-Angle Turn (Prevents 360-degree spinning on small road turns!)
+      let currentAngle = roadCoords.length > 1 ? calcBearing(roadCoords[0], roadCoords[1]) : 0;
+      setTimeout(() => {
+        const b0 = document.getElementById('zx-aerial-bike');
+        if (b0) b0.style.transform = 'rotate(' + Math.round(currentAngle) + 'deg)';
+      }, 60);
+
+      function smoothTurnTo(targetDeg) {
+        const diff = ((targetDeg - currentAngle + 540) % 360) - 180;
+        currentAngle += diff;
+        const bikeEl = document.getElementById('zx-aerial-bike');
+        if (bikeEl) bikeEl.style.transform = 'rotate(' + Math.round(currentAngle) + 'deg)';
+      }
+
       // Real GPS Listener from delivery.html
       let realGpsActive = false;
+      let lastGpsPt = null;
       if (typeof firebase !== 'undefined' && firebase.database) {
         liveGpsRef = firebase.database().ref('zexaq_live_gps/' + String(order.id).replace(/^#/, ''));
         liveGpsRef.on('value', snap => {
@@ -3821,6 +3816,10 @@ function openOfficialAppStore() {
           if (d && d.lat && d.lng) {
             realGpsActive = true;
             const newPt = [Number(d.lat), Number(d.lng)];
+            if (lastGpsPt && (lastGpsPt[0] !== newPt[0] || lastGpsPt[1] !== newPt[1])) {
+              smoothTurnTo(calcBearing(lastGpsPt, newPt));
+            }
+            lastGpsPt = newPt;
             riderMarker.setLatLng(newPt);
             activeRoad.setLatLngs([newPt, [homeLat, homeLng]]);
             map.panTo(newPt);
@@ -3831,7 +3830,7 @@ function openOfficialAppStore() {
         });
       }
 
-      // Smooth Aerial Bike Movement + Road Turn Rotation + Live ETA
+      // Smooth Aerial Bike Movement + Natural Corner Turning
       let stepIdx = 0;
       const totalSteps = Math.max(1, roadCoords.length - 1);
       liveMapTimer = setInterval(() => {
@@ -3839,8 +3838,7 @@ function openOfficialAppStore() {
         const prev = roadCoords[stepIdx];
         stepIdx++;
         const next = roadCoords[stepIdx];
-        const bikeEl = document.getElementById('zx-aerial-bike');
-        if (bikeEl) bikeEl.style.transform = 'rotate(' + Math.round(calcBearing(prev, next)) + 'deg)';
+        smoothTurnTo(calcBearing(prev, next));
         riderMarker.setLatLng(next);
         activeRoad.setLatLngs(roadCoords.slice(stepIdx));
         const remPct = Math.max(0, 1 - stepIdx / totalSteps);
