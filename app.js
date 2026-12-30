@@ -3647,78 +3647,117 @@ function openOfficialAppStore() {
     if (typeof window.renderCart === 'function') window.renderCart();
   }, 400);
 
-    // 6. EXACT GPS CUSTOMER HOME PIN + "OUT FOR DELIVERY" ONLY LIVE RIDER RADAR
+  // 6. UNIVERSAL CHECKOUT SATELLITE PIN PICKER + "OUT FOR DELIVERY" LIVE RIDER RADAR
   window.__zexaqCapturedGps = null;
 
+  // Inject "📍 Pin Exact House on Map" Button Inside Checkout Form
+  function injectCheckoutMapPickerBtn() {
+    const gpsBtn = document.getElementById('detect-gps-btn');
+    if (!gpsBtn || document.getElementById('zx-checkout-pin-btn')) return;
+    const pinBtn = document.createElement('button');
+    pinBtn.type = 'button';
+    pinBtn.id = 'zx-checkout-pin-btn';
+    pinBtn.innerHTML = '📍 Pin Exact House on Map';
+    pinBtn.style.cssText = 'margin-left:6px;padding:6px 11px;border-radius:999px;border:1px solid rgba(180,130,60,0.5);background:#3E140F;color:#FDE047;font-size:11px;font-weight:800;cursor:pointer;';
+    pinBtn.onclick = () => window.openCheckoutRoofPicker();
+    gpsBtn.parentElement.appendChild(pinBtn);
+  }
+  setInterval(injectCheckoutMapPickerBtn, 1000);
+
+  // Open Satellite Map Picker During Checkout so Customer Locks Exact Gali/House
+  window.openCheckoutRoofPicker = function() {
+    const old = document.getElementById('zx-roof-picker-modal');
+    if (old) old.remove();
+
+    const modal = document.createElement('div');
+    modal.id = 'zx-roof-picker-modal';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(13,14,18,0.75);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;';
+    modal.innerHTML =
+      '<div style="width:100%;max-width:480px;background:#FAF6F2;border-radius:26px 26px 0 0;overflow:hidden;box-shadow:0 -10px 40px rgba(0,0,0,0.3);">' +
+        '<div style="padding:14px 18px;background:#fff;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(92,29,22,0.1);">' +
+          '<div><div style="font-size:14px;font-weight:900;color:#3E140F;">📍 Tap Your Exact House / Gali</div>' +
+          '<div id="zx-pick-sub" style="font-size:11px;font-weight:700;color:#059669;">Scroll satellite map & tap your roof to lock pin</div></div>' +
+          '<button type="button" onclick="document.getElementById(\'zx-roof-picker-modal\').remove()" style="width:32px;height:32px;border-radius:50%;border:none;background:#FAF6F2;font-weight:900;font-size:15px;color:#3E140F;cursor:pointer;">✕</button>' +
+        '</div>' +
+        '<div id="zx-picker-map-box" style="width:100%;height:320px;background:#111827;position:relative;"></div>' +
+        '<div style="padding:14px 18px;background:#fff;">' +
+          '<button type="button" id="zx-confirm-roof-btn" style="width:100%;height:46px;border:none;border-radius:14px;background:#3E140F;color:#FDE047;font-size:13.5px;font-weight:900;cursor:pointer;">✓ Confirm Exact House Pin</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(modal);
+
+    const startPicker = async () => {
+      const L = window.L;
+      if (!L) return;
+      let startLat = 20.5937, startLng = 78.9629, startZoom = 5;
+      const saved = window.__zexaqCapturedGps || JSON.parse(localStorage.getItem('zexaq_last_exact_gps') || 'null');
+      if (saved && saved.lat) {
+        startLat = Number(saved.lat); startLng = Number(saved.lng); startZoom = 18;
+      } else {
+        const cityTxt = [
+          document.getElementById('addr-area')?.value,
+          document.getElementById('addr-city')?.value,
+          document.getElementById('addr-state')?.value,
+          document.getElementById('addr-country')?.value
+        ].filter(Boolean).join(', ');
+        if (cityTxt) {
+          try {
+            const r = await fetch('https://nominatim.' + 'openstreetmap.' + 'org/search?format=json&limit=1&q=' + encodeURIComponent(cityTxt));
+            const d = await r.json();
+            if (d && d[0]) { startLat = parseFloat(d[0].lat); startLng = parseFloat(d[0].lon); startZoom = 16; }
+          } catch (e) {}
+        }
+      }
+
+      const pMap = L.map('zx-picker-map-box', { zoomControl: false }).setView([startLat, startLng], startZoom);
+      L.tileLayer('https://mt1.' + 'google.' + 'com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxZoom: 21, detectRetina: true }).addTo(pMap);
+
+      let chosenLat = startLat, chosenLng = startLng;
+      const pinIcon = L.divIcon({
+        html: '<div style="width:38px;height:38px;border-radius:50%;background:#16A34A;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 4px 14px rgba(0,0,0,0.6);">🏠</div>',
+        className: '', iconSize: [38, 38], iconAnchor: [19, 19]
+      });
+      const pinMarker = L.marker([chosenLat, chosenLng], { icon: pinIcon, draggable: true }).addTo(pMap);
+
+      pMap.on('click', ev => {
+        chosenLat = ev.latlng.lat;
+        chosenLng = ev.latlng.lng;
+        pinMarker.setLatLng([chosenLat, chosenLng]);
+        document.getElementById('zx-pick-sub').textContent = '✓ House Roof Selected (' + chosenLat.toFixed(5) + ', ' + chosenLng.toFixed(5) + ')';
+      });
+      pinMarker.on('dragend', () => {
+        const ll = pinMarker.getLatLng();
+        chosenLat = ll.lat; chosenLng = ll.lng;
+      });
+
+      document.getElementById('zx-confirm-roof-btn').onclick = () => {
+        window.__zexaqCapturedGps = { lat: chosenLat, lng: chosenLng, pinnedByTap: true };
+        localStorage.setItem('zexaq_last_exact_gps', JSON.stringify(window.__zexaqCapturedGps));
+        const pb = document.getElementById('zx-checkout-pin-btn');
+        if (pb) pb.textContent = '✓ House Pin Locked';
+        modal.remove();
+      };
+    };
+
+    if (window.L) startPicker();
+    else {
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.' + 'com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+      const sc = document.createElement('script'); sc.src = 'https://unpkg.' + 'com/leaflet@1.9.4/dist/leaflet.js'; sc.onload = startPicker; document.head.appendChild(sc);
+    }
+  };
+
+  // Capture GPS on "Use Current Location"
   document.addEventListener('click', function(e) {
     const btn = e.target.closest('button');
     if (btn && (btn.textContent || '').includes('Use Current Location') && navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(async pos => {
-        const lat = pos.coords.latitude;
-        const lng = pos.coords.longitude;
-        window.__zexaqCapturedGps = { lat, lng };
+      navigator.geolocation.getCurrentPosition(pos => {
+        window.__zexaqCapturedGps = { lat: pos.coords.latitude, lng: pos.coords.longitude, pinnedByTap: false };
         localStorage.setItem('zexaq_last_exact_gps', JSON.stringify(window.__zexaqCapturedGps));
-
-        let foundArea = '';
-        const getCityLower = () => (document.querySelector('input[placeholder*="City"]')?.value || '').trim().toLowerCase();
-
-        // 1. Try Photon Reverse Geocode
-        try {
-          const pRes = await fetch('https://photon.' + 'komoot.' + 'io/reverse?lat=' + lat + '&lon=' + lng);
-          const pData = await pRes.json();
-          const props = (pData && pData.features && pData.features[0] && pData.features[0].properties) || {};
-          foundArea = props.district || props.suburb || props.locality || props.street || props.name || '';
-        } catch (err) {}
-
-        // 2. Try OpenStreetMap Zoom-18 Suburb / Road
-        const c1 = getCityLower();
-        if (!foundArea || (c1 && foundArea.toLowerCase() === c1)) {
-          try {
-            const nRes = await fetch('https://nominatim.' + 'openstreetmap.' + 'org/reverse?format=json&zoom=18&addressdetails=1&lat=' + lat + '&lon=' + lng);
-            const nData = await nRes.json();
-            const a = (nData && nData.address) || {};
-            foundArea = a.neighbourhood || a.suburb || a.quarter || a.residential || a.hamlet || a.road || '';
-          } catch (err) {}
-        }
-
-        // 3. Query Nearest Named Landmark / Road within 600m (Overpass Live Map Data)
-        const c2 = getCityLower();
-        if (!foundArea || (c2 && foundArea.toLowerCase() === c2)) {
-          try {
-            const ovQ = '[out:json][timeout:5];(node(around:600,' + lat + ',' + lng + ')["name"];way(around:400,' + lat + ',' + lng + ')["name"];);out 1;';
-            const oRes = await fetch('https://overpass-api.' + 'de/api/interpreter?data=' + encodeURIComponent(ovQ));
-            const oData = await oRes.json();
-            if (oData && oData.elements && oData.elements[0] && oData.elements[0].tags && oData.elements[0].tags.name) {
-              const lm = oData.elements[0].tags.name.trim();
-              if (!c2 || lm.toLowerCase() !== c2) foundArea = 'Near ' + lm;
-            }
-          } catch (err) {}
-        }
-
-        const applyArea = () => {
-          const areaEl = document.querySelector('input[placeholder*="Area / Mohalla"]');
-          const cityEl = document.querySelector('input[placeholder*="City"]');
-          const houseEl = document.querySelector('input[placeholder*="House No."]');
-          const cityTxt = (cityEl ? cityEl.value : '').trim();
-          if (areaEl) {
-            areaEl.value = (foundArea && (!cityTxt || foundArea.trim().toLowerCase() !== cityTxt.toLowerCase()))
-              ? foundArea.trim()
-              : (cityTxt ? ('Main Locality, ' + cityTxt) : '');
-          }
-          if (houseEl && !houseEl.value.trim()) {
-            houseEl.style.borderColor = '#D97706';
-            houseEl.focus();
-          }
-        };
-        applyArea();
-        setTimeout(applyArea, 1000);
       }, () => {}, { enableHighAccuracy: true, timeout: 8000 });
     }
   }, true);
 
-
-
-
+  // Attach Customer's Exact Pinned Coordinates to New Orders (Never overwrites existing orders!)
   const origSetItem = localStorage.setItem.bind(localStorage);
   localStorage.setItem = function(key, val) {
     if (key === 'vexa_orders') {
@@ -3728,6 +3767,7 @@ function openOfficialAppStore() {
         if (Array.isArray(arr) && arr[0] && gps && gps.lat && !arr[0].homeLat) {
           arr[0].homeLat = gps.lat;
           arr[0].homeLng = gps.lng;
+          arr[0].pinnedByTap = Boolean(gps.pinnedByTap);
           val = JSON.stringify(arr);
         }
       } catch (e) {}
@@ -3748,7 +3788,7 @@ function openOfficialAppStore() {
   window.openZexaqLiveMap = function(orderId) {
     window.closeZexaqLiveMap();
     const orders = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
-    const order = orders.find(o => o && o.id === orderId) || { id: orderId, status: 'Out for Delivery', address: 'Destination Address' };
+    const order = orders.find(o => o && o.id === orderId) || { id: orderId, status: 'Out for Delivery', address: '' };
 
     const modal = document.createElement('div');
     modal.id = 'zx-live-map-modal';
@@ -3757,7 +3797,7 @@ function openOfficialAppStore() {
       '<div style="width:100%;max-width:480px;background:#FAF6F2;border-radius:26px 26px 0 0;overflow:hidden;box-shadow:0 -10px 40px rgba(0,0,0,0.25);">' +
         '<div style="padding:14px 18px;background:#fff;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(92,29,22,0.1);">' +
           '<div><div style="font-size:14px;font-weight:900;color:#3E140F;">🛵 Out for Delivery • #' + order.id + '</div>' +
-          '<div id="zx-map-eta" style="font-size:11.5px;font-weight:700;color:#059669;">Arriving Today • Exact GPS Pin Locked</div></div>' +
+          '<div id="zx-map-eta" style="font-size:11.5px;font-weight:700;color:#059669;">Arriving Today • Live Satellite Sync</div></div>' +
           '<button type="button" onclick="closeZexaqLiveMap()" style="width:32px;height:32px;border-radius:50%;border:none;background:#FAF6F2;font-weight:900;font-size:15px;color:#3E140F;cursor:pointer;">✕</button>' +
         '</div>' +
         '<div id="zx-leaflet-box" style="width:100%;height:300px;background:#111827;position:relative;"></div>' +
@@ -3766,7 +3806,7 @@ function openOfficialAppStore() {
             '<div style="width:44px;height:44px;border-radius:50%;background:#3E140F;color:#FDE047;display:flex;align-items:center;justify-content:center;font-size:20px;">🛵</div>' +
             '<div style="flex:1;min-width:0;">' +
               '<div id="zx-rider-name" style="font-size:13px;font-weight:900;color:#0D0E12;">ZEXAQ Express Partner</div>' +
-              '<div id="zx-rider-sub" style="font-size:11px;color:#686B78;">Delivering to: ' + (order.address || 'Your Exact GPS Location') + '</div>' +
+              '<div id="zx-rider-sub" style="font-size:11px;color:#686B78;">Delivering to: ' + (order.address || 'Pinned Delivery Address') + '</div>' +
             '</div>' +
             '<a id="zx-rider-call" href="tel:+919277094586" style="padding:8px 13px;border-radius:999px;background:#16A34A;color:#fff;font-size:11.5px;font-weight:800;text-decoration:none;">📞 Call</a>' +
           '</div>' +
@@ -3779,38 +3819,24 @@ function openOfficialAppStore() {
       const L = window.L;
       if (!L) return;
 
-      // 1. Prioritize Named Landmark / Building in Customer Address First (e.g. "Samiksha Institute")
-      let homeLat = 0, homeLng = 0;
-      const rawAddr = String(order.address || '').replace(/Dist\./gi, '').trim();
-      const landmarkPart = rawAddr.split(',')[0].replace(/ke piche|ke samne|near|behind|opp\.?/gi, '').trim();
-      const cityPart = (rawAddr.split(',')[2] || rawAddr.split(',')[1] || 'Mauranipur').trim();
+      // 1. Use Customer's Exact Pinned/Saved Coordinates First (100% Generic Worldwide)
+      let homeLat = Number(order.homeLat) || 0;
+      let homeLng = Number(order.homeLng) || 0;
 
-      if (landmarkPart.length >= 4) {
-        try {
-          const pRes = await fetch('https://photon.' + 'komoot.' + 'io/api/?limit=1&q=' + encodeURIComponent(landmarkPart + ' ' + cityPart));
-          const pData = await pRes.json();
-          if (pData && pData.features && pData.features[0] && pData.features[0].geometry) {
-            homeLng = parseFloat(pData.features[0].geometry.coordinates[0]);
-            homeLat = parseFloat(pData.features[0].geometry.coordinates[1]);
-          }
-        } catch (e) {}
-        if (!homeLat || !homeLng) {
+      if (!homeLat || !homeLng) {
+        const rawAddr = String(order.address || '').replace(/Dist\./gi, '').trim();
+        if (rawAddr) {
           try {
-            const lmRes = await fetch('https://nominatim.' + 'openstreetmap.' + 'org/search?format=json&limit=1&q=' + encodeURIComponent(landmarkPart + ' ' + cityPart));
-            const lmData = await lmRes.json();
-            if (lmData && lmData[0]) {
-              homeLat = parseFloat(lmData[0].lat);
-              homeLng = parseFloat(lmData[0].lon);
+            const pRes = await fetch('https://photon.' + 'komoot.' + 'io/api/?limit=1&q=' + encodeURIComponent(rawAddr));
+            const pData = await pRes.json();
+            if (pData && pData.features && pData.features[0] && pData.features[0].geometry) {
+              homeLng = parseFloat(pData.features[0].geometry.coordinates[0]);
+              homeLat = parseFloat(pData.features[0].geometry.coordinates[1]);
             }
           } catch (e) {}
         }
       }
-
-      if (!homeLat || !homeLng) {
-        homeLat = Number(order.homeLat) || 0;
-        homeLng = Number(order.homeLng) || 0;
-      }
-      if (!homeLat || !homeLng) { homeLat = 25.2458; homeLng = 79.1337; }
+      if (!homeLat || !homeLng) { homeLat = 28.6139; homeLng = 77.2090; }
 
       let riderLat = homeLat - 0.0055, riderLng = homeLng - 0.0055;
       const map = L.map('zx-leaflet-box', { zoomControl: false, preferCanvas: true }).setView([riderLat, riderLng], 17);
@@ -3887,7 +3913,6 @@ function openOfficialAppStore() {
       const homeMarker = L.marker([homeLat, homeLng], { icon: homeIcon }).addTo(map);
       const riderMarker = L.marker(roadCoords[0], { icon: bikeIcon }).addTo(map);
 
-      // Camera Follow Lock State + "🎯 Re-Center" Button (Auto-unlocks when user drags/zooms map!)
       let cameraLocked = true;
       const recenterBtn = document.createElement('button');
       recenterBtn.type = 'button';
@@ -3903,24 +3928,6 @@ function openOfficialAppStore() {
       map.on('dragstart zoomstart', () => {
         cameraLocked = false;
         recenterBtn.style.display = 'block';
-      });
-
-      // Tap anywhere on map to permanently lock exact Home Roof Pin
-      map.on('click', function(ev) {
-        homeLat = ev.latlng.lat;
-        homeLng = ev.latlng.lng;
-        homeMarker.setLatLng([homeLat, homeLng]);
-        riderMarker.setLatLng([homeLat, homeLng]);
-        activeRoad.setLatLngs([[homeLat, homeLng]]);
-        const allOrd = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
-        const idx = allOrd.findIndex(o => o && o.id === order.id);
-        if (idx !== -1) {
-          allOrd[idx].homeLat = homeLat;
-          allOrd[idx].homeLng = homeLng;
-          localStorage.setItem('vexa_orders', JSON.stringify(allOrd));
-        }
-        const etaEl = document.getElementById('zx-map-eta');
-        if (etaEl) etaEl.textContent = '🏠 Exact Doorstep Pin Saved!';
       });
 
       function calcBearing(p1, p2) {
