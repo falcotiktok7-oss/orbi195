@@ -26,23 +26,24 @@
   <div class="wrap">
     <div class="hdr">
       <h1>🛵 ZEXAQ Delivery Rider App</h1>
-      <p>Live GPS Tracking • Turn-by-Turn Google Maps • 1-Tap Customer Call</p>
+      <p>Cloud Orders Sync • Turn-by-Turn Google Maps • Direct Customer Call</p>
     </div>
 
     <div class="card">
-      <div style="font-size:13px;font-weight:900;color:#3E140F;margin-bottom:8px;">1. Rider Details & Live GPS Broadcast</div>
-      <input id="d-rider-name" type="text" placeholder="Your Rider Name (e.g. Rahul Verma)" />
-      <input id="d-rider-phone" type="tel" placeholder="Your Mobile Number (+91...)" />
+      <div style="font-size:13px;font-weight:900;color:#3E140F;margin-bottom:8px;">1. Rider Profile & Active Cloud Orders</div>
+      <input id="d-rider-name" type="text" placeholder="Rider Name (e.g. Rahul Verma)" onchange="saveRiderProfile()" />
+      <input id="d-rider-phone" type="tel" placeholder="Rider Mobile (+91 98765 43210)" onchange="saveRiderProfile()" />
       <select id="d-order-select" onchange="selectOrderForDelivery()">
-        <option value="">-- Select Active Order from Cloud --</option>
+        <option value="">Loading active cloud orders...</option>
       </select>
-      <input id="d-order-id" type="text" placeholder="Or Enter Order ID (e.g. ORD-928960)" />
+      <input id="d-order-id" type="text" placeholder="Or Enter Order ID (e.g. ORD-928960)" oninput="selectOrderByTypedId()" />
 
       <div id="cust-info-card" style="display:none;padding:12px;border-radius:14px;background:#FAF6F2;border:1px solid rgba(92,29,22,0.1);margin:8px 0;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
           <b id="c-name" style="font-size:13.5px;color:#0D0E12;">Customer</b>
           <span id="c-status" class="badge">Out for Delivery</span>
         </div>
+        <div id="c-phone-txt" style="font-size:11.5px;font-weight:700;color:#16A34A;margin-bottom:4px;"></div>
         <div id="c-addr" style="font-size:12px;color:#4B5563;line-height:1.4;margin-bottom:8px;">Address</div>
         <div class="btn-row">
           <a id="c-nav-link" href="#" target="_blank" class="btn btn-nav">🧭 Navigate Map</a>
@@ -56,58 +57,123 @@
     </div>
   </div>
 
-  <script src="https://gstatic.com"></script>
-  <script src="https://gstatic.com"></script>
+  <script>
+    ['app', 'database'].forEach(mod => {
+      document.write('<scr' + 'ipt src="https://www.' + 'gstatic.' + 'com/firebasejs/9.22.2/firebase-' + mod + '-compat.js"></scr' + 'ipt>');
+    });
+  </script>
   <script src="firebase-otp.js"></script>
   <script>
     let cloudOrders = [];
     let watchId = null;
 
+    // Restore saved Rider Profile on this device
+    try {
+      const rp = JSON.parse(localStorage.getItem('zexaq_rider_profile') || '{}');
+      if (rp.name) document.getElementById('d-rider-name').value = rp.name;
+      if (rp.phone) document.getElementById('d-rider-phone').value = rp.phone;
+    } catch (e) {}
+
+    function saveRiderProfile() {
+      const name = document.getElementById('d-rider-name').value.trim();
+      const phone = document.getElementById('d-rider-phone').value.trim();
+      localStorage.setItem('zexaq_rider_profile', JSON.stringify({ name, phone }));
+    }
+
+    function formatDialNumber(raw) {
+      const cleaned = String(raw || '').replace(/[^\d+]/g, '');
+      if (!cleaned) return '';
+      if (cleaned.startsWith('+')) return cleaned;
+      if (cleaned.length === 10) return '+91' + cleaned;
+      return '+' + cleaned;
+    }
+
     function renderOrderDropdown(list) {
-      cloudOrders = Array.isArray(list) ? list : [];
+      cloudOrders = Array.isArray(list) ? list.filter(Boolean) : [];
       const sel = document.getElementById('d-order-select');
       const cur = sel.value;
-      sel.innerHTML = '<option value="">-- Select Active Order (' + cloudOrders.length + ') --</option>';
+      sel.innerHTML = '<option value="">-- Select Active Order (' + cloudOrders.length + ' Available) --</option>';
       cloudOrders.forEach(o => {
         if (!o || !o.id) return;
         const opt = document.createElement('option');
         opt.value = o.id;
-        opt.textContent = '#' + o.id + ' • ' + (o.name || 'Customer') + ' (' + (o.status || 'Placed') + ')';
+        opt.textContent = '#' + o.id + ' • ' + (o.name || o.customerName || 'Customer') + ' (' + (o.status || 'Placed') + ')';
         sel.appendChild(opt);
       });
-      if (cur) sel.value = cur;
+      if (cur) { sel.value = cur; selectOrderForDelivery(); }
     }
 
     try { renderOrderDropdown(JSON.parse(localStorage.getItem('vexa_orders') || '[]')); } catch (e) {}
-    if (typeof firebase !== 'undefined' && firebase.database) {
-      firebase.database().ref('vexa_orders').on('value', snap => {
-        const val = snap.val();
-        if (Array.isArray(val)) renderOrderDropdown(val);
-        else if (val && typeof val === 'object') renderOrderDropdown(Object.values(val));
-      });
+
+    // Live Cloud Sync from Firebase (Works on ANY phone/browser worldwide!)
+    function bindCloudOrders() {
+      if (typeof firebase !== 'undefined' && firebase.database) {
+        firebase.database().ref('vexa_orders').on('value', snap => {
+          const val = snap.val();
+          if (Array.isArray(val)) renderOrderDropdown(val);
+          else if (val && typeof val === 'object') renderOrderDropdown(Object.values(val));
+        });
+      } else {
+        setTimeout(bindCloudOrders, 600);
+      }
+    }
+    bindCloudOrders();
+
+    function populateCustomerCard(ord) {
+      const box = document.getElementById('cust-info-card');
+      if (!ord) { box.style.display = 'none'; return; }
+      box.style.display = 'block';
+      document.getElementById('c-name').textContent = ord.name || ord.customerName || 'Valued Customer';
+      document.getElementById('c-status').textContent = ord.status || 'Out for Delivery';
+      document.getElementById('c-addr').textContent = '📍 ' + (ord.address || 'Address');
+
+      // Extract real customer phone from any possible order field
+      const rawCustPhone = ord.phone || ord.customerPhone || ord.mobile || ord.contact || '';
+      const dialNum = formatDialNumber(rawCustPhone);
+      const callLink = document.getElementById('c-call-link');
+      const phoneTxt = document.getElementById('c-phone-txt');
+      if (dialNum) {
+        callLink.href = 'tel:' + dialNum;
+        phoneTxt.textContent = '📞 Customer Phone: ' + dialNum;
+      } else {
+        callLink.href = 'javascript:alert("Customer phone number not found on this order.")';
+        phoneTxt.textContent = '⚠️ Phone number not provided';
+      }
+
+      const navDest = (ord.homeLat && ord.homeLng) ? (ord.homeLat + ',' + ord.homeLng) : encodeURIComponent(ord.address || '');
+      document.getElementById('c-nav-link').href = 'https://www.' + 'google.' + 'com/maps/dir/?api=1&destination=' + navDest + '&travelmode=two-wheeler';
+
+      // Also publish assigned Rider Name & Phone immediately so Customer Live Map "Call" calls the Rider!
+      const rName = document.getElementById('d-rider-name').value.trim();
+      const rPhone = formatDialNumber(document.getElementById('d-rider-phone').value.trim());
+      if (typeof firebase !== 'undefined' && firebase.database && (rName || rPhone)) {
+        firebase.database().ref('zexaq_live_gps/' + String(ord.id).replace(/^#/, '')).update({
+          riderName: rName || 'ZEXAQ Express Rider',
+          riderPhone: rPhone || ''
+        });
+      }
     }
 
     function selectOrderForDelivery() {
       const id = document.getElementById('d-order-select').value;
       document.getElementById('d-order-id').value = id;
       const ord = cloudOrders.find(o => o && o.id === id);
-      const box = document.getElementById('cust-info-card');
-      if (!ord) { box.style.display = 'none'; return; }
-      box.style.display = 'block';
-      document.getElementById('c-name').textContent = ord.name || 'Valued Customer';
-      document.getElementById('c-status').textContent = ord.status || 'Out for Delivery';
-      document.getElementById('c-addr').textContent = '📍 ' + (ord.address || 'Address');
-      const ph = String(ord.phone || '').replace(/\D/g, '');
-      document.getElementById('c-call-link').href = ph ? ('tel:+91' + ph.slice(-10)) : '#';
-      const navDest = (ord.homeLat && ord.homeLng) ? (ord.homeLat + ',' + ord.homeLng) : encodeURIComponent(ord.address || '');
-      document.getElementById('c-nav-link').href = 'https://www.' + 'google.' + 'com/maps/dir/?api=1&destination=' + navDest + '&travelmode=two-wheeler';
+      populateCustomerCard(ord);
+    }
+
+    function selectOrderByTypedId() {
+      const id = document.getElementById('d-order-id').value.trim().replace(/^#/, '');
+      const ord = cloudOrders.find(o => o && String(o.id).replace(/^#/, '') === id);
+      populateCustomerCard(ord);
     }
 
     function startLiveDelivery() {
+      saveRiderProfile();
       const ordId = document.getElementById('d-order-id').value.trim().replace(/^#/, '');
-      const rider = document.getElementById('d-rider-name').value.trim() || 'ZEXAQ Express Rider';
-      const phone = document.getElementById('d-rider-phone').value.trim() || '+91 92770 94586';
-      if (!ordId) { alert('Please select or enter Order ID!'); return; }
+      const rider = document.getElementById('d-rider-name').value.trim();
+      const phone = formatDialNumber(document.getElementById('d-rider-phone').value.trim());
+      if (!ordId) { alert('Please select an Active Order first!'); return; }
+      if (!rider || !phone) { alert('Please enter your Rider Name and Mobile Number first so customer can call you!'); return; }
       if (!navigator.geolocation) { alert('GPS not supported on this phone!'); return; }
 
       const st = document.getElementById('gps-status');
@@ -127,11 +193,11 @@
         if (typeof firebase !== 'undefined' && firebase.database) {
           firebase.database().ref('zexaq_live_gps/' + ordId).set(payload);
         }
-        st.textContent = '🟢 LIVE GPS BROADCASTING for #' + ordId + ' (' + payload.lat.toFixed(5) + ', ' + payload.lng.toFixed(5) + ')';
+        st.textContent = '🟢 LIVE GPS ACTIVE for #' + ordId + ' (' + payload.lat.toFixed(5) + ', ' + payload.lng.toFixed(5) + ')';
       }, err => {
         st.style.background = '#FEF2F2';
         st.style.color = '#991B1B';
-        st.textContent = 'Please enable phone Location/GPS: ' + err.message;
+        st.textContent = 'Please turn ON Phone Location/GPS: ' + err.message;
       }, { enableHighAccuracy: true, maximumAge: 2000 });
     }
 
