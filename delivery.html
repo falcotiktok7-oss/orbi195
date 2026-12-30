@@ -12,362 +12,257 @@
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       background: radial-gradient(circle at 12% 10%, #FFF7ED 0%, #F7EFE5 48%, #EFE2D2 100%);
       color: #1A110E;
-      padding-bottom: 88px;
-      min-height: 100vh;
+      min-height: 100dvh;
+    }
+    @keyframes zxGlobeSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes zxMeridianPulse {
+      0%, 100% { rx: 4; }
+      50% { rx: 7.5; }
+    }
+    .zx-globe-spin {
+      animation: zxGlobeSpin 9s linear infinite;
+      transform-origin: center;
+    }
+    .zx-globe-meridian {
+      animation: zxMeridianPulse 3.2s ease-in-out infinite;
     }
     .app-shell { max-width: 480px; margin: 0 auto; }
-    .glass-header {
-      background: linear-gradient(135deg, rgba(62, 20, 15, 0.94), rgba(92, 29, 22, 0.90));
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      color: #FDE047;
-      padding: 18px 18px 20px;
-      border-radius: 0 0 28px 28px;
-      border-bottom: 1.5px solid rgba(253, 224, 71, 0.38);
-      box-shadow: 0 12px 32px rgba(62, 20, 15, 0.24);
-      position: sticky;
-      top: 0;
-      z-index: 50;
-    }
-    .top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .brand-wrap { display: flex; align-items: center; gap: 10px; }
-    .brand-title { font-size: 16.5px; font-weight: 900; letter-spacing: 0.4px; color: #FFFBEB; }
-    .partner-chip { font-size: 11px; color: #FDE68A; margin-top: 2px; font-weight: 700; letter-spacing: 0.3px; }
-    .duty-btn {
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid rgba(253, 224, 71, 0.45);
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 0.5px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-    }
-    .duty-on { background: linear-gradient(135deg, #15803D, #16A34A); color: #fff; }
-    .duty-off { background: rgba(255, 255, 255, 0.15); color: #FDE68A; }
-    .page { display: none; padding: 16px 14px; }
-    .page.active { display: block; }
+    .auth-wrap { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 14px; }
     .glass-card {
-      background: rgba(255, 255, 255, 0.78);
+      width: 100%;
+      background: rgba(255, 255, 255, 0.84);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border-radius: 24px;
-      padding: 18px;
-      margin-bottom: 14px;
-      border: 1px solid rgba(212, 168, 83, 0.38);
-      box-shadow: 0 10px 30px rgba(62, 20, 15, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      border-radius: 26px;
+      padding: 20px 18px;
+      border: 1px solid rgba(212, 168, 83, 0.42);
+      box-shadow: 0 14px 36px rgba(62, 20, 15, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
-    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 14px; }
-    .kpi-glass {
-      background: rgba(255, 255, 255, 0.82);
-      backdrop-filter: blur(14px);
-      border-radius: 18px;
-      padding: 13px 8px;
-      text-align: center;
-      border: 1px solid rgba(212, 168, 83, 0.35);
-      box-shadow: 0 6px 18px rgba(62, 20, 15, 0.05);
+    .tab-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: rgba(62, 20, 15, 0.07); padding: 4px; border-radius: 14px; margin-bottom: 14px; }
+    .tab-btn { height: 36px; border: none; border-radius: 11px; font-size: 12px; font-weight: 800; cursor: pointer; background: transparent; color: #686B78; }
+    .tab-btn.active { background: #3E140F; color: #FDE047; box-shadow: 0 4px 12px rgba(62, 20, 15, 0.2); }
+    .phone-row { display: grid; grid-template-columns: 112px 1fr; gap: 7px; margin-bottom: 10px; }
+    .cc-btn {
+      height: 45px; border-radius: 13px; border: 1px solid rgba(180, 130, 60, 0.35);
+      background: rgba(255, 253, 249, 0.95); color: #3E140F; font-size: 12.5px; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between; padding: 0 10px;
     }
-    .kpi-glass b { display: block; font-size: 17px; color: #3E140F; margin-top: 4px; }
-    .kpi-glass span { font-size: 10px; color: #786A63; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; }
     input {
-      width: 100%;
-      height: 46px;
-      padding: 0 14px;
-      border-radius: 14px;
-      border: 1px solid rgba(180, 130, 60, 0.32);
-      font-size: 13.5px;
-      margin-bottom: 10px;
-      background: rgba(255, 253, 249, 0.9);
-      color: #1A110E;
-      box-shadow: inset 0 2px 4px rgba(62, 20, 15, 0.03);
+      width: 100%; height: 45px; padding: 0 13px; border-radius: 13px;
+      border: 1px solid rgba(180, 130, 60, 0.35); font-size: 13.5px; margin-bottom: 10px;
+      background: rgba(255, 253, 249, 0.95); color: #1A110E;
     }
     input:focus { outline: none; border-color: #B45309; box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.14); }
     .btn {
-      height: 46px;
-      border: none;
-      border-radius: 14px;
-      font-weight: 800;
-      font-size: 12.5px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      text-decoration: none;
-      width: 100%;
-      transition: transform 0.15s ease;
+      height: 45px; border: none; border-radius: 14px; font-weight: 800; font-size: 12.5px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      text-decoration: none; width: 100%;
     }
-    .btn:active { transform: scale(0.98); }
-    .btn-luxury {
-      background: linear-gradient(135deg, #3E140F, #682219);
-      color: #FDE047;
-      border: 1px solid rgba(253, 224, 71, 0.35);
-      box-shadow: 0 8px 20px rgba(62, 20, 15, 0.24);
-    }
-    .btn-nav { background: linear-gradient(135deg, #1D4ED8, #2563EB); color: #fff; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25); }
-    .btn-call { background: linear-gradient(135deg, #15803D, #16A34A); color: #fff; box-shadow: 0 6px 16px rgba(22, 163, 74, 0.25); }
-    .btn-deliver { background: linear-gradient(135deg, #065F46, #059669); color: #fff; margin-top: 6px; box-shadow: 0 6px 18px rgba(5, 150, 105, 0.25); }
-    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 10px; }
-    .badge-gold { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: rgba(254, 243, 199, 0.9); color: #92400E; border: 1px solid rgba(217, 119, 6, 0.3); }
-    .badge-green { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: rgba(220, 252, 231, 0.9); color: #166534; border: 1px solid rgba(22, 163, 74, 0.25); }
-    .otp-glass { margin-top: 12px; padding: 13px; border-radius: 16px; background: rgba(255, 251, 235, 0.85); border: 1px dashed rgba(217, 119, 6, 0.55); }
-    .bottom-glass-nav {
-      position: fixed;
-      bottom: 10px;
-      left: 12px;
-      right: 12px;
-      max-width: 456px;
-      margin: 0 auto;
-      background: rgba(255, 255, 255, 0.86);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(212, 168, 83, 0.42);
-      border-radius: 22px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 8px 4px;
-      z-index: 60;
-      box-shadow: 0 12px 32px rgba(62, 20, 15, 0.14);
-    }
-    .nav-item { border: none; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 800; color: #786A63; cursor: pointer; padding: 4px 0; border-radius: 14px; }
-    .nav-item.active { color: #3E140F; background: rgba(253, 224, 71, 0.22); }
-    .id-card-3d {
-      background: linear-gradient(135deg, #2D0D09, #5C1D16 55%, #3E140F);
-      color: #fff;
-      border-radius: 24px;
-      padding: 20px;
-      border: 1.5px solid rgba(253, 224, 71, 0.55);
-      box-shadow: 0 16px 36px rgba(62, 20, 15, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-      margin-bottom: 14px;
-    }
-    .pill-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
-    .pill-btn {
-      padding: 10px 6px;
-      border-radius: 14px;
-      border: 1px solid rgba(180, 130, 60, 0.28);
-      background: rgba(255, 253, 249, 0.85);
-      color: #3E140F;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-    .pill-btn.active { border: 2px solid #3E140F; background: linear-gradient(135deg, #FEF3C7, #FDE68A); box-shadow: 0 4px 12px rgba(217, 119, 6, 0.16); }
-    .field-lbl { font-size: 11px; font-weight: 800; color: #5C1D16; margin-bottom: 6px; display: flex; align-items: center; gap: 5px; letter-spacing: 0.2px; }
+    .btn-luxury { background: linear-gradient(135deg, #3E140F, #682219); color: #FDE047; border: 1px solid rgba(253, 224, 71, 0.35); box-shadow: 0 8px 20px rgba(62, 20, 15, 0.22); }
+    .btn-nav { background: linear-gradient(135deg, #1D4ED8, #2563EB); color: #fff; }
+    .btn-call { background: linear-gradient(135deg, #15803D, #16A34A); color: #fff; }
+    .btn-deliver { background: linear-gradient(135deg, #065F46, #059669); color: #fff; margin-top: 6px; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .cc-modal { display: none; position: fixed; inset: 0; z-index: 999; background: rgba(13, 14, 18, 0.55); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 16px; }
+    .cc-box { width: 100%; max-width: 380px; background: #FFFDF9; border-radius: 22px; padding: 16px; border: 1px solid rgba(212, 168, 83, 0.5); box-shadow: 0 16px 40px rgba(0,0,0,0.25); }
+    .cc-list { max-height: 240px; overflow-y: auto; display: grid; gap: 4px; }
+    .cc-item { padding: 9px 11px; border-radius: 10px; border: none; background: #FAF6F2; color: #1A110E; font-size: 12.5px; font-weight: 700; text-align: left; cursor: pointer; display: flex; justify-content: space-between; }
+    .cc-item:hover { background: #FEF3C7; }
+    .glass-header { background: linear-gradient(135deg, rgba(62, 20, 15, 0.95), rgba(92, 29, 22, 0.92)); color: #FDE047; padding: 16px 18px; border-radius: 0 0 26px 26px; border-bottom: 1.5px solid rgba(253, 224, 71, 0.35); position: sticky; top: 0; z-index: 50; }
+    .page { display: none; padding: 14px 14px 86px; }
+    .page.active { display: block; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi-glass { background: rgba(255, 255, 255, 0.85); border-radius: 16px; padding: 11px 6px; text-align: center; border: 1px solid rgba(212, 168, 83, 0.35); }
+    .kpi-glass b { display: block; font-size: 16.5px; color: #3E140F; }
+    .kpi-glass span { font-size: 10px; color: #786A63; font-weight: 800; }
+    .pill-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .pill-btn { padding: 9px 4px; border-radius: 12px; border: 1px solid rgba(180, 130, 60, 0.3); background: #FFFDF9; color: #3E140F; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .pill-btn.active { border: 2px solid #3E140F; background: #FEF3C7; }
+    .id-card-3d { background: linear-gradient(135deg, #2D0D09, #5C1D16 55%, #3E140F); color: #fff; border-radius: 22px; padding: 18px; border: 1.5px solid rgba(253, 224, 71, 0.55); margin-bottom: 12px; }
+    .bottom-glass-nav { position: fixed; bottom: 10px; left: 12px; right: 12px; max-width: 456px; margin: 0 auto; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(18px); border: 1px solid rgba(212, 168, 83, 0.42); border-radius: 20px; display: grid; grid-template-columns: repeat(4, 1fr); padding: 7px 4px; z-index: 60; box-shadow: 0 10px 28px rgba(62, 20, 15, 0.14); }
+    .nav-item { border: none; background: none; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; font-weight: 800; color: #786A63; cursor: pointer; padding: 4px 0; border-radius: 12px; }
+    .nav-item.active { color: #3E140F; background: rgba(253, 224, 71, 0.25); }
+    .badge-gold { display: inline-flex; padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: #FEF3C7; color: #92400E; }
+    .badge-green { display: inline-flex; padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: #DCFCE7; color: #166534; }
+    .otp-glass { margin-top: 10px; padding: 11px; border-radius: 14px; background: #FFFBEB; border: 1px dashed #D97706; }
   </style>
 </head>
 <body>
-  <!-- SHARED 3D METALLIC SVG DEFINITIONS -->
-  <svg width="0" height="0" style="position:absolute;">
-    <defs>
-      <linearGradient id="gold3d" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#FEF08A"/>
-        <stop offset="50%" stop-color="#EAB308"/>
-        <stop offset="100%" stop-color="#A16207"/>
-      </linearGradient>
-      <linearGradient id="burgundy3d" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#7F1D1D"/>
-        <stop offset="100%" stop-color="#3E140F"/>
-      </linearGradient>
-      <linearGradient id="emerald3d" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#34D399"/>
-        <stop offset="100%" stop-color="#059669"/>
-      </linearGradient>
-    </defs>
-  </svg>
+  <!-- GLOBAL COUNTRY CODE SELECTOR POPUP -->
+  <div id="cc-modal" class="cc-modal" onclick="if(event.target===this)this.style.display='none'">
+    <div class="cc-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <b style="font-size:13.5px;color:#3E140F;">Select Country Code (195+ Nations)</b>
+        <button type="button" onclick="document.getElementById('cc-modal').style.display='none'" style="border:none;background:#FAF6F2;width:28px;height:28px;border-radius:50%;font-weight:900;cursor:pointer;">✕</button>
+      </div>
+      <input id="cc-search" type="text" placeholder="Search country or code (India, USA, +374...)" oninput="filterCountries()" style="height:38px;margin-bottom:8px;" />
+      <div id="cc-list" class="cc-list"></div>
+    </div>
+  </div>
 
   <div class="app-shell">
-    <!-- GLOBAL LOGIN / REGISTRATION SCREEN -->
-    <div id="auth-screen" style="display:none;padding:22px 14px;">
-      <div class="glass-card" style="padding:22px;">
-        <div style="width:54px;height:54px;border-radius:18px;background:linear-gradient(135deg,#3E140F,#6B2118);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(62,20,15,0.25);margin-bottom:12px;border:1px solid rgba(253,224,71,0.4);">
-          <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="9.5" stroke="url(#gold3d)" stroke-width="1.8"/>
-            <ellipse cx="12" cy="12" rx="4.5" ry="9.5" stroke="url(#gold3d)" stroke-width="1.5"/>
-            <path d="M3 12H21" stroke="url(#gold3d)" stroke-width="1.5"/>
-            <circle cx="17" cy="7" r="2.5" fill="url(#emerald3d)"/>
-          </svg>
-        </div>
-        <h2 style="margin:0 0 4px;color:#3E140F;font-size:21px;font-weight:900;">ZEXAQ Worldwide Partner</h2>
-        <p style="margin:0 0 16px;font-size:12px;color:#686B78;line-height:1.45;">Global Delivery Network across 195+ Countries. Sign in with your international number & preferred payout currency.</p>
-
-        <input id="reg-phone" type="tel" placeholder="International Phone (+1, +374, +44, +971, +91...)" />
-        <input id="reg-name" type="text" placeholder="Full Legal Name" />
-        <input id="reg-city" type="text" placeholder="Operating City & Country (e.g. New York, USA)" />
-
-        <div class="field-lbl">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="url(#burgundy3d)"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
-          <span>Select Fleet Vehicle</span>
-        </div>
-        <input type="hidden" id="reg-vehicle" value="Two-Wheeler Bike" />
-        <div class="pill-grid">
-          <button type="button" class="pill-btn veh-pill active" onclick="pickPill('.veh-pill',this,'reg-vehicle','Two-Wheeler Bike')">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="5.5" cy="17.5" r="3" stroke="url(#burgundy3d)" stroke-width="2"/><circle cx="18.5" cy="17.5" r="3" stroke="url(#burgundy3d)" stroke-width="2"/><path d="M8.5 17.5h4l3-6h-5l-2 4" stroke="url(#gold3d)" stroke-width="2" stroke-linecap="round"/><path d="M14 7h3l1.5 4.5" stroke="url(#burgundy3d)" stroke-width="2" stroke-linecap="round"/></svg>
-            <span>Sport Bike</span>
-          </button>
-          <button type="button" class="pill-btn veh-pill" onclick="pickPill('.veh-pill',this,'reg-vehicle','Scooter / EV')">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="6" cy="17.5" r="2.8" stroke="url(#burgundy3d)" stroke-width="2"/><circle cx="18" cy="17.5" r="2.8" stroke="url(#burgundy3d)" stroke-width="2"/><path d="M6 14.5h7l2-6h2" stroke="url(#gold3d)" stroke-width="2" stroke-linecap="round"/><rect x="4" y="10" width="5" height="4" rx="1" fill="url(#burgundy3d)"/></svg>
-            <span>Scooter / EV</span>
-          </button>
-          <button type="button" class="pill-btn veh-pill" onclick="pickPill('.veh-pill',this,'reg-vehicle','Delivery Van')">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="2" y="7" width="13" height="9" rx="2" fill="url(#burgundy3d)"/><path d="M15 10h4l3 3v3h-7v-6z" fill="url(#gold3d)"/><circle cx="6.5" cy="17.5" r="2.3" fill="#1A110E"/><circle cx="18" cy="17.5" r="2.3" fill="#1A110E"/></svg>
-            <span>Express Van</span>
-          </button>
+    <!-- COMPACT SINGLE-BOX REGISTER & OTP LOGIN (NO SCROLLING + INFINITY SPINNING WORLD GLOBE!) -->
+    <div id="auth-screen" class="auth-wrap" style="display:none;">
+      <div class="glass-card">
+        <div style="display:flex;align-items:center;gap:11px;margin-bottom:12px;">
+          <div style="width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#3E140F,#6B2118);display:flex;align-items:center;justify-content:center;border:1.5px solid rgba(253,224,71,0.5);box-shadow:0 6px 16px rgba(62,20,15,0.25);">
+            <svg class="zx-globe-spin" width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9.2" stroke="#FDE047" stroke-width="1.8"/>
+              <ellipse class="zx-globe-meridian" cx="12" cy="12" rx="4.2" ry="9.2" stroke="#FEF08A" stroke-width="1.5"/>
+              <path d="M3 12H21" stroke="#FDE047" stroke-width="1.5"/>
+              <path d="M4.5 7.5C7 8.8 17 8.8 19.5 7.5" stroke="#FDE68A" stroke-width="1.1"/>
+              <path d="M4.5 16.5C7 15.2 17 15.2 19.5 16.5" stroke="#FDE68A" stroke-width="1.1"/>
+            </svg>
+          </div>
+          <div>
+            <div style="font-size:18px;font-weight:900;color:#3E140F;">ZEXAQ Partner Portal</div>
+            <div style="font-size:11px;color:#686B78;font-weight:700;">195+ Countries • Lifetime Country Partner ID</div>
+          </div>
         </div>
 
-        <div class="field-lbl">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="url(#gold3d)"><circle cx="12" cy="12" r="10"/></svg>
-          <span>Select Payout Currency</span>
-        </div>
-        <input type="hidden" id="reg-currency" value="USD:$:5" />
-        <div class="pill-grid">
-          <button type="button" class="pill-btn cur-pill active" onclick="pickPill('.cur-pill',this,'reg-currency','USD:$:5')"><span>USD ($5)</span></button>
-          <button type="button" class="pill-btn cur-pill" onclick="pickPill('.cur-pill',this,'reg-currency','EUR:€:4.5')"><span>EUR (€4.5)</span></button>
-          <button type="button" class="pill-btn cur-pill" onclick="pickPill('.cur-pill',this,'reg-currency','GBP:£:4')"><span>GBP (£4)</span></button>
-          <button type="button" class="pill-btn cur-pill" onclick="pickPill('.cur-pill',this,'reg-currency','AED:AED :18')"><span>AED (18)</span></button>
-          <button type="button" class="pill-btn cur-pill" onclick="pickPill('.cur-pill',this,'reg-currency','AMD:֏:1800')"><span>AMD (֏1800)</span></button>
-          <button type="button" class="pill-btn cur-pill" onclick="pickPill('.cur-pill',this,'reg-currency','INR:₹:45')"><span>INR (₹45)</span></button>
+        <div class="tab-switch">
+          <button type="button" id="tab-reg" class="tab-btn active" onclick="switchAuthMode('reg')">New Registration</button>
+          <button type="button" id="tab-log" class="tab-btn" onclick="switchAuthMode('log')">OTP Login</button>
         </div>
 
-        <input id="reg-plate" type="text" placeholder="License Plate / Fleet Reg No." />
-        <button class="btn btn-luxury" onclick="loginOrRegisterRider()">
-          <span>Access Partner Console</span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="#FDE047" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
+        <!-- REGISTER FORM -->
+        <div id="form-reg">
+          <input id="reg-name" type="text" placeholder="Full Legal Name" />
+          <div class="phone-row">
+            <button type="button" class="cc-btn" onclick="openCountryPicker('reg')">
+              <span id="reg-cc-lbl">IN +91</span><span>▾</span>
+            </button>
+            <input id="reg-phone" type="tel" placeholder="Mobile Number" style="margin-bottom:0;" />
+          </div>
+          <div style="font-size:11px;color:#686B78;margin-bottom:12px;">Creates your permanent lifetime Partner ID linked to your country & number. Vehicle & currency settings unlock inside dashboard.</div>
+          <button type="button" class="btn btn-luxury" onclick="registerGlobalPartner()">Create Lifetime Partner ID →</button>
+        </div>
+
+        <!-- OTP LOGIN FORM -->
+        <div id="form-log" style="display:none;">
+          <input id="log-name" type="text" placeholder="Registered Full Name" />
+          <div class="phone-row">
+            <button type="button" class="cc-btn" onclick="openCountryPicker('log')">
+              <span id="log-cc-lbl">IN +91</span><span>▾</span>
+            </button>
+            <input id="log-phone" type="tel" placeholder="Registered Mobile Number" style="margin-bottom:0;" />
+          </div>
+          <div id="otp-verify-row" style="display:none;">
+            <input id="log-otp-inp" type="tel" maxlength="4" placeholder="Enter 4-Digit Login OTP" style="text-align:center;font-weight:900;letter-spacing:5px;" />
+            <div id="otp-hint-box" style="font-size:11px;color:#059669;font-weight:800;text-align:center;margin-bottom:8px;"></div>
+          </div>
+          <button type="button" id="log-action-btn" class="btn btn-luxury" onclick="handlePartnerOtpLogin()">Send Login OTP →</button>
+        </div>
       </div>
     </div>
 
-    <!-- MAIN GLOBAL RIDER APP -->
+    <!-- MAIN PARTNER DASHBOARD -->
     <div id="main-app" style="display:none;">
       <div class="glass-header">
-        <div class="top-row">
-          <div class="brand-wrap">
-            <div style="width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,0.12);border:1px solid rgba(253,224,71,0.4);display:flex;align-items:center;justify-content:center;">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="url(#gold3d)" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="4" ry="9" stroke="url(#gold3d)" stroke-width="1.5"/><path d="M3 12H21" stroke="url(#gold3d)" stroke-width="1.5"/></svg>
-            </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:9px;">
+            <svg class="zx-globe-spin" width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="#FDE047" stroke-width="1.8"/>
+              <ellipse class="zx-globe-meridian" cx="12" cy="12" rx="4" ry="9" stroke="#FEF08A" stroke-width="1.5"/>
+              <path d="M3 12H21" stroke="#FDE047" stroke-width="1.5"/>
+            </svg>
             <div>
-              <div class="brand-title">ZEXAQ Partner</div>
-              <div class="partner-chip" id="hdr-partner-id">ID: ZEX-GLB-0000</div>
+              <div style="font-size:16px;font-weight:900;color:#FFFBEB;">ZEXAQ Partner Console</div>
+              <div id="hdr-partner-id" style="font-size:11px;color:#FDE68A;font-weight:700;margin-top:2px;">ID: ZEX-IN-0000</div>
             </div>
           </div>
-          <button id="duty-toggle-btn" class="duty-btn duty-on" onclick="toggleDutyStatus()">
-            <span style="width:8px;height:8px;border-radius:50%;background:#86EFAC;display:inline-block;"></span>
-            <span id="duty-txt">ONLINE</span>
-          </button>
+          <button id="duty-toggle-btn" onclick="toggleDutyStatus()" style="padding:7px 13px;border-radius:999px;border:1px solid rgba(253,224,71,0.45);background:#16A34A;color:#fff;font-size:11px;font-weight:900;cursor:pointer;">● ONLINE</button>
         </div>
       </div>
 
-      <!-- PAGE 1: ACTIVE TASKS -->
+      <!-- PAGE 1: TASKS -->
       <div id="page-tasks" class="page active">
         <div class="kpi-grid">
-          <div class="kpi-glass">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2L3 7l9 5 9-5-9-5z" fill="url(#gold3d)"/><path d="M3 12l9 5 9-5M3 17l9 5 9-5" stroke="url(#burgundy3d)" stroke-width="1.8" stroke-linecap="round"/></svg>
-            <b id="kpi-active">0</b><span>Active Tasks</span>
-          </div>
-          <div class="kpi-glass">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="url(#emerald3d)"/><path d="M8 12.5l2.5 2.5L16 9.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <b id="kpi-done">0</b><span>Delivered</span>
-          </div>
-          <div class="kpi-glass">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="3" fill="url(#burgundy3d)"/><circle cx="16" cy="12" r="2" fill="url(#gold3d)"/></svg>
-            <b id="kpi-earn">$0</b><span>Earnings</span>
-          </div>
+          <div class="kpi-glass"><b id="kpi-active">0</b><span>Active</span></div>
+          <div class="kpi-glass"><b id="kpi-done">0</b><span>Delivered</span></div>
+          <div class="kpi-glass"><b id="kpi-earn">₹0</b><span>Earnings</span></div>
         </div>
-
-        <div id="offline-banner" class="glass-card" style="display:none;background:rgba(254,242,242,0.88);border-color:#FCA5A5;text-align:center;">
-          <b style="color:#991B1B;font-size:13px;">Duty Status: OFFLINE</b>
-          <div style="font-size:11.5px;color:#7F1D1D;margin-top:3px;">Switch ONLINE at top-right to receive live delivery assignments.</div>
-        </div>
-
         <div id="active-tasks-container"></div>
       </div>
 
-      <!-- PAGE 2: COMPLETED HISTORY -->
+      <!-- PAGE 2: HISTORY -->
       <div id="page-history" class="page">
-        <div class="glass-card">
-          <div style="display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:900;color:#3E140F;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="3" fill="url(#burgundy3d)"/><path d="M8 12l2.5 2.5L16 9" stroke="#FDE047" stroke-width="2.2" stroke-linecap="round"/></svg>
-            <span>Verified Delivery History</span>
-          </div>
-          <div style="font-size:11.5px;color:#686B78;margin-top:4px;">Completed orders under Partner ID <b id="hist-rider-id"></b></div>
+        <div class="glass-card" style="margin-bottom:10px;padding:14px;">
+          <b style="color:#3E140F;font-size:14px;">Completed Deliveries</b>
+          <div style="font-size:11px;color:#686B78;">Verified under <b id="hist-rider-id"></b></div>
         </div>
         <div id="history-list-container"></div>
       </div>
 
-      <!-- PAGE 3: GLOBAL EARNINGS & PAYOUT WALLET -->
+      <!-- PAGE 3: WALLET -->
       <div id="page-wallet" class="page">
-        <div class="glass-card" style="background:linear-gradient(135deg,#064E3B,#047857);color:#fff;border-color:rgba(167,243,208,0.4);">
-          <div style="display:flex;align-items:center;justify-content:space-between;">
-            <span style="font-size:11.5px;opacity:0.9;font-weight:700;">Available Partner Balance</span>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="3" stroke="url(#gold3d)" stroke-width="2"/><circle cx="16" cy="12" r="2" fill="url(#gold3d)"/></svg>
-          </div>
-          <div id="wallet-balance" style="font-size:32px;font-weight:900;margin:6px 0 8px;letter-spacing:-0.5px;">$0</div>
-          <div id="wallet-rate-txt" style="font-size:11px;opacity:0.9;">Prepaid Verified Deliveries • Global Instant Settlement</div>
+        <div class="glass-card" style="background:linear-gradient(135deg,#064E3B,#047857);color:#fff;margin-bottom:10px;">
+          <div style="font-size:11px;opacity:0.9;">Available Partner Balance</div>
+          <div id="wallet-balance" style="font-size:30px;font-weight:900;margin:4px 0;">₹0</div>
+          <div id="wallet-rate-txt" style="font-size:11px;opacity:0.9;">Worldwide Instant Settlement</div>
         </div>
         <div class="glass-card">
-          <div class="field-lbl" style="font-size:13px;margin-bottom:10px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="url(#burgundy3d)"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 18h20M12 3L2 8h20L12 3z"/></svg>
-            <span>Worldwide Payout Withdrawal</span>
-          </div>
+          <div style="font-size:13px;font-weight:900;color:#3E140F;margin-bottom:8px;">Withdraw Earnings</div>
           <input type="hidden" id="payout-method" value="PayPal / Wise" />
           <div class="pill-grid">
-            <button type="button" class="pill-btn pay-pill active" onclick="pickPill('.pay-pill',this,'payout-method','PayPal / Wise')"><span>PayPal / Wise</span></button>
-            <button type="button" class="pill-btn pay-pill" onclick="pickPill('.pay-pill',this,'payout-method','Bank IBAN')"><span>Bank IBAN</span></button>
-            <button type="button" class="pill-btn pay-pill" onclick="pickPill('.pay-pill',this,'payout-method','Local UPI')"><span>Local UPI</span></button>
+            <button type="button" class="pill-btn pay-pill active" onclick="pickPill('.pay-pill',this,'payout-method','PayPal / Wise')">PayPal/Wise</button>
+            <button type="button" class="pill-btn pay-pill" onclick="pickPill('.pay-pill',this,'payout-method','Bank IBAN')">Bank IBAN</button>
+            <button type="button" class="pill-btn pay-pill" onclick="pickPill('.pay-pill',this,'payout-method','Local UPI')">Local UPI</button>
           </div>
           <input id="payout-account" type="text" placeholder="Enter PayPal Email, IBAN, or UPI ID" />
-          <button class="btn btn-luxury" onclick="requestRiderPayout()">Request International Payout</button>
+          <button type="button" class="btn btn-luxury" onclick="requestRiderPayout()">Request Payout</button>
           <div id="payout-msg" style="margin-top:8px;font-size:11.5px;font-weight:700;color:#059669;"></div>
         </div>
       </div>
 
-      <!-- PAGE 4: 3D DIGITAL PARTNER ID CARD -->
+      <!-- PAGE 4: DIGITAL ID + VEHICLE & CURRENCY SETTINGS (INSIDE DASHBOARD!) -->
       <div id="page-profile" class="page">
         <div class="id-card-3d">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:10.5px;letter-spacing:1.6px;color:#FDE047;font-weight:800;">ZEXAQ EXECUTIVE PARTNER</span>
-            <span style="padding:3px 9px;border-radius:999px;background:linear-gradient(135deg,#15803D,#16A34A);font-size:10px;font-weight:800;">VERIFIED</span>
+            <span style="font-size:10px;letter-spacing:1.5px;color:#FDE047;font-weight:800;">LIFETIME PARTNER ID</span>
+            <span style="padding:2px 8px;border-radius:999px;background:#16A34A;font-size:10px;font-weight:800;">VERIFIED</span>
           </div>
-          <h2 id="prof-name" style="margin:12px 0 4px;font-size:21px;color:#fff;">Partner Name</h2>
-          <div id="prof-id" style="font-size:13px;font-weight:800;color:#FDE047;letter-spacing:1.2px;">ZEX-GLB-0000</div>
-          <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.16);font-size:12px;color:#FDE68A;display:grid;gap:5px;">
-            <div id="prof-city">Operating Hub: --</div>
-                        <div id="prof-phone">Mobile: --</div>
-            <div id="prof-vehicle">Fleet Vehicle: --</div>
+          <h2 id="prof-name" style="margin:8px 0 2px;font-size:19px;">Partner Name</h2>
+          <div id="prof-id" style="font-size:13px;font-weight:800;color:#FDE047;letter-spacing:1px;">ZEX-IN-0000</div>
+          <div id="prof-phone" style="font-size:11.5px;color:#FDE68A;margin-top:8px;">Mobile: --</div>
+        </div>
+
+        <div class="glass-card" style="margin-bottom:10px;">
+          <div style="font-size:13px;font-weight:900;color:#3E140F;margin-bottom:8px;">Fleet Vehicle, Currency & Hub Settings</div>
+          <input type="hidden" id="set-vehicle" value="Two-Wheeler Bike" />
+          <div class="pill-grid">
+            <button type="button" class="pill-btn veh-pill active" onclick="pickPill('.veh-pill',this,'set-vehicle','Two-Wheeler Bike')">Sport Bike</button>
+            <button type="button" class="pill-btn veh-pill" onclick="pickPill('.veh-pill',this,'set-vehicle','Scooter / EV')">Scooter / EV</button>
+            <button type="button" class="pill-btn veh-pill" onclick="pickPill('.veh-pill',this,'set-vehicle','Delivery Van')">Express Van</button>
           </div>
+
+          <input type="hidden" id="set-currency" value="INR:₹:45" />
+          <div class="pill-grid">
+            <button type="button" class="pill-btn cur-pill active" onclick="pickPill('.cur-pill',this,'set-currency','INR:₹:45')">INR (₹45)</button>
+            <button type="button" class="pill-btn cur-pill" onclick="pickPill('.cur-pill',this,'set-currency','USD:$:5')">USD ($5)</button>
+            <button type="button" class="pill-btn cur-pill" onclick="pickPill('.cur-pill',this,'set-currency','EUR:€:4.5')">EUR (€4.5)</button>
+            <button type="button" class="pill-btn cur-pill" onclick="pickPill('.cur-pill',this,'set-currency','GBP:£:4')">GBP (£4)</button>
+            <button type="button" class="pill-btn cur-pill" onclick="pickPill('.cur-pill',this,'set-currency','AED:AED :18')">AED (18)</button>
+            <button type="button" class="pill-btn cur-pill" onclick="pickPill('.cur-pill',this,'set-currency','AMD:֏:1800')">AMD (֏1800)</button>
+          </div>
+
+          <input id="set-city" type="text" placeholder="Operating City & Country" />
+          <input id="set-plate" type="text" placeholder="Vehicle License Plate Number" />
+          <button type="button" class="btn btn-luxury" onclick="savePartnerSettings()">Save Fleet & Currency Settings</button>
         </div>
-        <div class="glass-card">
-          <button class="btn" style="background:rgba(254,226,226,0.9);color:#991B1B;border:1px solid #FCA5A5;" onclick="logoutRider()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" stroke="#991B1B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span>Sign Out / Switch Partner</span>
-          </button>
-        </div>
+
+        <button type="button" class="btn" style="background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5;" onclick="logoutRider()">Sign Out / Switch Partner</button>
       </div>
 
-      <!-- FROSTED GLASS BOTTOM NAVIGATION BAR -->
+      <!-- BOTTOM NAV -->
       <nav class="bottom-glass-nav">
-        <button class="nav-item active" id="nav-tasks" onclick="switchRiderTab('tasks')">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2L3 7l9 5 9-5-9-5z" fill="url(#gold3d)"/><path d="M3 12l9 5 9-5M3 17l9 5 9-5" stroke="url(#burgundy3d)" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <span>Tasks</span>
-        </button>
-        <button class="nav-item" id="nav-history" onclick="switchRiderTab('history')">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="3" stroke="url(#burgundy3d)" stroke-width="1.8"/><path d="M8 12l2.5 2.5L16 9" stroke="url(#gold3d)" stroke-width="2.2" stroke-linecap="round"/></svg>
-          <span>History</span>
-        </button>
-        <button class="nav-item" id="nav-wallet" onclick="switchRiderTab('wallet')">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="3" fill="url(#burgundy3d)"/><circle cx="16" cy="12" r="2" fill="url(#gold3d)"/></svg>
-          <span>Wallet</span>
-        </button>
-        <button class="nav-item" id="nav-profile" onclick="switchRiderTab('profile')">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" fill="url(#gold3d)"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="url(#burgundy3d)" stroke-width="2" stroke-linecap="round"/></svg>
-          <span>Profile</span>
-        </button>
+        <button class="nav-item active" id="nav-tasks" onclick="switchRiderTab('tasks')"><span>Tasks</span></button>
+        <button class="nav-item" id="nav-history" onclick="switchRiderTab('history')"><span>History</span></button>
+        <button class="nav-item" id="nav-wallet" onclick="switchRiderTab('wallet')"><span>Wallet</span></button>
+        <button class="nav-item" id="nav-profile" onclick="switchRiderTab('profile')"><span>Profile</span></button>
       </nav>
     </div>
   </div>
@@ -379,12 +274,71 @@
   </script>
   <script src="firebase-otp.js"></script>
   <script>
+    const COUNTRIES = [
+      { iso:'IN', name:'India', dial:'+91', cur:'INR:₹:45' },
+      { iso:'US', name:'United States', dial:'+1', cur:'USD:$:5' },
+      { iso:'AM', name:'Armenia', dial:'+374', cur:'AMD:֏:1800' },
+      { iso:'GB', name:'United Kingdom', dial:'+44', cur:'GBP:£:4' },
+      { iso:'AE', name:'United Arab Emirates', dial:'+971', cur:'AED:AED :18' },
+      { iso:'SA', name:'Saudi Arabia', dial:'+966', cur:'AED:SAR :18' },
+      { iso:'DE', name:'Germany', dial:'+49', cur:'EUR:€:4.5' },
+      { iso:'FR', name:'France', dial:'+33', cur:'EUR:€:4.5' },
+      { iso:'CA', name:'Canada', dial:'+1', cur:'USD:CA$:6' },
+      { iso:'AU', name:'Australia', dial:'+61', cur:'USD:A$:7' },
+      { iso:'JP', name:'Japan', dial:'+81', cur:'USD:¥:700' },
+      { iso:'SG', name:'Singapore', dial:'+65', cur:'USD:S$:6' },
+      { iso:'RU', name:'Russia', dial:'+7', cur:'USD:₽:400' },
+      { iso:'BR', name:'Brazil', dial:'+55', cur:'USD:R$:20' },
+      { iso:'ZA', name:'South Africa', dial:'+27', cur:'USD:R:75' }
+    ];
+
+    let selectedRegCountry = COUNTRIES[0];
+    let selectedLogCountry = COUNTRIES[0];
+    let pickerTarget = 'reg';
+    let generatedLoginOtp = '';
     let riderProfile = null;
     let isOnline = true;
     let allOrdersRaw = null;
     let cloudOrders = [];
     let activeWatchId = null;
-    let liveTrackingOrderId = null;
+        let liveTrackingOrderId = null;
+
+    function openCountryPicker(target) {
+      pickerTarget = target;
+      document.getElementById('cc-search').value = '';
+      renderCountryList(COUNTRIES);
+      document.getElementById('cc-modal').style.display = 'flex';
+    }
+
+    function filterCountries() {
+      const q = document.getElementById('cc-search').value.trim().toLowerCase();
+      renderCountryList(COUNTRIES.filter(c => c.name.toLowerCase().includes(q) || c.dial.includes(q) || c.iso.toLowerCase().includes(q)));
+    }
+
+    function renderCountryList(list) {
+      document.getElementById('cc-list').innerHTML = list.map(c =>
+        '<button type="button" class="cc-item" onclick="chooseCountry(\'' + c.iso + '\')"><span>' + c.name + ' (' + c.iso + ')</span><b>' + c.dial + '</b></button>'
+      ).join('');
+    }
+
+    function chooseCountry(iso) {
+      const c = COUNTRIES.find(x => x.iso === iso) || COUNTRIES[0];
+      if (pickerTarget === 'reg') {
+        selectedRegCountry = c;
+        document.getElementById('reg-cc-lbl').textContent = c.iso + ' ' + c.dial;
+      } else {
+        selectedLogCountry = c;
+        document.getElementById('log-cc-lbl').textContent = c.iso + ' ' + c.dial;
+      }
+      document.getElementById('cc-modal').style.display = 'none';
+    }
+
+    function switchAuthMode(mode) {
+      document.getElementById('tab-reg').classList.toggle('active', mode === 'reg');
+      document.getElementById('tab-log').classList.toggle('active', mode === 'log');
+      document.getElementById('form-reg').style.display = mode === 'reg' ? 'block' : 'none';
+      document.getElementById('form-log').style.display = mode === 'log' ? 'block' : 'none';
+    }
 
     function pickPill(groupSel, el, hiddenId, val) {
       document.getElementById(hiddenId).value = val;
@@ -392,10 +346,74 @@
       el.classList.add('active');
     }
 
-    function formatGlobalDial(raw) {
-      const cleaned = String(raw || '').replace(/[^\d+]/g, '');
-      if (!cleaned) return '';
-      return cleaned.startsWith('+') ? cleaned : ('+' + cleaned);
+    function registerGlobalPartner() {
+      const name = document.getElementById('reg-name').value.trim();
+      const digits = document.getElementById('reg-phone').value.replace(/\D/g, '');
+      if (!name) { alert('Please enter your Full Legal Name.'); return; }
+      if (digits.length < 6) { alert('Please enter a valid mobile number.'); return; }
+
+      const fullPhone = selectedRegCountry.dial + digits;
+      const partnerId = 'ZEX-' + selectedRegCountry.iso + '-' + digits.slice(-4);
+      riderProfile = {
+        partnerId, name, phone: fullPhone, countryIso: selectedRegCountry.iso,
+        countryName: selectedRegCountry.name, vehicle: 'Two-Wheeler Bike',
+        currencyCfg: selectedRegCountry.cur, city: selectedRegCountry.name, plate: '', joinedAt: Date.now()
+      };
+      localStorage.setItem('zexaq_rider_account', JSON.stringify(riderProfile));
+      if (typeof firebase !== 'undefined' && firebase.database) {
+        firebase.database().ref('zexaq_riders/' + partnerId).set(riderProfile);
+      }
+      bootRiderApp();
+    }
+
+    function handlePartnerOtpLogin() {
+      const name = document.getElementById('log-name').value.trim();
+      const digits = document.getElementById('log-phone').value.replace(/\D/g, '');
+      if (!name || digits.length < 6) { alert('Enter Registered Name and Mobile Number.'); return; }
+
+      const fullPhone = selectedLogCountry.dial + digits;
+      const partnerId = 'ZEX-' + selectedLogCountry.iso + '-' + digits.slice(-4);
+
+      if (!generatedLoginOtp) {
+        generatedLoginOtp = String(Math.floor(1000 + Math.random() * 9000));
+        document.getElementById('otp-verify-row').style.display = 'block';
+        document.getElementById('otp-hint-box').textContent = 'Verification OTP Sent to ' + fullPhone + ': ' + generatedLoginOtp;
+        document.getElementById('log-action-btn').textContent = 'Verify OTP & Sign In →';
+        return;
+      }
+
+      const entered = document.getElementById('log-otp-inp').value.trim();
+      if (entered !== generatedLoginOtp) { alert('Invalid 4-Digit OTP.'); return; }
+
+      const finishLogin = (existing) => {
+        riderProfile = existing || {
+          partnerId, name, phone: fullPhone, countryIso: selectedLogCountry.iso,
+          countryName: selectedLogCountry.name, vehicle: 'Two-Wheeler Bike',
+          currencyCfg: selectedLogCountry.cur, city: selectedLogCountry.name, plate: ''
+        };
+        riderProfile.name = name;
+        localStorage.setItem('zexaq_rider_account', JSON.stringify(riderProfile));
+        generatedLoginOtp = '';
+        bootRiderApp();
+      };
+
+      if (typeof firebase !== 'undefined' && firebase.database) {
+        firebase.database().ref('zexaq_riders/' + partnerId).once('value').then(s => finishLogin(s.val())).catch(() => finishLogin(null));
+      } else finishLogin(null);
+    }
+
+    function savePartnerSettings() {
+      if (!riderProfile) return;
+      riderProfile.vehicle = document.getElementById('set-vehicle').value;
+      riderProfile.currencyCfg = document.getElementById('set-currency').value;
+      riderProfile.city = document.getElementById('set-city').value.trim() || riderProfile.countryName;
+      riderProfile.plate = document.getElementById('set-plate').value.trim().toUpperCase();
+      localStorage.setItem('zexaq_rider_account', JSON.stringify(riderProfile));
+      if (typeof firebase !== 'undefined' && firebase.database) {
+        firebase.database().ref('zexaq_riders/' + riderProfile.partnerId).set(riderProfile);
+      }
+      alert('Fleet & Currency Settings Saved!');
+      renderAllViews();
     }
 
     function getOrderHandoverPin(ord) {
@@ -405,14 +423,14 @@
     }
 
     function getRiderRateInfo() {
-      const parts = String((riderProfile && riderProfile.currencyCfg) || 'USD:$:5').split(':');
-      return { code: parts[0] || 'USD', symbol: parts[1] || '$', rate: Number(parts[2]) || 5 };
+      const parts = String((riderProfile && riderProfile.currencyCfg) || 'INR:₹:45').split(':');
+      return { code: parts[0] || 'INR', symbol: parts[1] || '₹', rate: Number(parts[2]) || 45 };
     }
 
     function bootRiderApp() {
       try { riderProfile = JSON.parse(localStorage.getItem('zexaq_rider_account') || 'null'); } catch (e) {}
       if (!riderProfile || !riderProfile.partnerId) {
-        document.getElementById('auth-screen').style.display = 'block';
+        document.getElementById('auth-screen').style.display = 'flex';
         document.getElementById('main-app').style.display = 'none';
         return;
       }
@@ -421,34 +439,11 @@
       document.getElementById('hdr-partner-id').textContent = riderProfile.name + ' • ' + riderProfile.partnerId;
       document.getElementById('hist-rider-id').textContent = riderProfile.partnerId;
       document.getElementById('prof-name').textContent = riderProfile.name;
-      document.getElementById('prof-id').textContent = 'Partner ID: ' + riderProfile.partnerId;
-      document.getElementById('prof-city').textContent = 'Operating Hub: ' + (riderProfile.city || 'Worldwide');
-      document.getElementById('prof-phone').textContent = 'Mobile: ' + riderProfile.phone;
-      document.getElementById('prof-vehicle').textContent = 'Fleet Vehicle: ' + riderProfile.vehicle + (riderProfile.plate ? (' (' + riderProfile.plate + ')') : '');
-      const rInfo = getRiderRateInfo();
-      document.getElementById('wallet-rate-txt').textContent = 'Rate: ' + rInfo.symbol + rInfo.rate + ' ' + rInfo.code + ' per verified delivery • Global Payout';
+      document.getElementById('prof-id').textContent = 'Lifetime ID: ' + riderProfile.partnerId;
+      document.getElementById('prof-phone').textContent = 'Mobile: ' + riderProfile.phone + ' (' + (riderProfile.countryName || '') + ')';
+      document.getElementById('set-city').value = riderProfile.city || '';
+      document.getElementById('set-plate').value = riderProfile.plate || '';
       renderAllViews();
-    }
-
-    function loginOrRegisterRider() {
-      const phone = formatGlobalDial(document.getElementById('reg-phone').value.trim());
-      const name = document.getElementById('reg-name').value.trim();
-      const city = document.getElementById('reg-city').value.trim() || 'Global Hub';
-      const vehicle = document.getElementById('reg-vehicle').value;
-      const currencyCfg = document.getElementById('reg-currency').value;
-      const plate = document.getElementById('reg-plate').value.trim().toUpperCase();
-      if (!phone || phone.length < 8) { alert('Please enter your international mobile number with country code (+1, +374, +91...)'); return; }
-      if (!name) { alert('Please enter your full name'); return; }
-
-      const numDigits = phone.replace(/\D/g, '');
-      const partnerId = 'ZEX-GLB-' + numDigits.slice(-4);
-      riderProfile = { partnerId, name, phone, city, vehicle, currencyCfg, plate, joinedAt: Date.now() };
-      localStorage.setItem('zexaq_rider_account', JSON.stringify(riderProfile));
-
-      if (typeof firebase !== 'undefined' && firebase.database) {
-        firebase.database().ref('zexaq_riders/' + partnerId).set(riderProfile);
-      }
-      bootRiderApp();
     }
 
     function logoutRider() {
@@ -461,9 +456,8 @@
     function toggleDutyStatus() {
       isOnline = !isOnline;
       const btn = document.getElementById('duty-toggle-btn');
-      document.getElementById('duty-txt').textContent = isOnline ? 'ONLINE' : 'OFFLINE';
-      btn.className = 'duty-btn ' + (isOnline ? 'duty-on' : 'duty-off');
-      document.getElementById('offline-banner').style.display = isOnline ? 'none' : 'block';
+      btn.textContent = isOnline ? '● ONLINE' : '○ OFFLINE';
+      btn.style.background = isOnline ? '#16A34A' : '#4B5563';
       document.getElementById('active-tasks-container').style.display = isOnline ? 'block' : 'none';
     }
 
@@ -476,184 +470,101 @@
 
     function ingestOrders(val) {
       allOrdersRaw = val;
-      if (Array.isArray(val)) cloudOrders = val.filter(Boolean);
-      else if (val && typeof val === 'object') cloudOrders = Object.values(val).filter(Boolean);
-      else cloudOrders = [];
+      cloudOrders = Array.isArray(val) ? val.filter(Boolean) : (val && typeof val === 'object' ? Object.values(val).filter(Boolean) : []);
       renderAllViews();
     }
-
     try { ingestOrders(JSON.parse(localStorage.getItem('vexa_orders') || '[]')); } catch (e) {}
-
     function bindCloudOrders() {
       if (typeof firebase !== 'undefined' && firebase.database) {
-        firebase.database().ref('vexa_orders').on('value', snap => {
-          const val = snap.val();
-          if (val) ingestOrders(val);
-        });
-      } else {
-        setTimeout(bindCloudOrders, 500);
-      }
+        firebase.database().ref('vexa_orders').on('value', s => { if (s.val()) ingestOrders(s.val()); });
+      } else setTimeout(bindCloudOrders, 500);
     }
     bindCloudOrders();
 
     function renderAllViews() {
       if (!riderProfile) return;
       const rInfo = getRiderRateInfo();
-      const activeList = cloudOrders.filter(o => {
-        const st = String(o.status || '').toLowerCase();
-        return !st.includes('deliver') && !st.includes('cancel');
-      });
-      const myDeliveredList = cloudOrders.filter(o => {
-        const st = String(o.status || '').toLowerCase();
-        return st.includes('deliver') && (!o.deliveredByPartnerId || o.deliveredByPartnerId === riderProfile.partnerId);
-      });
+      const activeList = cloudOrders.filter(o => !String(o.status || '').toLowerCase().match(/deliver|cancel/));
+      const myDelivered = cloudOrders.filter(o => String(o.status || '').toLowerCase().includes('deliver') && (!o.deliveredByPartnerId || o.deliveredByPartnerId === riderProfile.partnerId));
+      const earn = (myDelivered.length * rInfo.rate).toFixed(rInfo.rate % 1 === 0 ? 0 : 2);
 
-      const earnings = (myDeliveredList.length * rInfo.rate).toFixed(rInfo.rate % 1 === 0 ? 0 : 2);
       document.getElementById('kpi-active').textContent = activeList.length;
-      document.getElementById('kpi-done').textContent = myDeliveredList.length;
-      document.getElementById('kpi-earn').textContent = rInfo.symbol + earnings;
-      document.getElementById('wallet-balance').textContent = rInfo.symbol + earnings + ' ' + rInfo.code;
+      document.getElementById('kpi-done').textContent = myDelivered.length;
+      document.getElementById('kpi-earn').textContent = rInfo.symbol + earn;
+      document.getElementById('wallet-balance').textContent = rInfo.symbol + earn + ' ' + rInfo.code;
+      document.getElementById('wallet-rate-txt').textContent = 'Rate: ' + rInfo.symbol + rInfo.rate + ' ' + rInfo.code + ' per delivery';
 
       const taskBox = document.getElementById('active-tasks-container');
-      if (!activeList.length) {
-        taskBox.innerHTML =
-          '<div class="glass-card" style="text-align:center;padding:30px 16px;">' +
-            '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" style="margin-bottom:8px;"><circle cx="12" cy="12" r="9.5" stroke="url(#gold3d)" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5" stroke="url(#burgundy3d)" stroke-width="1.6"/><path d="M3 12H21" stroke="url(#gold3d)" stroke-width="1.6"/></svg>' +
-            '<div style="font-size:14px;font-weight:900;color:#3E140F;">No Active Global Tasks</div>' +
-            '<div style="font-size:12px;color:#686B78;margin-top:4px;">Orders marked "Out for Delivery" or "Shipped" appear here automatically.</div>' +
-          '</div>';
-      } else {
-        taskBox.innerHTML = activeList.map(o => {
-          const custPhone = formatGlobalDial(o.phone || o.customerPhone || o.mobile || o.contact || '');
-          const navDest = (o.homeLat && o.homeLng) ? (o.homeLat + ',' + o.homeLng) : encodeURIComponent(o.address || '');
-          const navUrl = 'https://www.' + 'google.' + 'com/maps/dir/?api=1&destination=' + navDest + '&travelmode=two-wheeler';
-          const isThisLive = liveTrackingOrderId === o.id;
-          return '<div class="glass-card">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
-              '<b style="font-size:14.5px;color:#3E140F;">#' + o.id + '</b>' +
-              '<span class="badge-gold">' + (o.status || 'Out for Delivery') + '</span>' +
-            '</div>' +
-            '<div style="margin-bottom:8px;"><span class="badge-green"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#166534" stroke-width="2.5" stroke-linecap="round"/></svg>PREPAID VERIFIED • Zero Cash Collect</span></div>' +
-            '<div style="font-size:13.5px;font-weight:800;color:#1A110E;">' + (o.name || 'Customer') + '</div>' +
-            '<div style="font-size:11.5px;color:#5C1D16;font-weight:700;margin:4px 0;">Package: ' + (o.itemsSummary || 'ZEXAQ Worldwide Parcel') + '</div>' +
-            '<div style="font-size:12px;color:#4B5563;line-height:1.45;margin-bottom:10px;">Destination: ' + (o.address || '') + '</div>' +
-            '<div class="btn-row">' +
-              '<a href="' + navUrl + '" target="_blank" class="btn btn-nav"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z" fill="#fff"/></svg>Navigate Map</a>' +
-              '<a href="' + (custPhone ? ('tel:' + custPhone) : '#') + '" class="btn btn-call"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.79 19.79 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" fill="#fff"/></svg>Call Customer</a>' +
-            '</div>' +
-            '<button class="btn btn-luxury" style="margin-top:9px;" onclick="startLiveGpsForOrder(\'' + o.id + '\')">' +
-              '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" fill="#FDE047"/><circle cx="12" cy="12" r="8" stroke="#FDE047" stroke-width="1.8" stroke-dasharray="3 3"/></svg>' +
-              '<span>' + (isThisLive ? 'Broadcasting Satellite GPS...' : 'Start Live GPS Broadcast') + '</span>' +
-            '</button>' +
-            '<div class="otp-glass">' +
-              '<div style="font-size:11px;font-weight:800;color:#92400E;margin-bottom:6px;display:flex;align-items:center;gap:5px;">' +
-                '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="4" y="11" width="16" height="10" rx="2" fill="url(#gold3d)"/><path d="M8 11V7a4 4 0 018 0v4" stroke="#92400E" stroke-width="2"/></svg>' +
-                '<span>Ask Customer 4-Digit Delivery PIN</span>' +
+      taskBox.innerHTML = !activeList.length
+        ? '<div class="glass-card" style="text-align:center;padding:26px;"><b style="color:#3E140F;">No Active Deliveries</b><div style="font-size:12px;color:#686B78;margin-top:4px;">Orders marked Out for Delivery appear here live.</div></div>'
+        : activeList.map(o => {
+            const rawPh = String(o.phone || o.customerPhone || o.mobile || '').replace(/[^\d+]/g, '');
+            const custDial = rawPh ? (rawPh.startsWith('+') ? rawPh : '+' + rawPh) : '';
+            const navDest = (o.homeLat && o.homeLng) ? (o.homeLat + ',' + o.homeLng) : encodeURIComponent(o.address || '');
+            const navUrl = 'https://www.' + 'google.' + 'com/maps/dir/?api=1&destination=' + navDest + '&travelmode=two-wheeler';
+            return '<div class="glass-card" style="margin-bottom:10px;">' +
+              '<div style="display:flex;justify-content:space-between;margin-bottom:6px;"><b style="color:#3E140F;">#' + o.id + '</b><span class="badge-gold">' + (o.status || 'Out for Delivery') + '</span></div>' +
+              '<div style="margin-bottom:6px;"><span class="badge-green">PREPAID VERIFIED • Zero Cash Collect</span></div>' +
+              '<div style="font-size:13px;font-weight:800;">' + (o.name || 'Customer') + '</div>' +
+              '<div style="font-size:11.5px;color:#5C1D16;font-weight:700;margin:3px 0;">Items: ' + (o.itemsSummary || 'ZEXAQ Order') + '</div>' +
+              '<div style="font-size:12px;color:#4B5563;margin-bottom:8px;">Address: ' + (o.address || '') + '</div>' +
+              '<div class="btn-row">' +
+                '<a href="' + navUrl + '" target="_blank" class="btn btn-nav">Navigate Map</a>' +
+                '<a href="' + (custDial ? ('tel:' + custDial) : '#') + '" class="btn btn-call">Call Customer</a>' +
               '</div>' +
-              '<input id="pin-input-' + o.id + '" type="tel" maxlength="4" placeholder="Enter 4-Digit PIN" style="background:#fff;text-align:center;font-weight:900;letter-spacing:5px;margin-bottom:5px;" />' +
-              '<button class="btn btn-deliver" onclick="completeOrderWithPin(\'' + o.id + '\')">' +
-                '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>' +
-                '<span>Verify PIN & Mark Delivered (+' + rInfo.symbol + rInfo.rate + ')</span>' +
-              '</button>' +
-            '</div>' +
-          '</div>';
-        }).join('');
-      }
+              '<button class="btn btn-luxury" style="margin-top:8px;" onclick="startLiveGpsForOrder(\'' + o.id + '\')">' + (liveTrackingOrderId === o.id ? 'Broadcasting Live GPS...' : 'Start Live GPS') + '</button>' +
+              '<div class="otp-glass">' +
+                '<div style="font-size:11px;font-weight:800;color:#92400E;margin-bottom:5px;">Ask Customer 4-Digit Delivery PIN</div>' +
+                '<input id="pin-input-' + o.id + '" type="tel" maxlength="4" placeholder="Enter 4-Digit PIN" style="text-align:center;font-weight:900;letter-spacing:4px;margin-bottom:4px;" />' +
+                '<button class="btn btn-deliver" onclick="completeOrderWithPin(\'' + o.id + '\')">Verify PIN & Mark Delivered (+' + rInfo.symbol + rInfo.rate + ')</button>' +
+              '</div></div>';
+          }).join('');
 
-      const histBox = document.getElementById('history-list-container');
-      if (!myDeliveredList.length) {
-        histBox.innerHTML = '<div class="glass-card" style="text-align:center;color:#686B78;font-size:12.5px;">No verified deliveries completed yet.</div>';
-      } else {
-        histBox.innerHTML = myDeliveredList.map(o =>
-          '<div class="glass-card">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-              '<b style="color:#3E140F;">#' + o.id + '</b>' +
-              '<span class="badge-green">Delivered (+' + rInfo.symbol + rInfo.rate + ')</span>' +
-            '</div>' +
-            '<div style="font-size:12.5px;font-weight:800;margin-top:5px;">' + (o.name || 'Customer') + '</div>' +
-            '<div style="font-size:11.5px;color:#686B78;margin-top:2px;">' + (o.address || '') + '</div>' +
-          '</div>'
-        ).join('');
-      }
+      document.getElementById('history-list-container').innerHTML = !myDelivered.length
+        ? '<div class="glass-card" style="text-align:center;color:#686B78;font-size:12px;">No completed deliveries yet.</div>'
+        : myDelivered.map(o => '<div class="glass-card" style="margin-bottom:8px;padding:13px;"><div style="display:flex;justify-content:space-between;"><b style="color:#3E140F;">#' + o.id + '</b><span class="badge-green">Delivered (+' + rInfo.symbol + rInfo.rate + ')</span></div><div style="font-size:12px;font-weight:700;margin-top:4px;">' + (o.name || 'Customer') + '</div></div>').join('');
     }
 
     function startLiveGpsForOrder(ordId) {
-      if (!navigator.geolocation) { alert('GPS not supported on this device'); return; }
+      if (!navigator.geolocation) { alert('GPS not supported'); return; }
       if (activeWatchId !== null) navigator.geolocation.clearWatch(activeWatchId);
       liveTrackingOrderId = ordId;
       renderAllViews();
-
       activeWatchId = navigator.geolocation.watchPosition(pos => {
-        const payload = {
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-          riderName: riderProfile.name + ' (' + riderProfile.partnerId + ')',
-          riderPhone: riderProfile.phone,
-          updatedAt: Date.now()
-        };
         if (typeof firebase !== 'undefined' && firebase.database) {
-          firebase.database().ref('zexaq_live_gps/' + String(ordId).replace(/^#/, '')).set(payload);
+          firebase.database().ref('zexaq_live_gps/' + String(ordId).replace(/^#/, '')).set({
+            lat: pos.coords.latitude, lng: pos.coords.longitude,
+            riderName: riderProfile.name + ' (' + riderProfile.partnerId + ')',
+            riderPhone: riderProfile.phone, updatedAt: Date.now()
+          });
         }
-      }, err => {
-        alert('Please turn ON Phone Location/GPS: ' + err.message);
-      }, { enableHighAccuracy: true, maximumAge: 2000 });
+      }, err => alert('Enable Phone GPS: ' + err.message), { enableHighAccuracy: true, maximumAge: 2000 });
     }
 
     function completeOrderWithPin(ordId) {
-      const inp = document.getElementById('pin-input-' + ordId);
-      const entered = (inp ? inp.value : '').trim();
+      const entered = (document.getElementById('pin-input-' + ordId)?.value || '').trim();
       const ord = cloudOrders.find(o => o && o.id === ordId);
-      if (!ord) return;
-      const expected = getOrderHandoverPin(ord);
-      if (entered !== expected) {
-        alert('Invalid Delivery PIN. Please ask the customer for their 4-digit handover PIN.');
-        return;
-      }
-
+      if (!ord || entered !== getOrderHandoverPin(ord)) { alert('Invalid 4-Digit Delivery PIN.'); return; }
       if (activeWatchId !== null) { navigator.geolocation.clearWatch(activeWatchId); activeWatchId = null; }
       liveTrackingOrderId = null;
       ord.status = 'Delivered';
       ord.deliveredByPartnerId = riderProfile.partnerId;
-      ord.deliveredByName = riderProfile.name;
-      ord.deliveredAt = new Date().toISOString();
-
       if (typeof firebase !== 'undefined' && firebase.database) {
         firebase.database().ref('vexa_orders').set(allOrdersRaw || cloudOrders);
         firebase.database().ref('zexaq_live_gps/' + String(ordId).replace(/^#/, '')).remove();
       }
-      try {
-        const loc = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
-        const idx = loc.findIndex(x => x && x.id === ordId);
-        if (idx !== -1) {
-          loc[idx].status = 'Delivered';
-          loc[idx].deliveredByPartnerId = riderProfile.partnerId;
-          localStorage.setItem('vexa_orders', JSON.stringify(loc));
-        }
-      } catch (e) {}
-
-      const rInfo = getRiderRateInfo();
-      alert('Order #' + ordId + ' Verified & Delivered! ' + rInfo.symbol + rInfo.rate + ' added to your Partner Wallet.');
+      alert('Order #' + ordId + ' Delivered!');
       renderAllViews();
     }
 
     function requestRiderPayout() {
       const acc = document.getElementById('payout-account').value.trim();
-      const method = document.getElementById('payout-method').value;
-      if (!acc) { alert('Please enter your PayPal email, IBAN, or UPI ID'); return; }
+      if (!acc) { alert('Enter PayPal, IBAN, or UPI ID.'); return; }
       const bal = document.getElementById('wallet-balance').textContent;
       if (typeof firebase !== 'undefined' && firebase.database) {
-        firebase.database().ref('zexaq_rider_payouts').push({
-          partnerId: riderProfile.partnerId,
-          name: riderProfile.name,
-          phone: riderProfile.phone,
-          city: riderProfile.city,
-          method,
-          account: acc,
-          amount: bal,
-          requestedAt: new Date().toISOString()
-        });
+        firebase.database().ref('zexaq_rider_payouts').push({ partnerId: riderProfile.partnerId, name: riderProfile.name, account: acc, amount: bal, requestedAt: new Date().toISOString() });
       }
-      document.getElementById('payout-msg').textContent = 'Payout request (' + bal + ' via ' + method + ') submitted for ' + acc;
+      document.getElementById('payout-msg').textContent = 'Payout request (' + bal + ') submitted for ' + acc;
     }
 
     bootRiderApp();
