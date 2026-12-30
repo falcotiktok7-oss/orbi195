@@ -948,41 +948,50 @@ window.updateOrderTracking = async function(orderIdx, newStatus, courierName, aw
   refreshDashboard();
 
   const rawPh = String(orders[orderIdx].rawMobile || orders[orderIdx].phone || '').replace(/\D/g, '');
-  if ((newStatus === 'Delivered' || newStatus === 'Cancelled') && rawPh.length >= 10) {
+  if ((newStatus === 'Out for Delivery' || newStatus === 'Delivered' || newStatus === 'Cancelled') && rawPh.length >= 10) {
     const waPhone = '91' + rawPh.slice(-10);
     const custName = orders[orderIdx].name || 'Valued Customer';
     const ordId = orders[orderIdx].id || '';
     const itemTxt = orders[orderIdx].itemsSummary || 'ZEXAQ Order';
     const trackLine = (courierName || awbNumber)
-      ? '\n🚚 *Courier:* ' + (courierName || 'Express') + (awbNumber ? ' (' + awbNumber + ')' : '')
+      ? '\n• *Courier:* ' + (courierName || 'Express') + (awbNumber ? ' (*' + awbNumber + '*)' : '')
       : '';
 
     const brandCfg = JSON.parse(localStorage.getItem('zexaq_admin_brand') || '{}');
-    const fallbackDomain = 'https://orbi195' + '.vercel.app';
-    const cleanSiteUrl = (brandCfg.siteUrl || window.location.origin || fallbackDomain).replace(/\/+$/, '');
-    const cleanEmail = brandCfg.supportEmail || 'support@zexaq.com';
- const statusPageUrl = cleanSiteUrl + '/' +
-   (newStatus === 'Delivered' ? 'Thanks.html' : 'support.html') +
-   '?id=' + encodeURIComponent(ordId);
+    const cleanSiteUrl = (brandCfg.siteUrl || window.location.origin || 'https://vercel.app').replace(/\/+$/, '');
+    const statusPageUrl = cleanSiteUrl + '/' + (newStatus === 'Delivered' ? 'Thanks.html' : (newStatus === 'Cancelled' ? 'support.html' : '')) + (newStatus === 'Out for Delivery' ? '' : ('?id=' + encodeURIComponent(ordId)));
 
-    const msg = newStatus === 'Delivered'
-      ? '🎉 *Order Delivered Successfully!* ✅\n\n' +
+    let msg = '';
+    if (newStatus === 'Out for Delivery') {
+      msg = '🚚 *Out for Delivery Today!* ✨\n\n' +
         'Hello *' + custName + '*,\n' +
-        'Your *ZEXAQ Worldwide* package has been safely delivered! 📦✨\n\n' +
-        '🧾 *Order ID:* #' + ordId + '\n' +
-        '🛍️ *Items:* ' + itemTxt +
+        'Great news! Our delivery partner is on the way to deliver your *ZEXAQ Worldwide* order today! 🛵\n' +
+        '• *Order ID:* #' + ordId + '\n' +
+        '• *Items:* ' + itemTxt +
         trackLine + '\n\n' +
-        '🌟 *View Delivery Receipt & Rate Product:*\n' +
-        '👉 ' + statusPageUrl + '\n\n' +
-        'Thank you for shopping with *ZEXAQ Worldwide*! 💛'
-      : '❌ *Order Cancelled*\n\n' +
+        '📍 *Track Your Delivery Rider Live on Map:*\n' +
+        '👉 ' + cleanSiteUrl + '\n\n' +
+        'Please keep your phone reachable. Team *ZEXAQ Worldwide* 💛';
+    } else if (newStatus === 'Delivered') {
+      msg = '🎉 *Order Delivered Successfully!* ✨\n\n' +
         'Hello *' + custName + '*,\n' +
-        'Your *ZEXAQ Worldwide* order has been cancelled.\n\n' +
-        '🧾 *Order ID:* #' + ordId + '\n' +
-        '🛍️ *Items:* ' + itemTxt + '\n\n' +
-        '🔄 *View Cancellation Details & Shop Again:*\n' +
+        'Your *ZEXAQ Worldwide* package has been safely delivered! 📦\n' +
+        '• *Order ID:* #' + ordId + '\n' +
+        '• *Items:* ' + itemTxt +
+        trackLine + '\n\n' +
+        '⭐ *View Delivery Receipt & Rate Product:*\n' +
+        '👉 ' + statusPageUrl + '\n\n' +
+        'Thank you for shopping with *ZEXAQ Worldwide*! 💛';
+    } else {
+      msg = '❌ *Order Cancelled*\n\n' +
+        'Hello *' + custName + '*,\n' +
+        'Your *ZEXAQ Worldwide* order has been cancelled.\n' +
+        '• *Order ID:* #' + ordId + '\n' +
+        '• *Items:* ' + itemTxt + '\n\n' +
+        '🔎 *View Cancellation Details & Shop Again:*\n' +
         '👉 ' + statusPageUrl + '\n\n' +
         'Team *ZEXAQ Worldwide* 🤝';
+    }
 
 
      let waCfg = JSON.parse(localStorage.getItem('zexaq_admin_wa') || '{}');
