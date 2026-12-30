@@ -3656,6 +3656,13 @@ function openOfficialAppStore() {
       navigator.geolocation.getCurrentPosition(pos => {
         window.__zexaqCapturedGps = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         localStorage.setItem('zexaq_last_exact_gps', JSON.stringify(window.__zexaqCapturedGps));
+        setTimeout(() => {
+          const areaEl = document.querySelector('input[placeholder*="Area / Mohalla"]');
+          const cityEl = document.querySelector('input[placeholder*="City"]');
+          const houseEl = document.querySelector('input[placeholder*="House No."]');
+          if (areaEl && !areaEl.value.trim() && cityEl && cityEl.value.trim()) areaEl.value = cityEl.value.trim();
+          if (houseEl && !houseEl.value.trim()) { houseEl.style.borderColor = '#D97706'; houseEl.focus(); }
+        }, 900);
       }, () => {}, { enableHighAccuracy: true, timeout: 8000 });
     }
   }, true);
