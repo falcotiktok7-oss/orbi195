@@ -3694,7 +3694,7 @@ function openOfficialAppStore() {
       if (!L) return;
 
       // 1. Geocode Customer Address to Real City/Area Coordinates
-      let homeLat = 25.2458, homeLng = 79.1337; // Default Mauranipur/Jhansi
+      let homeLat = 25.2458, homeLng = 79.1337;
       try {
         const cleanAddr = String(order.address || '').replace(/Dist\./gi, '').trim();
         if (cleanAddr) {
@@ -3707,11 +3707,11 @@ function openOfficialAppStore() {
         }
       } catch (e) {}
 
-      let riderLat = homeLat - 0.015, riderLng = homeLng - 0.015;
-      const map = L.map('zx-leaflet-box', { zoomControl: false }).setView([(homeLat + riderLat) / 2, (homeLng + riderLng) / 2], 14);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© ZEXAQ Maps' }).addTo(map);
+      let riderLat = homeLat - 0.014, riderLng = homeLng - 0.014;
+      const map = L.map('zx-leaflet-box', { zoomControl: false }).setView([(homeLat + riderLat) / 2, (homeLng + riderLng) / 2], 15);
+      L.tileLayer('https://{s}about:sanitized{z}/{x}/{y}{r}.png', { attribution: '© ZEXAQ Live' }).addTo(map);
 
-      // 2. Fetch Real Road Path (OSRM Turn-by-Turn Road Coordinates)
+      // 2. Fetch Real Turn-by-Turn Road Coordinates
       let roadCoords = [[riderLat, riderLng], [homeLat, homeLng]];
       try {
         const rRes = await fetch('https://router.' + 'project-osrm.' + 'org/route/v1/driving/' + riderLng + ',' + riderLat + ';' + homeLng + ',' + homeLat + '?overview=full&geometries=geojson');
@@ -3721,23 +3721,59 @@ function openOfficialAppStore() {
         }
       } catch (e) {}
 
-      // Animated Glowing Road Path
-      L.polyline(roadCoords, { color: '#3E140F', weight: 6, opacity: 0.25 }).addTo(map);
-      const activeRoad = L.polyline(roadCoords, { color: '#3E140F', weight: 4, dashArray: '8, 10' }).addTo(map);
-      map.fitBounds(activeRoad.getBounds(), { padding: [36, 36] });
+      // 3. Cartoon CSS Animations (Spinning Wheels, Engine Bounce, Smoke Puffs, Flowing Road, Home Radar Pulse)
+      if (!document.getElementById('zx-cartoon-map-css')) {
+        const st = document.createElement('style');
+        st.id = 'zx-cartoon-map-css';
+        st.textContent = `
+          .leaflet-marker-icon.zx-smooth-bike { transition: transform 1.1s linear !important; }
+          @keyframes zxScooterBounce { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-2.5px); } }
+          @keyframes zxWheelSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+          @keyframes zxSmokePuff { 0% { opacity:0.85; transform: translate(0,0) scale(0.5); } 100% { opacity:0; transform: translate(-14px,-6px) scale(1.6); } }
+          @keyframes zxHomePulse { 0% { transform: scale(0.8); opacity: 0.85; } 100% { transform: scale(2.1); opacity: 0; } }
+          @keyframes zxRoadFlow { to { stroke-dashoffset: -36; } }
+          .zx-flowing-road { animation: zxRoadFlow 1.2s linear infinite; }
+          .zx-bike-body { animation: zxScooterBounce 0.35s ease-in-out infinite; }
+          .zx-wheel { transform-box: fill-box; transform-origin: center; animation: zxWheelSpin 0.45s linear infinite; }
+          .zx-smoke-1 { animation: zxSmokePuff 0.9s ease-out infinite; }
+          .zx-smoke-2 { animation: zxSmokePuff 0.9s ease-out 0.45s infinite; }
+          .zx-home-ring { position:absolute; inset:-6px; border-radius:50%; border:2.5px solid #16A34A; animation: zxHomePulse 1.6s ease-out infinite; }
+        `;
+        document.head.appendChild(st);
+      }
 
-      // Forward-Facing Scooter (Flipped Right with scaleX(-1) + Smooth Glide CSS)
-      const styleTag = document.createElement('style');
-      styleTag.textContent = '.leaflet-marker-icon.zx-smooth-bike { transition: transform 1.6s linear !important; }';
-      document.head.appendChild(styleTag);
+      // Glowing Multi-Layer Cartoon Road
+      L.polyline(roadCoords, { color: '#3E140F', weight: 9, opacity: 0.22, lineCap: 'round' }).addTo(map);
+      const activeRoad = L.polyline(roadCoords, { color: '#D97706', weight: 5, dashArray: '10, 8', className: 'zx-flowing-road', lineCap: 'round' }).addTo(map);
+      map.fitBounds(activeRoad.getBounds(), { padding: [40, 40] });
 
+      // Animated Home Marker with Live Radar Ring
       const homeIcon = L.divIcon({
-        html: '<div style="width:34px;height:34px;border-radius:50%;background:#fff;border:2.5px solid #3E140F;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 3px 10px rgba(0,0,0,0.2);">🏠</div>',
-        className: '', iconSize: [34, 34], iconAnchor: [17, 17]
+        html: '<div style="position:relative;width:38px;height:38px;border-radius:50%;background:#fff;border:2.5px solid #16A34A;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 4px 12px rgba(22,163,74,0.3);"><div class="zx-home-ring"></div>🏠</div>',
+        className: '', iconSize: [38, 38], iconAnchor: [19, 19]
       });
+
+      // Custom Animated Cartoon Delivery Scooter SVG (Spinning Wheels + Rider Helmet + Exhaust Smoke)
+      const cartoonScooterSvg =
+        '<div id="zx-bike-flip" style="width:52px;height:44px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 5px 8px rgba(62,20,15,0.45));transition:transform 0.3s ease;">' +
+          '<svg class="zx-bike-body" width="52" height="44" viewBox="0 0 64 52" fill="none" xmlns="http://w3.org">' +
+            '<circle class="zx-smoke-1" cx="10" cy="36" r="3.5" fill="#CBD5E1"/>' +
+            '<circle class="zx-smoke-2" cx="8" cy="34" r="2.8" fill="#E2E8F0"/>' +
+            '<rect x="12" y="18" width="14" height="12" rx="3" fill="#3E140F" stroke="#FDE047" stroke-width="1.5"/>' +
+            '<text x="19" y="26" text-anchor="middle" fill="#FDE047" font-size="6.5" font-weight="900" font-family="sans-serif">ZX</text>' +
+            '<path d="M16 32 H44 L49 22 H41 L37 30 H24 L20 26 H14 Z" fill="#D97706"/>' +
+            '<path d="M42 14 L46 23" stroke="#3E140F" stroke-width="3" stroke-linecap="round"/>' +
+            '<circle cx="33" cy="11" r="5.5" fill="#3E140F"/>' +
+            '<path d="M33 8 H38.5 A3 3 0 0 1 38.5 13 H33 Z" fill="#FDE047"/>' +
+            '<path d="M28 17 L34 17 L39 22 L33 25 Z" fill="#1E293B"/>' +
+            '<g class="zx-wheel"><circle cx="18" cy="38" r="7" fill="#0F172A" stroke="#FDE047" stroke-width="2"/><line x1="18" y1="31" x2="18" y2="45" stroke="#fff" stroke-width="1.5"/><line x1="11" y1="38" x2="25" y2="38" stroke="#fff" stroke-width="1.5"/></g>' +
+            '<g class="zx-wheel"><circle cx="46" cy="38" r="7" fill="#0F172A" stroke="#FDE047" stroke-width="2"/><line x1="46" y1="31" x2="46" y2="45" stroke="#fff" stroke-width="1.5"/><line x1="39" y1="38" x2="53" y2="38" stroke="#fff" stroke-width="1.5"/></g>' +
+          '</svg>' +
+        '</div>';
+
       const bikeIcon = L.divIcon({
-        html: '<div id="zx-bike-sprite" style="width:38px;height:38px;border-radius:50%;background:#3E140F;border:2.5px solid #FDE047;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 12px rgba(62,20,15,0.45);"><span style="display:inline-block;transform:scaleX(-1);">🛵</span></div>',
-        className: 'zx-smooth-bike', iconSize: [38, 38], iconAnchor: [19, 19]
+        html: cartoonScooterSvg,
+        className: 'zx-smooth-bike', iconSize: [52, 44], iconAnchor: [26, 36]
       });
 
       L.marker([homeLat, homeLng], { icon: homeIcon }).addTo(map);
@@ -3762,22 +3798,29 @@ function openOfficialAppStore() {
         });
       }
 
-      // Smooth Step-by-Step Road Animation along Actual Street Turns
+      // Smooth Cartoon Road Movement + Live ETA Countdown
       let stepIdx = 0;
+      const totalSteps = Math.max(1, roadCoords.length - 1);
       liveMapTimer = setInterval(() => {
-        if (realGpsActive || stepIdx >= roadCoords.length - 1) return;
+        if (realGpsActive || stepIdx >= totalSteps) return;
         const prev = roadCoords[stepIdx];
         stepIdx++;
         const next = roadCoords[stepIdx];
-        const sprite = document.getElementById('zx-bike-sprite');
-        if (sprite) {
+        const flipEl = document.getElementById('zx-bike-flip');
+        if (flipEl) {
           const goingRight = next[1] >= prev[1];
-          sprite.firstElementChild.style.transform = goingRight ? 'scaleX(-1)' : 'scaleX(1)';
+          flipEl.style.transform = goingRight ? 'scaleX(1)' : 'scaleX(-1)';
         }
         riderMarker.setLatLng(next);
         activeRoad.setLatLngs(roadCoords.slice(stepIdx));
-      }, 1800);
+        const remPct = Math.max(0, 1 - stepIdx / totalSteps);
+        const mins = Math.max(1, Math.round(remPct * 12));
+        const km = Math.max(0.1, (remPct * 2.4)).toFixed(1);
+        const etaEl = document.getElementById('zx-map-eta');
+        if (etaEl) etaEl.textContent = '🛵 ' + km + ' km away • Arriving in ' + mins + ' mins';
+      }, 1200);
     };
+
 
     if (window.L) {
       bootMap();
