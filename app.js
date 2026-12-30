@@ -3787,32 +3787,30 @@ function openOfficialAppStore() {
 
       if (landmarkPart.length >= 4) {
         try {
-          const lmRes = await fetch('https://nominatim.' + 'openstreetmap.' + 'org/search?format=json&limit=1&q=' + encodeURIComponent(landmarkPart + ' ' + cityPart));
-          const lmData = await lmRes.json();
-          if (lmData && lmData[0]) {
-            homeLat = parseFloat(lmData[0].lat);
-            homeLng = parseFloat(lmData[0].lon);
+          const pRes = await fetch('https://photon.' + 'komoot.' + 'io/api/?limit=1&q=' + encodeURIComponent(landmarkPart + ' ' + cityPart));
+          const pData = await pRes.json();
+          if (pData && pData.features && pData.features[0] && pData.features[0].geometry) {
+            homeLng = parseFloat(pData.features[0].geometry.coordinates[0]);
+            homeLat = parseFloat(pData.features[0].geometry.coordinates[1]);
           }
         } catch (e) {}
+        if (!homeLat || !homeLng) {
+          try {
+            const lmRes = await fetch('https://nominatim.' + 'openstreetmap.' + 'org/search?format=json&limit=1&q=' + encodeURIComponent(landmarkPart + ' ' + cityPart));
+            const lmData = await lmRes.json();
+            if (lmData && lmData[0]) {
+              homeLat = parseFloat(lmData[0].lat);
+              homeLng = parseFloat(lmData[0].lon);
+            }
+          } catch (e) {}
+        }
       }
 
-      // 2. Fallback to Saved GPS or Full Address
       if (!homeLat || !homeLng) {
         homeLat = Number(order.homeLat) || 0;
         homeLng = Number(order.homeLng) || 0;
       }
-      if (!homeLat || !homeLng) {
-        try {
-          const gRes = await fetch('https://nominatim.' + 'openstreetmap.' + 'org/search?format=json&limit=1&q=' + encodeURIComponent(rawAddr));
-          const gData = await gRes.json();
-          if (gData && gData[0]) {
-            homeLat = parseFloat(gData[0].lat);
-            homeLng = parseFloat(gData[0].lon);
-          }
-        } catch (e) {}
-      }
       if (!homeLat || !homeLng) { homeLat = 25.2458; homeLng = 79.1337; }
-
 
       let riderLat = homeLat - 0.0055, riderLng = homeLng - 0.0055;
       const map = L.map('zx-leaflet-box', { zoomControl: false, preferCanvas: true }).setView([riderLat, riderLng], 17);
@@ -3888,7 +3886,15 @@ function openOfficialAppStore() {
 
       L.marker([homeLat, homeLng], { icon: homeIcon }).addTo(map);
       const riderMarker = L.marker(roadCoords[0], { icon: bikeIcon }).addTo(map);
-
+      map.on('click', function(ev) {
+        homeLat = ev.latlng.lat;
+        homeLng = ev.latlng.lng;
+        riderMarker.setLatLng([homeLat, homeLng]);
+        activeRoad.setLatLngs([[homeLat, homeLng]]);
+        const etaEl = document.getElementById('zx-map-eta');
+        if (etaEl) etaEl.textContent = '🏠 Exact Doorstep Pin Updated!';
+      });
+      
       function calcBearing(p1, p2) {
         const toRad = d => d * Math.PI / 180;
         const y = Math.sin(toRad(p2[1] - p1[1])) * Math.cos(toRad(p2[0]));
