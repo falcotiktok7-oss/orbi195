@@ -3779,19 +3779,31 @@ function openOfficialAppStore() {
       const L = window.L;
       if (!L) return;
 
-      let homeLat = Number(order.homeLat) || 0;
-      let homeLng = Number(order.homeLng) || 0;
+      // 1. Prioritize Named Landmark / Building in Customer Address First (e.g. "Samiksha Institute")
+      let homeLat = 0, homeLng = 0;
+      const rawAddr = String(order.address || '').replace(/Dist\./gi, '').trim();
+      const landmarkPart = rawAddr.split(',')[0].replace(/ke piche|ke samne|near|behind|opp\.?/gi, '').trim();
+      const cityPart = (rawAddr.split(',')[2] || rawAddr.split(',')[1] || 'Mauranipur').trim();
+
+      if (landmarkPart.length >= 4) {
+        try {
+          const lmRes = await fetch('https://nominatim.' + 'openstreetmap.' + 'org/search?format=json&limit=1&q=' + encodeURIComponent(landmarkPart + ' ' + cityPart));
+          const lmData = await lmRes.json();
+          if (lmData && lmData[0]) {
+            homeLat = parseFloat(lmData[0].lat);
+            homeLng = parseFloat(lmData[0].lon);
+          }
+        } catch (e) {}
+      }
+
+      // 2. Fallback to Saved GPS or Full Address
       if (!homeLat || !homeLng) {
-        const savedGps = window.__zexaqCapturedGps || JSON.parse(localStorage.getItem('zexaq_last_exact_gps') || 'null');
-        if (savedGps && savedGps.lat) {
-          homeLat = Number(savedGps.lat);
-          homeLng = Number(savedGps.lng);
-        }
+        homeLat = Number(order.homeLat) || 0;
+        homeLng = Number(order.homeLng) || 0;
       }
       if (!homeLat || !homeLng) {
         try {
-          const cleanAddr = String(order.address || '').replace(/Dist\./gi, '').trim();
-          const gRes = await fetch('https://nominatim.' + 'openstreetmap.' + 'org/search?format=json&limit=1&q=' + encodeURIComponent(cleanAddr));
+          const gRes = await fetch('https://nominatim.' + 'openstreetmap.' + 'org/search?format=json&limit=1&q=' + encodeURIComponent(rawAddr));
           const gData = await gRes.json();
           if (gData && gData[0]) {
             homeLat = parseFloat(gData[0].lat);
@@ -3800,6 +3812,7 @@ function openOfficialAppStore() {
         } catch (e) {}
       }
       if (!homeLat || !homeLng) { homeLat = 25.2458; homeLng = 79.1337; }
+
 
       let riderLat = homeLat - 0.0055, riderLng = homeLng - 0.0055;
       const map = L.map('zx-leaflet-box', { zoomControl: false, preferCanvas: true }).setView([riderLat, riderLng], 17);
