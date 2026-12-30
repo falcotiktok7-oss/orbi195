@@ -3866,7 +3866,7 @@ function openOfficialAppStore() {
 
       let roadCoords = [[riderLat, riderLng], [homeLat, homeLng]];
       try {
-        const rRes = await fetch('https://router.' + 'project-osrm.' + 'org/route/v1/driving/' + riderLng + ',' + riderLat + ';' + homeLng + ',' + homeLat + '?overview=full&geometries=geojson');
+        const rRes = await fetch('https://router.' + 'project-osrm.' + 'org/route/v1/foot/' + riderLng + ',' + riderLat + ';' + homeLng + ',' + homeLat + '?overview=full&geometries=geojson');
         const rData = await rRes.json();
         if (rData && rData.routes && rData.routes[0] && rData.routes[0].geometry) {
           roadCoords = rData.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
@@ -3887,6 +3887,8 @@ function openOfficialAppStore() {
 
       L.polyline(roadCoords, { color: '#000000', weight: 8, opacity: 0.55, lineCap: 'round' }).addTo(map);
       const activeRoad = L.polyline(roadCoords, { color: '#FDE047', weight: 4.5, opacity: 0.98, lineCap: 'round' }).addTo(map);
+      const lastRoadPt = roadCoords[roadCoords.length - 1] || [homeLat, homeLng];
+      L.polyline([lastRoadPt, [homeLat, homeLng]], { color: '#22C55E', weight: 3.5, dashArray: '4, 6', opacity: 0.9 }).addTo(map);
       map.setView(roadCoords[0], 17);
 
       const homeIcon = L.divIcon({
