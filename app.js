@@ -3872,7 +3872,6 @@ function openOfficialAppStore() {
           roadCoords = rData.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
         }
       } catch (e) {}
-      roadCoords.push([homeLat, homeLng]);
 
       if (!document.getElementById('zx-sat-bike-css')) {
         const st = document.createElement('style');
