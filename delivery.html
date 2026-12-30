@@ -3,88 +3,142 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZEXAQ Delivery Partner Portal</title>
+  <title>ZEXAQ Delivery Partner App</title>
   <style>
-    * { box-sizing: border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:#FAF6F2; color:#0D0E12; padding:14px; }
-    .wrap { max-width:460px; margin:0 auto; padding-bottom:30px; }
-    .hdr { background:linear-gradient(135deg,#3E140F,#5C1D16); color:#FDE047; padding:18px; border-radius:22px; margin-bottom:14px; box-shadow:0 8px 24px rgba(62,20,15,0.22); }
-    .hdr h1 { margin:0 0 4px; font-size:19px; letter-spacing:0.2px; }
-    .hdr p { margin:0; font-size:12px; color:#FDE68A; opacity:0.92; }
-    .stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
-    .stat-pill { background:rgba(255,255,255,0.1); border:1px solid rgba(253,224,71,0.25); border-radius:12px; padding:8px 12px; }
-    .stat-pill b { display:block; font-size:16px; color:#fff; }
-    .stat-pill span { font-size:10.5px; color:#FDE68A; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:#FAF6F2; color:#0D0E12; padding-bottom:82px; }
+    .app-shell { max-width:480px; margin:0 auto; }
+    .top-bar { background:linear-gradient(135deg,#3E140F,#5C1D16); color:#FDE047; padding:16px 18px; border-radius:0 0 24px 24px; box-shadow:0 8px 24px rgba(62,20,15,0.22); position:sticky; top:0; z-index:50; }
+    .top-row { display:flex; align-items:center; justify-content:space-between; }
+    .brand-title { font-size:17px; font-weight:900; letter-spacing:0.2px; }
+    .partner-chip { font-size:11px; color:#FDE68A; margin-top:2px; font-weight:700; }
+    .duty-btn { padding:7px 14px; border-radius:999px; border:1px solid rgba(253,224,71,0.4); font-size:11.5px; font-weight:900; cursor:pointer; }
+    .duty-on { background:#16A34A; color:#fff; border-color:#86EFAC; }
+    .duty-off { background:#374151; color:#E5E7EB; }
+    .page { display:none; padding:14px; }
+    .page.active { display:block; }
     .card { background:#fff; border-radius:20px; padding:16px; margin-bottom:12px; border:1px solid rgba(92,29,22,0.12); box-shadow:0 6px 20px rgba(62,20,15,0.06); }
-    .sec-title { font-size:13px; font-weight:900; color:#3E140F; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px; }
+    .kpi { background:#fff; border-radius:16px; padding:12px 8px; text-align:center; border:1px solid rgba(92,29,22,0.1); }
+    .kpi b { display:block; font-size:18px; color:#3E140F; }
+    .kpi span { font-size:10.5px; color:#686B78; font-weight:700; }
     input, select { width:100%; height:44px; padding:0 13px; border-radius:12px; border:1px solid rgba(92,29,22,0.2); font-size:13.5px; margin-bottom:9px; background:#FAF6F2; color:#0D0E12; }
-    .btn-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
-    .btn { height:44px; border:none; border-radius:12px; font-weight:800; font-size:12.5px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; text-decoration:none; }
+    .btn { height:44px; border:none; border-radius:12px; font-weight:800; font-size:12.5px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; text-decoration:none; width:100%; }
+    .btn-primary { background:#3E140F; color:#FDE047; }
     .btn-nav { background:#2563EB; color:#fff; }
     .btn-call { background:#16A34A; color:#fff; }
-    .btn-gps { background:#3E140F; color:#FDE047; width:100%; margin-top:6px; }
-    .btn-stop { background:#DC2626; color:#fff; width:100%; margin-top:6px; display:none; }
-    .btn-deliver { background:linear-gradient(135deg,#15803D,#16A34A); color:#fff; width:100%; margin-top:8px; }
+    .btn-stop { background:#DC2626; color:#fff; display:none; margin-top:6px; }
+    .btn-deliver { background:linear-gradient(135deg,#15803D,#16A34A); color:#fff; margin-top:6px; }
+    .btn-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
     .badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:10.5px; font-weight:800; background:#FEF3C7; color:#92400E; }
     .prepaid-badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:10.5px; font-weight:800; background:#DCFCE7; color:#166534; }
-    .status-box { margin-top:10px; padding:10px 12px; border-radius:12px; background:#ECFDF5; color:#065F46; font-size:11.5px; font-weight:700; display:none; }
-    .otp-box { margin-top:12px; padding:12px; border-radius:14px; background:#FFFBEB; border:1px dashed #D97706; }
+    .status-box { margin-top:8px; padding:10px; border-radius:12px; background:#ECFDF5; color:#065F46; font-size:11.5px; font-weight:700; display:none; }
+    .otp-box { margin-top:10px; padding:12px; border-radius:14px; background:#FFFBEB; border:1px dashed #D97706; }
+    .bottom-nav { position:fixed; bottom:0; left:0; right:0; max-width:480px; margin:0 auto; background:#fff; border-top:1px solid rgba(92,29,22,0.12); display:grid; grid-template-columns:repeat(4,1fr); padding:6px 0 8px; z-index:60; box-shadow:0 -4px 16px rgba(0,0,0,0.06); }
+    .nav-item { border:none; background:none; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:10.5px; font-weight:800; color:#686B78; cursor:pointer; }
+    .nav-item.active { color:#3E140F; }
+    .nav-item span:first-child { font-size:18px; }
+    .id-card { background:linear-gradient(135deg,#3E140F,#6B2118); color:#fff; border-radius:20px; padding:18px; border:1.5px solid #FDE047; margin-bottom:12px; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="hdr">
-      <h1>🛵 ZEXAQ Delivery Partner</h1>
-      <p>100% Prepaid Verified Deliveries • Live GPS Radar • Turn-by-Turn Maps</p>
-      <div class="stats">
-        <div class="stat-pill"><b id="stat-active">0</b><span>Active Deliveries</span></div>
-        <div class="stat-pill"><b id="stat-done">0</b><span>Completed Delivered</span></div>
+  <div class="app-shell">
+    <!-- LOGIN / REGISTRATION SCREEN -->
+    <div id="auth-screen" style="display:none;padding:24px 16px;">
+      <div class="card" style="padding:22px;">
+        <div style="font-size:28px;margin-bottom:6px;">🛵</div>
+        <h2 style="margin:0 0 4px;color:#3E140F;font-size:20px;">ZEXAQ Partner Login</h2>
+        <p style="margin:0 0 16px;font-size:12px;color:#686B78;">Sign in with your mobile number to get your Personal Partner ID & start delivering.</p>
+        <input id="reg-phone" type="tel" placeholder="Mobile Number (e.g. +91 98765 43210)" />
+        <input id="reg-name" type="text" placeholder="Full Name (as per ID)" />
+        <select id="reg-vehicle">
+          <option value="Two-Wheeler Bike">🏍️ Two-Wheeler Bike</option>
+          <option value="Scooter / EV">🛵 Scooter / Electric Vehicle</option>
+          <option value="Mini Van">🚐 Mini Delivery Van</option>
+        </select>
+        <input id="reg-plate" type="text" placeholder="Vehicle Number (e.g. UP 93 AB 1234)" />
+        <button class="btn btn-primary" onclick="loginOrRegisterRider()">Continue to Partner Dashboard →</button>
       </div>
     </div>
 
-    <div class="card">
-      <div class="sec-title"><span>1. Rider Profile</span><span style="font-size:10.5px;color:#059669;">● Online</span></div>
-      <input id="d-rider-name" type="text" placeholder="Rider Full Name (e.g. Rahul Verma)" onchange="saveRiderProfile()" />
-      <input id="d-rider-phone" type="tel" placeholder="Rider Mobile Number (+91 98765 43210)" onchange="saveRiderProfile()" />
-    </div>
-
-    <div class="card">
-      <div class="sec-title">
-        <span>2. Select Assigned Order</span>
-        <label style="font-size:11px;font-weight:700;color:#686B78;cursor:pointer;">
-          <input type="checkbox" id="show-all-chk" style="width:auto;height:auto;margin:0 4px 0 0;" onchange="refreshDropdownFromState()" /> Show Delivered
-        </label>
-      </div>
-      <select id="d-order-select" onchange="selectOrderForDelivery()">
-        <option value="">Loading active orders...</option>
-      </select>
-      <input id="d-order-id" type="text" placeholder="Or Type Order ID (e.g. ORD-928960)" oninput="selectOrderByTypedId()" />
-
-      <div id="cust-info-card" style="display:none;padding:13px;border-radius:16px;background:#FAF6F2;border:1px solid rgba(92,29,22,0.12);margin-top:8px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
-          <b id="c-name" style="font-size:14px;color:#0D0E12;">Customer</b>
-          <span id="c-status" class="badge">Out for Delivery</span>
-        </div>
-        <div style="margin-bottom:6px;"><span class="prepaid-badge">✓ PREPAID PAID • ₹0 Cash to Collect</span></div>
-        <div id="c-items" style="font-size:11.5px;font-weight:700;color:#3E140F;margin-bottom:4px;"></div>
-        <div id="c-phone-txt" style="font-size:11.5px;font-weight:700;color:#16A34A;margin-bottom:4px;"></div>
-        <div id="c-addr" style="font-size:12px;color:#4B5563;line-height:1.45;margin-bottom:8px;">Address</div>
-
-        <div class="btn-row">
-          <a id="c-nav-link" href="#" target="_blank" class="btn btn-nav">🧭 Navigate Map</a>
-          <a id="c-call-link" href="#" class="btn btn-call">📞 Call Customer</a>
-        </div>
-
-        <button id="start-gps-btn" class="btn btn-gps" onclick="startLiveDelivery()">▶ Start Live GPS Tracking</button>
-        <button id="stop-gps-btn" class="btn btn-stop" onclick="stopLiveDelivery()">■ Stop Live GPS</button>
-        <div id="gps-status" class="status-box"></div>
-
-        <div id="handover-section" class="otp-box">
-          <div style="font-size:11.5px;font-weight:800;color:#92400E;margin-bottom:6px;">🔐 Handover Verification (Ask Customer 4-Digit PIN)</div>
-          <input id="d-handover-pin" type="tel" maxlength="4" placeholder="Enter 4-Digit Customer Delivery PIN" style="background:#fff;margin-bottom:4px;text-align:center;font-weight:900;letter-spacing:4px;" />
-          <button type="button" class="btn btn-deliver" onclick="verifyAndCompleteDelivery()">✓ Verify PIN & Mark Delivered</button>
+    <!-- MAIN RIDER APP -->
+    <div id="main-app" style="display:none;">
+      <div class="top-bar">
+        <div class="top-row">
+          <div>
+            <div class="brand-title">🛵 ZEXAQ Partner</div>
+            <div class="partner-chip" id="hdr-partner-id">ID: ZEX-RDR-0000</div>
+          </div>
+          <button id="duty-toggle-btn" class="duty-btn duty-on" onclick="toggleDutyStatus()">● ONLINE</button>
         </div>
       </div>
+
+      <!-- PAGE 1: ACTIVE TASKS -->
+      <div id="page-tasks" class="page active">
+        <div class="kpi-grid">
+          <div class="kpi"><b id="kpi-active">0</b><span>Active Tasks</span></div>
+          <div class="kpi"><b id="kpi-done">0</b><span>My Delivered</span></div>
+          <div class="kpi"><b id="kpi-earn">₹0</b><span>My Earnings</span></div>
+        </div>
+
+        <div id="offline-banner" class="card" style="display:none;background:#FEF2F2;border-color:#FCA5A5;text-align:center;">
+          <b style="color:#991B1B;font-size:13px;">You are currently OFFLINE</b>
+          <div style="font-size:11.5px;color:#7F1D1D;margin-top:3px;">Tap ● ONLINE at top-right to accept & deliver active orders.</div>
+        </div>
+
+        <div id="active-tasks-container"></div>
+      </div>
+
+      <!-- PAGE 2: COMPLETED HISTORY -->
+      <div id="page-history" class="page">
+        <div class="card">
+          <div style="font-size:14px;font-weight:900;color:#3E140F;margin-bottom:4px;">📦 My Completed Deliveries</div>
+          <div style="font-size:11.5px;color:#686B78;">All orders verified & delivered by <b id="hist-rider-id"></b></div>
+        </div>
+        <div id="history-list-container"></div>
+      </div>
+
+      <!-- PAGE 3: EARNINGS & PAYOUT WALLET -->
+      <div id="page-wallet" class="page">
+        <div class="card" style="background:linear-gradient(135deg,#065F46,#047857);color:#fff;">
+          <div style="font-size:11.5px;opacity:0.9;">Available Partner Wallet Balance</div>
+          <div id="wallet-balance" style="font-size:30px;font-weight:900;margin:4px 0 8px;">₹0</div>
+          <div style="font-size:11px;opacity:0.9;">Rate: ₹45 per verified prepaid delivery • Instant UPI Transfer</div>
+        </div>
+        <div class="card">
+          <div style="font-size:13.5px;font-weight:900;color:#3E140F;margin-bottom:8px;">🏦 Withdraw Earnings to UPI / Bank</div>
+          <input id="payout-upi" type="text" placeholder="Enter Your UPI ID (e.g. rahul@ybl)" />
+          <button class="btn btn-primary" onclick="requestRiderPayout()">Request Instant Payout</button>
+          <div id="payout-msg" style="margin-top:8px;font-size:11.5px;font-weight:700;color:#059669;"></div>
+        </div>
+      </div>
+
+      <!-- PAGE 4: PARTNER DIGITAL ID & PROFILE -->
+      <div id="page-profile" class="page">
+        <div class="id-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:11px;letter-spacing:1.5px;color:#FDE047;font-weight:800;">ZEXAQ VERIFIED PARTNER</span>
+            <span style="padding:3px 8px;border-radius:999px;background:#16A34A;font-size:10px;font-weight:800;">ACTIVE</span>
+          </div>
+          <h2 id="prof-name" style="margin:10px 0 4px;font-size:20px;color:#fff;">Rider Name</h2>
+          <div id="prof-id" style="font-size:13px;font-weight:800;color:#FDE047;letter-spacing:1px;">ZEX-RDR-0000</div>
+          <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.15);font-size:12px;color:#FDE68A;">
+            <div id="prof-phone">📱 Phone: --</div>
+            <div id="prof-vehicle" style="margin-top:3px;">🏍️ Vehicle: --</div>
+          </div>
+        </div>
+        <div class="card">
+          <button class="btn" style="background:#FEE2E2;color:#991B1B;" onclick="logoutRider()">🚪 Logout / Switch Rider Account</button>
+        </div>
+      </div>
+
+      <!-- BOTTOM APP NAVIGATION BAR -->
+      <nav class="bottom-nav">
+        <button class="nav-item active" id="nav-tasks" onclick="switchRiderTab('tasks')"><span>🛵</span><span>Tasks</span></button>
+        <button class="nav-item" id="nav-history" onclick="switchRiderTab('history')"><span>📦</span><span>History</span></button>
+        <button class="nav-item" id="nav-wallet" onclick="switchRiderTab('wallet')"><span>💰</span><span>Wallet</span></button>
+        <button class="nav-item" id="nav-profile" onclick="switchRiderTab('profile')"><span>👤</span><span>Profile</span></button>
+      </nav>
     </div>
   </div>
 
@@ -95,21 +149,13 @@
   </script>
   <script src="firebase-otp.js"></script>
   <script>
+    const PAYOUT_PER_ORDER = 45;
+    let riderProfile = null;
+    let isOnline = true;
     let allOrdersRaw = null;
     let cloudOrders = [];
-    let watchId = null;
-
-    try {
-      const rp = JSON.parse(localStorage.getItem('zexaq_rider_profile') || '{}');
-      if (rp.name) document.getElementById('d-rider-name').value = rp.name;
-      if (rp.phone) document.getElementById('d-rider-phone').value = rp.phone;
-    } catch (e) {}
-
-    function saveRiderProfile() {
-      const name = document.getElementById('d-rider-name').value.trim();
-      const phone = document.getElementById('d-rider-phone').value.trim();
-      localStorage.setItem('zexaq_rider_profile', JSON.stringify({ name, phone }));
-    }
+    let activeWatchId = null;
+    let liveTrackingOrderId = null;
 
     function formatDialNumber(raw) {
       const cleaned = String(raw || '').replace(/[^\d+]/g, '');
@@ -125,37 +171,64 @@
       return String((parseInt(digits.slice(-4) || '4829', 10) * 7 + 1357) % 9000 + 1000);
     }
 
-    function refreshDropdownFromState() {
-      const showAll = document.getElementById('show-all-chk').checked;
-      let activeCount = 0, doneCount = 0;
-      cloudOrders.forEach(o => {
-        const st = String(o.status || '').toLowerCase();
-        if (st.includes('deliver')) doneCount++;
-        else if (!st.includes('cancel')) activeCount++;
-      });
-      document.getElementById('stat-active').textContent = activeCount;
-      document.getElementById('stat-done').textContent = doneCount;
-
-      const filtered = cloudOrders.filter(o => {
-        const st = String(o.status || '').toLowerCase();
-        if (st.includes('cancel')) return false;
-        if (!showAll && st.includes('deliver')) return false;
-        return true;
-      });
-
-      const sel = document.getElementById('d-order-select');
-      const cur = sel.value;
-      sel.innerHTML = '<option value="">-- Select Order (' + filtered.length + ' ' + (showAll ? 'Total' : 'Active') + ') --</option>';
-      filtered.forEach(o => {
-        const opt = document.createElement('option');
-        opt.value = o.id;
-        opt.textContent = '#' + o.id + ' • ' + (o.name || o.customerName || 'Customer') + ' (' + (o.status || 'Placed') + ')';
-        sel.appendChild(opt);
-      });
-      if (cur && filtered.some(x => x.id === cur)) {
-        sel.value = cur;
-        selectOrderForDelivery();
+    function bootRiderApp() {
+      try { riderProfile = JSON.parse(localStorage.getItem('zexaq_rider_account') || 'null'); } catch (e) {}
+      if (!riderProfile || !riderProfile.partnerId) {
+        document.getElementById('auth-screen').style.display = 'block';
+        document.getElementById('main-app').style.display = 'none';
+        return;
       }
+      document.getElementById('auth-screen').style.display = 'none';
+      document.getElementById('main-app').style.display = 'block';
+      document.getElementById('hdr-partner-id').textContent = riderProfile.name + ' • ' + riderProfile.partnerId;
+      document.getElementById('hist-rider-id').textContent = riderProfile.partnerId;
+      document.getElementById('prof-name').textContent = riderProfile.name;
+      document.getElementById('prof-id').textContent = 'Partner ID: ' + riderProfile.partnerId;
+      document.getElementById('prof-phone').textContent = '📱 Mobile: ' + riderProfile.phone;
+      document.getElementById('prof-vehicle').textContent = '🏍️ Vehicle: ' + riderProfile.vehicle + (riderProfile.plate ? (' (' + riderProfile.plate + ')') : '');
+      renderAllViews();
+    }
+
+    function loginOrRegisterRider() {
+      const phone = formatDialNumber(document.getElementById('reg-phone').value.trim());
+      const name = document.getElementById('reg-name').value.trim();
+      const vehicle = document.getElementById('reg-vehicle').value;
+      const plate = document.getElementById('reg-plate').value.trim().toUpperCase();
+      if (!phone || phone.length < 10) { alert('Please enter a valid mobile number!'); return; }
+      if (!name) { alert('Please enter your full name!'); return; }
+
+      const numDigits = phone.replace(/\D/g, '');
+      const partnerId = 'ZEX-RDR-' + numDigits.slice(-4);
+      riderProfile = { partnerId, name, phone, vehicle, plate, joinedAt: Date.now() };
+      localStorage.setItem('zexaq_rider_account', JSON.stringify(riderProfile));
+
+      if (typeof firebase !== 'undefined' && firebase.database) {
+        firebase.database().ref('zexaq_riders/' + partnerId).set(riderProfile);
+      }
+      bootRiderApp();
+    }
+
+    function logoutRider() {
+      if (activeWatchId !== null) navigator.geolocation.clearWatch(activeWatchId);
+      localStorage.removeItem('zexaq_rider_account');
+      riderProfile = null;
+      bootRiderApp();
+    }
+
+    function toggleDutyStatus() {
+      isOnline = !isOnline;
+      const btn = document.getElementById('duty-toggle-btn');
+      btn.textContent = isOnline ? '● ONLINE' : '○ OFFLINE';
+      btn.className = 'duty-btn ' + (isOnline ? 'duty-on' : 'duty-off');
+      document.getElementById('offline-banner').style.display = isOnline ? 'none' : 'block';
+      document.getElementById('active-tasks-container').style.display = isOnline ? 'block' : 'none';
+    }
+
+    function switchRiderTab(tab) {
+      ['tasks', 'history', 'wallet', 'profile'].forEach(t => {
+        document.getElementById('page-' + t).classList.toggle('active', t === tab);
+        document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+      });
     }
 
     function ingestOrders(val) {
@@ -163,7 +236,7 @@
       if (Array.isArray(val)) cloudOrders = val.filter(Boolean);
       else if (val && typeof val === 'object') cloudOrders = Object.values(val).filter(Boolean);
       else cloudOrders = [];
-      refreshDropdownFromState();
+      renderAllViews();
     }
 
     try { ingestOrders(JSON.parse(localStorage.getItem('vexa_orders') || '[]')); } catch (e) {}
@@ -180,126 +253,150 @@
     }
     bindCloudOrders();
 
-    function populateCustomerCard(ord) {
-      const box = document.getElementById('cust-info-card');
-      if (!ord) { box.style.display = 'none'; return; }
-      box.style.display = 'block';
-      document.getElementById('c-name').textContent = ord.name || ord.customerName || 'Valued Customer';
-      document.getElementById('c-status').textContent = ord.status || 'Out for Delivery';
-      document.getElementById('c-items').textContent = '📦 Items: ' + (ord.itemsSummary || 'ZEXAQ Prepaid Order');
-      document.getElementById('c-addr').textContent = '📍 ' + (ord.address || 'Address');
+    function renderAllViews() {
+      if (!riderProfile) return;
+      const activeList = cloudOrders.filter(o => {
+        const st = String(o.status || '').toLowerCase();
+        return !st.includes('deliver') && !st.includes('cancel');
+      });
+      const myDeliveredList = cloudOrders.filter(o => {
+        const st = String(o.status || '').toLowerCase();
+        return st.includes('deliver') && (!o.deliveredByPartnerId || o.deliveredByPartnerId === riderProfile.partnerId);
+      });
 
-      const rawCustPhone = ord.phone || ord.customerPhone || ord.mobile || ord.contact || '';
-      const dialNum = formatDialNumber(rawCustPhone);
-      const callLink = document.getElementById('c-call-link');
-      const phoneTxt = document.getElementById('c-phone-txt');
-      if (dialNum) {
-        callLink.href = 'tel:' + dialNum;
-        phoneTxt.textContent = '📞 Customer Phone: ' + dialNum;
+      const earnings = myDeliveredList.length * PAYOUT_PER_ORDER;
+      document.getElementById('kpi-active').textContent = activeList.length;
+      document.getElementById('kpi-done').textContent = myDeliveredList.length;
+      document.getElementById('kpi-earn').textContent = '₹' + earnings;
+      document.getElementById('wallet-balance').textContent = '₹' + earnings;
+
+      // Render Active Tasks Cards
+      const taskBox = document.getElementById('active-tasks-container');
+      if (!activeList.length) {
+        taskBox.innerHTML = '<div class="card" style="text-align:center;padding:28px 16px;"><div style="font-size:28px;margin-bottom:6px;">📭</div><b style="color:#3E140F;">No Active Deliveries Right Now</b><div style="font-size:12px;color:#686B78;margin-top:4px;">New orders marked "Out for Delivery" or "Shipped" will appear here automatically.</div></div>';
       } else {
-        callLink.href = 'javascript:alert("Customer phone number not found.")';
-        phoneTxt.textContent = '⚠️ Phone number not provided';
+        taskBox.innerHTML = activeList.map(o => {
+          const custPhone = formatDialNumber(o.phone || o.customerPhone || o.mobile || o.contact || '');
+          const navDest = (o.homeLat && o.homeLng) ? (o.homeLat + ',' + o.homeLng) : encodeURIComponent(o.address || '');
+          const navUrl = 'https://www.' + 'google.' + 'com/maps/dir/?api=1&destination=' + navDest + '&travelmode=two-wheeler';
+          const isThisLive = liveTrackingOrderId === o.id;
+          return '<div class="card">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+              '<b style="font-size:14px;color:#3E140F;">#' + o.id + '</b>' +
+              '<span class="badge">' + (o.status || 'Out for Delivery') + '</span>' +
+            '</div>' +
+            '<div style="margin-bottom:6px;"><span class="prepaid-badge">✓ PREPAID PAID • ₹0 Collect</span></div>' +
+            '<div style="font-size:13px;font-weight:800;color:#0D0E12;">' + (o.name || 'Customer') + '</div>' +
+            '<div style="font-size:11.5px;color:#3E140F;font-weight:700;margin:3px 0;">📦 ' + (o.itemsSummary || 'ZEXAQ Order') + '</div>' +
+            '<div style="font-size:12px;color:#4B5563;line-height:1.4;margin-bottom:8px;">📍 ' + (o.address || '') + '</div>' +
+            '<div class="btn-row">' +
+              '<a href="' + navUrl + '" target="_blank" class="btn btn-nav">🧭 Navigate Map</a>' +
+              '<a href="' + (custPhone ? ('tel:' + custPhone) : '#') + '" class="btn btn-call">📞 Call Customer</a>' +
+            '</div>' +
+            '<button class="btn btn-primary" style="margin-top:8px;" onclick="startLiveGpsForOrder(\'' + o.id + '\')">' + (isThisLive ? '🟢 Broadcasting Live GPS...' : '▶ Start Live GPS Broadcast') + '</button>' +
+            '<div class="otp-box">' +
+              '<div style="font-size:11px;font-weight:800;color:#92400E;margin-bottom:5px;">🔐 Ask Customer 4-Digit Delivery PIN</div>' +
+              '<input id="pin-input-' + o.id + '" type="tel" maxlength="4" placeholder="Enter 4-Digit PIN" style="background:#fff;text-align:center;font-weight:900;letter-spacing:4px;margin-bottom:4px;" />' +
+              '<button class="btn btn-deliver" onclick="completeOrderWithPin(\'' + o.id + '\')">✓ Verify PIN & Mark Delivered (+₹' + PAYOUT_PER_ORDER + ')</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
       }
 
-      const navDest = (ord.homeLat && ord.homeLng) ? (ord.homeLat + ',' + ord.homeLng) : encodeURIComponent(ord.address || '');
-      document.getElementById('c-nav-link').href = 'https://www.' + 'google.' + 'com/maps/dir/?api=1&destination=' + navDest + '&travelmode=two-wheeler';
-
-      const isDone = String(ord.status || '').toLowerCase().includes('deliver');
-      document.getElementById('handover-section').style.display = isDone ? 'none' : 'block';
-
-      const rName = document.getElementById('d-rider-name').value.trim();
-      const rPhone = formatDialNumber(document.getElementById('d-rider-phone').value.trim());
-      if (typeof firebase !== 'undefined' && firebase.database && (rName || rPhone)) {
-        firebase.database().ref('zexaq_live_gps/' + String(ord.id).replace(/^#/, '')).update({
-          riderName: rName || 'ZEXAQ Express Rider',
-          riderPhone: rPhone || ''
-        });
+      // Render Completed History
+      const histBox = document.getElementById('history-list-container');
+      if (!myDeliveredList.length) {
+        histBox.innerHTML = '<div class="card" style="text-align:center;color:#686B78;font-size:12.5px;">No completed deliveries yet.</div>';
+      } else {
+        histBox.innerHTML = myDeliveredList.map(o =>
+          '<div class="card">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+              '<b style="color:#3E140F;">#' + o.id + '</b>' +
+              '<span class="prepaid-badge">✓ Delivered (+₹' + PAYOUT_PER_ORDER + ')</span>' +
+            '</div>' +
+            '<div style="font-size:12.5px;font-weight:700;margin-top:4px;">' + (o.name || 'Customer') + '</div>' +
+            '<div style="font-size:11.5px;color:#686B78;margin-top:2px;">📍 ' + (o.address || '') + '</div>' +
+          '</div>'
+        ).join('');
       }
     }
 
-    function selectOrderForDelivery() {
-      const id = document.getElementById('d-order-select').value;
-      document.getElementById('d-order-id').value = id;
-      const ord = cloudOrders.find(o => o && o.id === id);
-      populateCustomerCard(ord);
-    }
-
-    function selectOrderByTypedId() {
-      const id = document.getElementById('d-order-id').value.trim().replace(/^#/, '');
-      const ord = cloudOrders.find(o => o && String(o.id).replace(/^#/, '') === id);
-      populateCustomerCard(ord);
-    }
-
-    function startLiveDelivery() {
-      saveRiderProfile();
-      const ordId = document.getElementById('d-order-id').value.trim().replace(/^#/, '');
-      const rider = document.getElementById('d-rider-name').value.trim();
-      const phone = formatDialNumber(document.getElementById('d-rider-phone').value.trim());
-      if (!ordId) { alert('Please select an Active Order first!'); return; }
-      if (!rider || !phone) { alert('Please enter your Rider Name and Mobile Number first!'); return; }
+    function startLiveGpsForOrder(ordId) {
       if (!navigator.geolocation) { alert('GPS not supported on this phone!'); return; }
+      if (activeWatchId !== null) navigator.geolocation.clearWatch(activeWatchId);
+      liveTrackingOrderId = ordId;
+      renderAllViews();
 
-      const st = document.getElementById('gps-status');
-      st.style.display = 'block';
-      st.textContent = 'Connecting to Satellite GPS...';
-      document.getElementById('start-gps-btn').style.display = 'none';
-      document.getElementById('stop-gps-btn').style.display = 'block';
-
-      watchId = navigator.geolocation.watchPosition(pos => {
+      activeWatchId = navigator.geolocation.watchPosition(pos => {
         const payload = {
           lat: pos.coords.latitude,
           lng: pos.coords.longitude,
-          riderName: rider,
-          riderPhone: phone,
+          riderName: riderProfile.name + ' (' + riderProfile.partnerId + ')',
+          riderPhone: riderProfile.phone,
           updatedAt: Date.now()
         };
         if (typeof firebase !== 'undefined' && firebase.database) {
-          firebase.database().ref('zexaq_live_gps/' + ordId).set(payload);
+          firebase.database().ref('zexaq_live_gps/' + String(ordId).replace(/^#/, '')).set(payload);
         }
-        st.textContent = '🟢 LIVE GPS ACTIVE for #' + ordId + ' (' + payload.lat.toFixed(5) + ', ' + payload.lng.toFixed(5) + ')';
       }, err => {
-        st.style.background = '#FEF2F2';
-        st.style.color = '#991B1B';
-        st.textContent = 'Please turn ON Phone Location/GPS: ' + err.message;
+        alert('Please turn ON Phone Location/GPS: ' + err.message);
       }, { enableHighAccuracy: true, maximumAge: 2000 });
     }
 
-    function stopLiveDelivery() {
-      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-      document.getElementById('start-gps-btn').style.display = 'block';
-      document.getElementById('stop-gps-btn').style.display = 'none';
-      document.getElementById('gps-status').textContent = 'Live GPS Tracking Stopped.';
-    }
-
-    function verifyAndCompleteDelivery() {
-      const ordId = document.getElementById('d-order-id').value.trim().replace(/^#/, '');
-      const enteredPin = document.getElementById('d-handover-pin').value.trim();
-      const ord = cloudOrders.find(o => o && String(o.id).replace(/^#/, '') === ordId);
-      if (!ord) { alert('Order not found!'); return; }
-      const expectedPin = getOrderHandoverPin(ord);
-      if (enteredPin !== expectedPin) {
-        alert('❌ Invalid Delivery PIN! Ask the customer for the 4-digit PIN shown in their My Orders card.');
+    function completeOrderWithPin(ordId) {
+      const inp = document.getElementById('pin-input-' + ordId);
+      const entered = (inp ? inp.value : '').trim();
+      const ord = cloudOrders.find(o => o && o.id === ordId);
+      if (!ord) return;
+      const expected = getOrderHandoverPin(ord);
+      if (entered !== expected) {
+        alert('❌ Wrong Delivery PIN! Please ask the customer for their 4-digit PIN.');
         return;
       }
 
-      stopLiveDelivery();
+      if (activeWatchId !== null) { navigator.geolocation.clearWatch(activeWatchId); activeWatchId = null; }
+      liveTrackingOrderId = null;
       ord.status = 'Delivered';
+      ord.deliveredByPartnerId = riderProfile.partnerId;
+      ord.deliveredByName = riderProfile.name;
       ord.deliveredAt = new Date().toISOString();
 
       if (typeof firebase !== 'undefined' && firebase.database) {
         firebase.database().ref('vexa_orders').set(allOrdersRaw || cloudOrders);
-        firebase.database().ref('zexaq_live_gps/' + ordId).remove();
+        firebase.database().ref('zexaq_live_gps/' + String(ordId).replace(/^#/, '')).remove();
       }
       try {
         const loc = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
-        const idx = loc.findIndex(x => x && String(x.id).replace(/^#/, '') === ordId);
-        if (idx !== -1) { loc[idx].status = 'Delivered'; localStorage.setItem('vexa_orders', JSON.stringify(loc)); }
+        const idx = loc.findIndex(x => x && x.id === ordId);
+        if (idx !== -1) {
+          loc[idx].status = 'Delivered';
+          loc[idx].deliveredByPartnerId = riderProfile.partnerId;
+          localStorage.setItem('vexa_orders', JSON.stringify(loc));
+        }
       } catch (e) {}
 
-      document.getElementById('d-handover-pin').value = '';
-      alert('🎉 PIN Verified! Order #' + ordId + ' marked as DELIVERED!');
-      refreshDropdownFromState();
+      alert('🎉 Order #' + ordId + ' Delivered! ₹' + PAYOUT_PER_ORDER + ' added to your Partner Wallet.');
+      renderAllViews();
     }
+
+    function requestRiderPayout() {
+      const upi = document.getElementById('payout-upi').value.trim();
+      if (!upi || !upi.includes('@')) { alert('Please enter a valid UPI ID!'); return; }
+      const bal = document.getElementById('wallet-balance').textContent;
+      if (typeof firebase !== 'undefined' && firebase.database) {
+        firebase.database().ref('zexaq_rider_payouts').push({
+          partnerId: riderProfile.partnerId,
+          name: riderProfile.name,
+          phone: riderProfile.phone,
+          upi,
+          amount: bal,
+          requestedAt: new Date().toISOString()
+        });
+      }
+      document.getElementById('payout-msg').textContent = '✓ Payout request for ' + bal + ' sent to Admin for ' + upi + '!';
+    }
+
+    bootRiderApp();
   </script>
 </body>
 </html>
