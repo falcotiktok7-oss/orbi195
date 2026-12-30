@@ -3660,6 +3660,8 @@ function openOfficialAppStore() {
         localStorage.setItem('zexaq_last_exact_gps', JSON.stringify(window.__zexaqCapturedGps));
 
         let foundArea = '';
+        const getCityLower = () => (document.querySelector('input[placeholder*="City"]')?.value || '').trim().toLowerCase();
+
         // 1. Try Photon Reverse Geocode
         try {
           const pRes = await fetch('https://photon.' + 'komoot.' + 'io/reverse?lat=' + lat + '&lon=' + lng);
@@ -3669,7 +3671,8 @@ function openOfficialAppStore() {
         } catch (err) {}
 
         // 2. Try OpenStreetMap Zoom-18 Suburb / Road
-        if (!foundArea || foundArea.toLowerCase() === 'mauranipur') {
+        const c1 = getCityLower();
+        if (!foundArea || (c1 && foundArea.toLowerCase() === c1)) {
           try {
             const nRes = await fetch('https://nominatim.' + 'openstreetmap.' + 'org/reverse?format=json&zoom=18&addressdetails=1&lat=' + lat + '&lon=' + lng);
             const nData = await nRes.json();
@@ -3679,14 +3682,15 @@ function openOfficialAppStore() {
         }
 
         // 3. Query Nearest Named Landmark / Road within 600m (Overpass Live Map Data)
-        if (!foundArea || foundArea.toLowerCase() === 'mauranipur') {
+        const c2 = getCityLower();
+        if (!foundArea || (c2 && foundArea.toLowerCase() === c2)) {
           try {
             const ovQ = '[out:json][timeout:5];(node(around:600,' + lat + ',' + lng + ')["name"];way(around:400,' + lat + ',' + lng + ')["name"];);out 1;';
             const oRes = await fetch('https://overpass-api.' + 'de/api/interpreter?data=' + encodeURIComponent(ovQ));
             const oData = await oRes.json();
             if (oData && oData.elements && oData.elements[0] && oData.elements[0].tags && oData.elements[0].tags.name) {
               const lm = oData.elements[0].tags.name.trim();
-              if (lm.toLowerCase() !== 'mauranipur') foundArea = 'Near ' + lm;
+              if (!c2 || lm.toLowerCase() !== c2) foundArea = 'Near ' + lm;
             }
           } catch (err) {}
         }
@@ -3695,11 +3699,11 @@ function openOfficialAppStore() {
           const areaEl = document.querySelector('input[placeholder*="Area / Mohalla"]');
           const cityEl = document.querySelector('input[placeholder*="City"]');
           const houseEl = document.querySelector('input[placeholder*="House No."]');
-          const cityTxt = (cityEl ? cityEl.value : 'Mauranipur').trim();
+          const cityTxt = (cityEl ? cityEl.value : '').trim();
           if (areaEl) {
-            areaEl.value = (foundArea && foundArea.trim().toLowerCase() !== cityTxt.toLowerCase())
+            areaEl.value = (foundArea && (!cityTxt || foundArea.trim().toLowerCase() !== cityTxt.toLowerCase()))
               ? foundArea.trim()
-              : ('Main Locality, ' + cityTxt);
+              : (cityTxt ? ('Main Locality, ' + cityTxt) : '');
           }
           if (houseEl && !houseEl.value.trim()) {
             houseEl.style.borderColor = '#D97706';
