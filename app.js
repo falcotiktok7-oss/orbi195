@@ -3884,17 +3884,45 @@ function openOfficialAppStore() {
         className: 'zx-sat-bike-marker', iconSize: [46, 46], iconAnchor: [23, 23]
       });
 
-      L.marker([homeLat, homeLng], { icon: homeIcon }).addTo(map);
+      const homeMarker = L.marker([homeLat, homeLng], { icon: homeIcon }).addTo(map);
       const riderMarker = L.marker(roadCoords[0], { icon: bikeIcon }).addTo(map);
+
+      // Camera Follow Lock State + "🎯 Re-Center" Button (Auto-unlocks when user drags/zooms map!)
+      let cameraLocked = true;
+      const recenterBtn = document.createElement('button');
+      recenterBtn.type = 'button';
+      recenterBtn.textContent = '🎯 Re-Center';
+      recenterBtn.style.cssText = 'display:none;position:absolute;bottom:12px;right:12px;z-index:1000;padding:7px 13px;border-radius:999px;border:1px solid rgba(253,224,71,0.6);background:#3E140F;color:#FDE047;font-size:11.5px;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,0.4);cursor:pointer;';
+      recenterBtn.onclick = () => {
+        cameraLocked = true;
+        recenterBtn.style.display = 'none';
+        map.panTo(riderMarker.getLatLng(), { animate: true, duration: 0.6 });
+      };
+      document.getElementById('zx-leaflet-box').appendChild(recenterBtn);
+
+      map.on('dragstart zoomstart', () => {
+        cameraLocked = false;
+        recenterBtn.style.display = 'block';
+      });
+
+      // Tap anywhere on map to permanently lock exact Home Roof Pin
       map.on('click', function(ev) {
         homeLat = ev.latlng.lat;
         homeLng = ev.latlng.lng;
+        homeMarker.setLatLng([homeLat, homeLng]);
         riderMarker.setLatLng([homeLat, homeLng]);
         activeRoad.setLatLngs([[homeLat, homeLng]]);
+        const allOrd = JSON.parse(localStorage.getItem('vexa_orders') || '[]');
+        const idx = allOrd.findIndex(o => o && o.id === order.id);
+        if (idx !== -1) {
+          allOrd[idx].homeLat = homeLat;
+          allOrd[idx].homeLng = homeLng;
+          localStorage.setItem('vexa_orders', JSON.stringify(allOrd));
+        }
         const etaEl = document.getElementById('zx-map-eta');
-        if (etaEl) etaEl.textContent = '🏠 Exact Doorstep Pin Updated!';
+        if (etaEl) etaEl.textContent = '🏠 Exact Doorstep Pin Saved!';
       });
-      
+
       function calcBearing(p1, p2) {
         const toRad = d => d * Math.PI / 180;
         const y = Math.sin(toRad(p2[1] - p1[1])) * Math.cos(toRad(p2[0]));
@@ -3930,7 +3958,7 @@ function openOfficialAppStore() {
             lastGpsPt = newPt;
             riderMarker.setLatLng(newPt);
             activeRoad.setLatLngs([newPt, [homeLat, homeLng]]);
-            map.panTo(newPt, { animate: true, duration: 1.0 });
+            if (cameraLocked) map.panTo(newPt, { animate: true, duration: 1.0 });
             if (d.riderName) document.getElementById('zx-rider-name').textContent = d.riderName + ' (Live GPS)';
             if (d.riderPhone) document.getElementById('zx-rider-call').href = 'tel:' + d.riderPhone;
             document.getElementById('zx-map-eta').textContent = '🟢 Live Satellite GPS Connected';
@@ -3949,10 +3977,12 @@ function openOfficialAppStore() {
         riderMarker.setLatLng(next);
         activeRoad.setLatLngs(roadCoords.slice(stepIdx));
 
-        if (totalSteps - stepIdx <= 5) {
-          map.fitBounds(L.latLngBounds([next, [homeLat, homeLng]]), { padding: [45, 45], maxZoom: 18, animate: true });
-        } else {
-          map.panTo(next, { animate: true, duration: 1.0 });
+        if (cameraLocked) {
+          if (totalSteps - stepIdx <= 5) {
+            map.fitBounds(L.latLngBounds([next, [homeLat, homeLng]]), { padding: [45, 45], maxZoom: 18, animate: true });
+          } else {
+            map.panTo(next, { animate: true, duration: 1.0 });
+          }
         }
 
         const remPct = Math.max(0, 1 - stepIdx / totalSteps);
