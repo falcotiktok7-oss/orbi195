@@ -3730,12 +3730,13 @@ function openOfficialAppStore() {
         chosenLat = ll.lat; chosenLng = ll.lng;
       });
 
-      document.getElementById('zx-confirm-roof-btn').onclick = () => {
+       document.getElementById('zx-confirm-roof-btn').onclick = () => {
         window.__zexaqCapturedGps = { lat: chosenLat, lng: chosenLng, pinnedByTap: true };
         localStorage.setItem('zexaq_last_exact_gps', JSON.stringify(window.__zexaqCapturedGps));
         const pb = document.getElementById('zx-checkout-pin-btn');
         if (pb) pb.textContent = '✓ House Pin Locked';
         modal.remove();
+        alert('✓ Exact House Location Locked on Map!');
       };
     };
 
@@ -3764,11 +3765,13 @@ function openOfficialAppStore() {
       try {
         const arr = JSON.parse(val || '[]');
         const gps = window.__zexaqCapturedGps || JSON.parse(localStorage.getItem('zexaq_last_exact_gps') || 'null');
-        if (Array.isArray(arr) && arr[0] && gps && gps.lat && !arr[0].homeLat) {
-          arr[0].homeLat = gps.lat;
-          arr[0].homeLng = gps.lng;
-          arr[0].pinnedByTap = Boolean(gps.pinnedByTap);
-          val = JSON.stringify(arr);
+        if (Array.isArray(arr) && arr[0] && gps && gps.lat) {
+          if (!arr[0].homeLat || gps.pinnedByTap) {
+            arr[0].homeLat = Number(gps.lat);
+            arr[0].homeLng = Number(gps.lng);
+            arr[0].pinnedByTap = Boolean(gps.pinnedByTap);
+            val = JSON.stringify(arr);
+          }
         }
       } catch (e) {}
     }
