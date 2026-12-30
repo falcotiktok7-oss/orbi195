@@ -3689,23 +3689,61 @@ function openOfficialAppStore() {
     document.body.appendChild(modal);
 
     // Load Leaflet Map Dynamically Inside ZEXAQ
-    const bootMap = () => {
+    const bootMap = async () => {
       const L = window.L;
       if (!L) return;
-      let homeLat = 25.4484, homeLng = 78.5685;
-      let riderLat = homeLat - 0.018, riderLng = homeLng - 0.016;
 
+      // 1. Geocode Customer Address to Real City/Area Coordinates
+      let homeLat = 25.2458, homeLng = 79.1337; // Default Mauranipur/Jhansi
+      try {
+        const cleanAddr = String(order.address || '').replace(/Dist\./gi, '').trim();
+        if (cleanAddr) {
+          const gRes = await fetch('https://nominatim.' + 'openstreetmap.' + 'org/search?format=json&limit=1&q=' + encodeURIComponent(cleanAddr));
+          const gData = await gRes.json();
+          if (gData && gData[0]) {
+            homeLat = parseFloat(gData[0].lat);
+            homeLng = parseFloat(gData[0].lon);
+          }
+        }
+      } catch (e) {}
+
+      let riderLat = homeLat - 0.015, riderLng = homeLng - 0.015;
       const map = L.map('zx-leaflet-box', { zoomControl: false }).setView([(homeLat + riderLat) / 2, (homeLng + riderLng) / 2], 14);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© ZEXAQ Maps' }).addTo(map);
 
-      const homeIcon = L.divIcon({ html: '<div style="font-size:24px;">🏠</div>', className: '', iconSize: [28, 28] });
-      const bikeIcon = L.divIcon({ html: '<div style="font-size:26px;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.4));">🛵</div>', className: '', iconSize: [30, 30] });
+      // 2. Fetch Real Road Path (OSRM Turn-by-Turn Road Coordinates)
+      let roadCoords = [[riderLat, riderLng], [homeLat, homeLng]];
+      try {
+        const rRes = await fetch('https://router.' + 'project-osrm.' + 'org/route/v1/driving/' + riderLng + ',' + riderLat + ';' + homeLng + ',' + homeLat + '?overview=full&geometries=geojson');
+        const rData = await rRes.json();
+        if (rData && rData.routes && rData.routes[0] && rData.routes[0].geometry) {
+          roadCoords = rData.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+        }
+      } catch (e) {}
 
-      L.marker([homeLat, homeLng], { icon: homeIcon }).addTo(map).bindPopup('Delivery Destination');
-      const riderMarker = L.marker([riderLat, riderLng], { icon: bikeIcon }).addTo(map).bindPopup('Delivery Partner');
-      const routeLine = L.polyline([[riderLat, riderLng], [homeLat, homeLng]], { color: '#3E140F', weight: 4, dashArray: '6, 8' }).addTo(map);
+      // Animated Glowing Road Path
+      L.polyline(roadCoords, { color: '#3E140F', weight: 6, opacity: 0.25 }).addTo(map);
+      const activeRoad = L.polyline(roadCoords, { color: '#3E140F', weight: 4, dashArray: '8, 10' }).addTo(map);
+      map.fitBounds(activeRoad.getBounds(), { padding: [36, 36] });
 
-      // Listen for Real Delivery Boy GPS from delivery.html via Firebase Cloud
+      // Forward-Facing Scooter (Flipped Right with scaleX(-1) + Smooth Glide CSS)
+      const styleTag = document.createElement('style');
+      styleTag.textContent = '.leaflet-marker-icon.zx-smooth-bike { transition: transform 1.6s linear !important; }';
+      document.head.appendChild(styleTag);
+
+      const homeIcon = L.divIcon({
+        html: '<div style="width:34px;height:34px;border-radius:50%;background:#fff;border:2.5px solid #3E140F;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 3px 10px rgba(0,0,0,0.2);">🏠</div>',
+        className: '', iconSize: [34, 34], iconAnchor: [17, 17]
+      });
+      const bikeIcon = L.divIcon({
+        html: '<div id="zx-bike-sprite" style="width:38px;height:38px;border-radius:50%;background:#3E140F;border:2.5px solid #FDE047;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 12px rgba(62,20,15,0.45);"><span style="display:inline-block;transform:scaleX(-1);">🛵</span></div>',
+        className: 'zx-smooth-bike', iconSize: [38, 38], iconAnchor: [19, 19]
+      });
+
+      L.marker([homeLat, homeLng], { icon: homeIcon }).addTo(map);
+      const riderMarker = L.marker(roadCoords[0], { icon: bikeIcon }).addTo(map);
+
+      // Real GPS Listener from delivery.html
       let realGpsActive = false;
       if (typeof firebase !== 'undefined' && firebase.database) {
         liveGpsRef = firebase.database().ref('zexaq_live_gps/' + String(order.id).replace(/^#/, ''));
@@ -3713,26 +3751,32 @@ function openOfficialAppStore() {
           const d = snap.val();
           if (d && d.lat && d.lng) {
             realGpsActive = true;
-            riderLat = Number(d.lat);
-            riderLng = Number(d.lng);
-            riderMarker.setLatLng([riderLat, riderLng]);
-            routeLine.setLatLngs([[riderLat, riderLng], [homeLat, homeLng]]);
-            map.panTo([riderLat, riderLng]);
+            const newPt = [Number(d.lat), Number(d.lng)];
+            riderMarker.setLatLng(newPt);
+            activeRoad.setLatLngs([newPt, [homeLat, homeLng]]);
+            map.panTo(newPt);
             if (d.riderName) document.getElementById('zx-rider-name').textContent = d.riderName + ' (Live GPS)';
             if (d.riderPhone) document.getElementById('zx-rider-call').href = 'tel:' + d.riderPhone;
-            document.getElementById('zx-map-eta').textContent = '🟢 Live Satellite GPS Connected';
+            document.getElementById('zx-map-eta').textContent = '🟢 Live Satellite GPS Active';
           }
         });
       }
 
-      // Smooth simulated transit movement when rider GPS is not yet started
+      // Smooth Step-by-Step Road Animation along Actual Street Turns
+      let stepIdx = 0;
       liveMapTimer = setInterval(() => {
-        if (realGpsActive) return;
-        riderLat += (homeLat - riderLat) * 0.04;
-        riderLng += (homeLng - riderLng) * 0.04;
-        riderMarker.setLatLng([riderLat, riderLng]);
-        routeLine.setLatLngs([[riderLat, riderLng], [homeLat, homeLng]]);
-      }, 2000);
+        if (realGpsActive || stepIdx >= roadCoords.length - 1) return;
+        const prev = roadCoords[stepIdx];
+        stepIdx++;
+        const next = roadCoords[stepIdx];
+        const sprite = document.getElementById('zx-bike-sprite');
+        if (sprite) {
+          const goingRight = next[1] >= prev[1];
+          sprite.firstElementChild.style.transform = goingRight ? 'scaleX(-1)' : 'scaleX(1)';
+        }
+        riderMarker.setLatLng(next);
+        activeRoad.setLatLngs(roadCoords.slice(stepIdx));
+      }, 1800);
     };
 
     if (window.L) {
