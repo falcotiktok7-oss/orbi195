@@ -132,11 +132,12 @@
             </button>
             <input id="reg-phone" type="tel" placeholder="Mobile Number" style="margin-bottom:0;" />
           </div>
+          <input id="reg-email" type="email" placeholder="Official Email (For 6-Digit OTP)" />
           <div id="reg-otp-row" style="display:none;">
-            <input id="reg-otp-inp" type="tel" maxlength="6" placeholder="Enter 6-Digit SMS OTP" style="text-align:center;font-weight:900;letter-spacing:5px;" />
+            <input id="reg-otp-inp" type="tel" maxlength="6" placeholder="Enter 6-Digit Verification OTP" style="text-align:center;font-weight:900;letter-spacing:5px;" />
             <div id="reg-otp-hint" style="font-size:11px;color:#059669;font-weight:800;text-align:center;margin-bottom:8px;"></div>
           </div>
-          <button type="button" id="reg-action-btn" class="btn btn-luxury" onclick="registerGlobalPartner()">Send Registration OTP →</button>
+          <button type="button" id="reg-action-btn" class="btn btn-luxury" onclick="registerGlobalPartner()">Send Verification OTP →</button>
         </div>
 
         <div id="form-log" style="display:none;">
@@ -148,13 +149,12 @@
             <input id="log-phone" type="tel" placeholder="Registered Mobile Number" style="margin-bottom:0;" />
           </div>
           <div id="otp-verify-row" style="display:none;">
-            <input id="log-otp-inp" type="tel" maxlength="6" placeholder="Enter 6-Digit SMS OTP" style="text-align:center;font-weight:900;letter-spacing:5px;" />
+            <input id="log-otp-inp" type="tel" maxlength="6" placeholder="Enter 6-Digit Login OTP" style="text-align:center;font-weight:900;letter-spacing:5px;" />
             <div id="otp-hint-box" style="font-size:11px;color:#059669;font-weight:800;text-align:center;margin-bottom:8px;"></div>
           </div>
           <button type="button" id="log-action-btn" class="btn btn-luxury" onclick="handlePartnerOtpLogin()">Send Login OTP →</button>
         </div>
-      </div>
-    </div>
+
 
     <div id="main-app" style="display:none;">
       <div class="glass-header">
@@ -635,53 +635,8 @@
       }
     }
 
-    async function handlePartnerOtpLogin() {
-      const name = document.getElementById('log-name').value.trim();
-      const digits = document.getElementById('log-phone').value.replace(/\D/g, '');
-      if (!name || digits.length < 6) { alert('Registered Name aur Mobile Number daal.'); return; }
-      const fullPhone = selectedLogCountry.dial + digits;
-      const partnerId = 'ZEX-' + selectedLogCountry.iso + '-' + digits.slice(-4);
 
-      if (!realConfirmationResult) {
-        try {
-          let existing = null;
-          if (typeof firebase !== 'undefined' && firebase.database) {
-            const snap = await firebase.database().ref('zexaq_riders/' + partnerId).once('value');
-            existing = snap.val();
-          }
-          if (!existing) {
-            alert('Is number (' + fullPhone + ') ka koi account nahi mila. Pehle Register kar.');
-            switchAuthMode('reg');
-            return;
-          }
-          document.getElementById('log-action-btn').textContent = 'Sending Real SMS OTP...';
-          const verifier = ensurePhoneRecaptcha();
-          realConfirmationResult = await firebase.auth().signInWithPhoneNumber(fullPhone, verifier);
-          document.getElementById('otp-verify-row').style.display = 'block';
-          document.getElementById('otp-hint-box').textContent = 'Asli SMS OTP bhej diya gaya hai: ' + fullPhone;
-          document.getElementById('log-action-btn').textContent = 'Verify SMS OTP & Sign In →';
-        } catch (err) {
-          document.getElementById('log-action-btn').textContent = 'Send Login OTP →';
-          alert('SMS OTP Error: ' + (err.message || err));
-        }
-        return;
-      }
-
-      const code = document.getElementById('log-otp-inp').value.trim();
-      if (code.length < 6) { alert('Phone par aaya hua 6-digit SMS OTP daal.'); return; }
-
-      try {
-        await realConfirmationResult.confirm(code);
-        realConfirmationResult = null;
-        const snap = await firebase.database().ref('zexaq_riders/' + partnerId).once('value');
-        riderProfile = snap.val() || { partnerId, name, phone: fullPhone, countryIso: selectedLogCountry.iso, countryName: selectedLogCountry.name, vehicle: 'Two-Wheeler Bike', curCode: selectedLogCountry.cur, curSym: selectedLogCountry.sym, city: selectedLogCountry.name, plate: '' };
-        localStorage.setItem('zexaq_rider_account', JSON.stringify(riderProfile));
-        bootRiderApp();
-      } catch (err) {
-        alert('Galat SMS OTP! Apne phone ke SMS inbox wala exact 6-digit code daal.');
-      }
-          }
-        function savePartnerSettings() {
+     function savePartnerSettings() {
       if (!riderProfile) return;
       riderProfile.vehicle = document.getElementById('set-vehicle').value;
       riderProfile.city = document.getElementById('set-city').value.trim() || riderProfile.countryName;
