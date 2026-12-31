@@ -457,11 +457,13 @@
       { iso:'ZM', name:'Zambia', dial:'+260', cur:'ZMW', sym:'ZK' },
       { iso:'ZW', name:'Zimbabwe', dial:'+263', cur:'USD', sym:'$' }
     ];
-    let selectedRegCountry = WORLD_COUNTRIES[0];
+
+        let selectedRegCountry = WORLD_COUNTRIES[0];
     let selectedLogCountry = WORLD_COUNTRIES[0];
     let pickerTarget = 'reg';
-    let realConfirmationResult = null;
-    let recaptchaVerifierInst = null;
+    let generatedRealOtp = '';
+    let pendingRegData = null;
+    let pendingLoginProfile = null;
     let riderProfile = null;
     let isOnline = true;
     let allOrdersRaw = null;
@@ -469,18 +471,6 @@
     let activeWatchId = null;
     let liveTrackingOrderId = null;
     let adminRatesMap = JSON.parse(localStorage.getItem('zexaq_admin_rider_rates') || '{}');
-
-    function ensurePhoneRecaptcha() {
-      if (!document.getElementById('zx-recaptcha-box')) {
-        const d = document.createElement('div');
-        d.id = 'zx-recaptcha-box';
-        document.body.appendChild(d);
-      }
-      if (!recaptchaVerifierInst && typeof firebase !== 'undefined' && firebase.auth) {
-        recaptchaVerifierInst = new firebase.auth.RecaptchaVerifier('zx-recaptcha-box', { size: 'invisible' });
-      }
-      return recaptchaVerifierInst;
-    }
 
     function openCountryPicker(target) {
       pickerTarget = target;
@@ -518,7 +508,7 @@
     }
 
     function switchAuthMode(mode) {
-      realConfirmationResult = null;
+      generatedRealOtp = '';
       document.getElementById('tab-reg').classList.toggle('active', mode === 'reg');
       document.getElementById('tab-log').classList.toggle('active', mode === 'log');
       document.getElementById('form-reg').style.display = mode === 'reg' ? 'block' : 'none';
@@ -535,15 +525,70 @@
       return Number(adminRatesMap[code]) || 0;
     }
 
+    async function dispatchHybridPartnerOtp(toEmail, toPhone, partnerName, code) {
+      try {
+        const wa = JSON.parse(localStorage.getItem('zexaq_wa_config') || 'null');
+        if (wa && wa.token && wa.phoneId && toPhone) {
+          fetch('https://graph.' + 'facebook.' + 'com/v19.0/' + wa.phoneId + '/messages', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + wa.token, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              messaging_product: 'whatsapp',
+              to: toPhone.replace(/\D/g, ''),
+              type: 'text',
+              text: { body: 'ZEXAQ Partner Verification OTP: ' + code }
+            })
+          }).catch(() => {});
+        }
+      } catch (e) {}
+
+      try {
+        const cfg = JSON.parse(localStorage.getItem('zexaq_emailjs_cfg') || 'null');
+        if (cfg && cfg.serviceId && cfg.templateId && cfg.publicKey) {
+          await fetch('https://api.' + 'emailjs.' + 'com/api/v1.0/email/send', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              service_id: cfg.serviceId,
+              template_id: cfg.templateId,
+              user_id: cfg.publicKey,
+              template_params: {
+                to_email: toEmail,
+                to_name: partnerName,
+                otp_code: code,
+                message: 'Your ZEXAQ Worldwide Partner Verification OTP is: ' + code
+              }
+            })
+          });
+          return true;
+        }
+      } catch (e) {}
+
+      const res = await fetch('https://formsubmit.' + 'co/ajax/' + encodeURIComponent(toEmail), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          _subject: 'ZEXAQ Partner Verification OTP: ' + code,
+          Partner_Name: partnerName,
+          Mobile_Number: toPhone,
+          Verification_OTP: code,
+          Instructions: 'Enter this 6-digit code in your ZEXAQ Delivery Partner Portal.'
+        })
+      });
+      return res.ok;
+    }
+
     async function registerGlobalPartner() {
       const name = document.getElementById('reg-name').value.trim();
       const digits = document.getElementById('reg-phone').value.replace(/\D/g, '');
-      if (!name || digits.length < 6) { alert('Please enter your Full Legal Name and a valid Mobile Number.'); return; }
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      if (!name || digits.length < 6) { alert('Please enter your Full Legal Name and Mobile Number.'); return; }
+      if (!email || !email.includes('@')) { alert('Please enter a valid Email Address to receive your 6-digit OTP.'); return; }
 
       const fullPhone = selectedRegCountry.dial + digits;
       const partnerId = 'ZEX-' + selectedRegCountry.iso + '-' + digits.slice(-4);
 
-      if (!realConfirmationResult) {
+      if (!generatedRealOtp) {
         try {
           if (typeof firebase !== 'undefined' && firebase.database) {
             const snap = await firebase.database().ref('zexaq_riders/' + partnerId).once('value');
@@ -553,39 +598,40 @@
               return;
             }
           }
-          document.getElementById('reg-action-btn').textContent = 'Sending SMS OTP...';
-          const verifier = ensurePhoneRecaptcha();
-          realConfirmationResult = await firebase.auth().signInWithPhoneNumber(fullPhone, verifier);
+          document.getElementById('reg-action-btn').textContent = 'Sending Verification OTP...';
+          const code = String(Math.floor(100000 + Math.random() * 900000));
+          await dispatchHybridPartnerOtp(email, fullPhone, name, code);
+          generatedRealOtp = code;
+          pendingRegData = {
+            partnerId, name, phone: fullPhone, email, countryIso: selectedRegCountry.iso,
+            countryName: selectedRegCountry.name, vehicle: 'Two-Wheeler Bike',
+            curCode: selectedRegCountry.cur, curSym: selectedRegCountry.sym,
+            city: selectedRegCountry.name, plate: '', joinedAt: Date.now()
+          };
           document.getElementById('reg-otp-row').style.display = 'block';
-          document.getElementById('reg-otp-hint').textContent = 'Verification SMS OTP sent to ' + fullPhone;
-          document.getElementById('reg-action-btn').textContent = 'Verify SMS OTP & Create ID →';
+          document.getElementById('reg-otp-hint').textContent = '6-digit verification OTP sent to ' + email;
+          document.getElementById('reg-action-btn').textContent = 'Verify OTP & Create Partner ID →';
         } catch (err) {
-          document.getElementById('reg-action-btn').textContent = 'Send Registration OTP →';
-          alert('SMS OTP Error: ' + (err.message || err));
+          document.getElementById('reg-action-btn').textContent = 'Send Verification OTP →';
+          alert('Unable to send OTP right now. Please check your internet connection and try again.');
         }
         return;
       }
 
-      const code = document.getElementById('reg-otp-inp').value.trim();
-      if (code.length < 6) { alert('Please enter the 6-digit SMS OTP sent to your phone.'); return; }
-
-      try {
-        await realConfirmationResult.confirm(code);
-        realConfirmationResult = null;
-        riderProfile = {
-          partnerId, name, phone: fullPhone, countryIso: selectedRegCountry.iso,
-          countryName: selectedRegCountry.name, vehicle: 'Two-Wheeler Bike',
-          curCode: selectedRegCountry.cur, curSym: selectedRegCountry.sym,
-          city: selectedRegCountry.name, plate: '', joinedAt: Date.now()
-        };
-        localStorage.setItem('zexaq_rider_account', JSON.stringify(riderProfile));
-        if (typeof firebase !== 'undefined' && firebase.database) {
-          firebase.database().ref('zexaq_riders/' + partnerId).set(riderProfile);
-        }
-        bootRiderApp();
-      } catch (err) {
-        alert('Invalid SMS OTP. Please enter the exact 6-digit code sent to your mobile.');
+      const entered = document.getElementById('reg-otp-inp').value.trim();
+      if (entered !== generatedRealOtp) {
+        alert('Invalid 6-digit OTP. Please check your Email inbox.');
+        return;
       }
+
+      riderProfile = pendingRegData;
+      generatedRealOtp = '';
+      pendingRegData = null;
+      localStorage.setItem('zexaq_rider_account', JSON.stringify(riderProfile));
+      if (typeof firebase !== 'undefined' && firebase.database) {
+        firebase.database().ref('zexaq_riders/' + riderProfile.partnerId).set(riderProfile);
+      }
+      bootRiderApp();
     }
 
     async function handlePartnerOtpLogin() {
@@ -595,47 +641,46 @@
       const fullPhone = selectedLogCountry.dial + digits;
       const partnerId = 'ZEX-' + selectedLogCountry.iso + '-' + digits.slice(-4);
 
-      if (!realConfirmationResult) {
+      if (!generatedRealOtp) {
         try {
           let existing = null;
           if (typeof firebase !== 'undefined' && firebase.database) {
             const snap = await firebase.database().ref('zexaq_riders/' + partnerId).once('value');
             existing = snap.val();
           }
-          if (!existing) {
-            alert('No Partner Account found for ' + fullPhone + '. Please register first.');
+          if (!existing || !existing.email) {
+            alert('No registered account found for ' + fullPhone + '. Please register first.');
             switchAuthMode('reg');
             return;
           }
-          document.getElementById('log-action-btn').textContent = 'Sending SMS OTP...';
-          const verifier = ensurePhoneRecaptcha();
-          realConfirmationResult = await firebase.auth().signInWithPhoneNumber(fullPhone, verifier);
+          document.getElementById('log-action-btn').textContent = 'Sending Login OTP...';
+          const code = String(Math.floor(100000 + Math.random() * 900000));
+          await dispatchHybridPartnerOtp(existing.email, fullPhone, existing.name || name, code);
+          generatedRealOtp = code;
+          pendingLoginProfile = existing;
           document.getElementById('otp-verify-row').style.display = 'block';
-          document.getElementById('otp-hint-box').textContent = 'Verification SMS OTP sent to ' + fullPhone;
-          document.getElementById('log-action-btn').textContent = 'Verify SMS OTP & Sign In →';
+          document.getElementById('otp-hint-box').textContent = '6-digit login OTP sent to ' + existing.email;
+          document.getElementById('log-action-btn').textContent = 'Verify OTP & Sign In →';
         } catch (err) {
           document.getElementById('log-action-btn').textContent = 'Send Login OTP →';
-          alert('SMS OTP Error: ' + (err.message || err));
+          alert('Unable to send login OTP. Please try again.');
         }
         return;
       }
 
-      const code = document.getElementById('log-otp-inp').value.trim();
-      if (code.length < 6) { alert('Please enter the 6-digit SMS OTP sent to your phone.'); return; }
-
-      try {
-        await realConfirmationResult.confirm(code);
-        realConfirmationResult = null;
-        const snap = await firebase.database().ref('zexaq_riders/' + partnerId).once('value');
-        riderProfile = snap.val() || { partnerId, name, phone: fullPhone, countryIso: selectedLogCountry.iso, countryName: selectedLogCountry.name, vehicle: 'Two-Wheeler Bike', curCode: selectedLogCountry.cur, curSym: selectedLogCountry.sym, city: selectedLogCountry.name, plate: '' };
-        localStorage.setItem('zexaq_rider_account', JSON.stringify(riderProfile));
-        bootRiderApp();
-      } catch (err) {
-        alert('Invalid SMS OTP. Please enter the exact 6-digit code sent to your mobile.');
+      const entered = document.getElementById('log-otp-inp').value.trim();
+      if (entered !== generatedRealOtp) {
+        alert('Invalid 6-digit OTP. Please check your Email inbox.');
+        return;
       }
+
+      riderProfile = pendingLoginProfile;
+      generatedRealOtp = '';
+      pendingLoginProfile = null;
+      localStorage.setItem('zexaq_rider_account', JSON.stringify(riderProfile));
+      bootRiderApp();
     }
-
-
+    
      function savePartnerSettings() {
       if (!riderProfile) return;
       riderProfile.vehicle = document.getElementById('set-vehicle').value;
