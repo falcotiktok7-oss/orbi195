@@ -14,7 +14,6 @@
       color: #1A110E;
       min-height: 100dvh;
     }
-
     .app-shell { max-width: 480px; margin: 0 auto; }
     .auth-wrap { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 14px; }
     .glass-card {
@@ -101,18 +100,13 @@
                   <stop offset="100%" stop-color="#CA8A04"/>
                 </linearGradient>
               </defs>
-              <!-- Speed Wind Lines -->
               <path d="M2 13H6M1 17H5M3 21H7" stroke="#FDE68A" stroke-width="1.5" stroke-linecap="round"/>
-              <!-- Delivery Box on Back -->
               <rect x="6" y="13" width="6.5" height="6" rx="1.4" fill="url(#riderGoldGrad)" stroke="#FFFBEB" stroke-width="0.9"/>
-              <!-- Rider Helmet & Torso -->
               <circle cx="17" cy="8.5" r="3" fill="#FFFBEB"/>
               <path d="M18.2 7.8H20.2C20.2 9.2 19.2 10 18 10" fill="#3E140F"/>
               <path d="M13.5 17.5L15.2 12.5H18.5L21 15.5H23.5" stroke="url(#riderGoldGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <!-- Luxury Express Scooter Body -->
               <path d="M9.5 21.5H23.5L21.5 16.5H18.5L16.5 20H11.5L9.5 21.5Z" fill="url(#riderGoldGrad)"/>
               <path d="M21 11.5L23.5 21.5" stroke="#FFFBEB" stroke-width="2" stroke-linecap="round"/>
-              <!-- Front & Rear Alloy Wheels -->
               <circle cx="10.5" cy="23.5" r="3.2" fill="#2D0D09" stroke="url(#riderGoldGrad)" stroke-width="1.8"/>
               <circle cx="10.5" cy="23.5" r="1" fill="#FFFBEB"/>
               <circle cx="23.5" cy="23.5" r="3.2" fill="#2D0D09" stroke="url(#riderGoldGrad)" stroke-width="1.8"/>
@@ -139,7 +133,7 @@
             <input id="reg-phone" type="tel" placeholder="Mobile Number" style="margin-bottom:0;" />
           </div>
           <div id="reg-otp-row" style="display:none;">
-            <input id="reg-otp-inp" type="tel" maxlength="4" placeholder="Enter 4-Digit Registration OTP" style="text-align:center;font-weight:900;letter-spacing:5px;" />
+            <input id="reg-otp-inp" type="tel" maxlength="6" placeholder="Enter 6-Digit SMS OTP" style="text-align:center;font-weight:900;letter-spacing:5px;" />
             <div id="reg-otp-hint" style="font-size:11px;color:#059669;font-weight:800;text-align:center;margin-bottom:8px;"></div>
           </div>
           <button type="button" id="reg-action-btn" class="btn btn-luxury" onclick="registerGlobalPartner()">Send Registration OTP →</button>
@@ -154,7 +148,7 @@
             <input id="log-phone" type="tel" placeholder="Registered Mobile Number" style="margin-bottom:0;" />
           </div>
           <div id="otp-verify-row" style="display:none;">
-            <input id="log-otp-inp" type="tel" maxlength="4" placeholder="Enter 4-Digit Login OTP" style="text-align:center;font-weight:900;letter-spacing:5px;" />
+            <input id="log-otp-inp" type="tel" maxlength="6" placeholder="Enter 6-Digit SMS OTP" style="text-align:center;font-weight:900;letter-spacing:5px;" />
             <div id="otp-hint-box" style="font-size:11px;color:#059669;font-weight:800;text-align:center;margin-bottom:8px;"></div>
           </div>
           <button type="button" id="log-action-btn" class="btn btn-luxury" onclick="handlePartnerOtpLogin()">Send Login OTP →</button>
@@ -166,11 +160,12 @@
       <div class="glass-header">
         <div style="display:flex;align-items:center;justify-content:space-between;">
           <div style="display:flex;align-items:center;gap:9px;">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="12" r="9" stroke="#FDE047" stroke-width="1.8"/>
-              <path d="M12 3V21" stroke="#FDE047" stroke-width="1.2"/>
-              <ellipse class="zx-globe-meridian" cx="12" cy="12" rx="4.2" ry="9" stroke="#FEF08A" stroke-width="1.5"/>
-              <path d="M3 12H21" stroke="#FDE047" stroke-width="1.5"/>
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+              <circle cx="17" cy="8.5" r="3" fill="#FFFBEB"/>
+              <path d="M13.5 17.5L15.2 12.5H18.5L21 15.5H23.5" stroke="#FDE047" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M9.5 21.5H23.5L21.5 16.5H18.5L16.5 20H11.5L9.5 21.5Z" fill="#FDE047"/>
+              <circle cx="10.5" cy="23.5" r="3" fill="#2D0D09" stroke="#FDE047" stroke-width="1.8"/>
+              <circle cx="23.5" cy="23.5" r="3" fill="#2D0D09" stroke="#FDE047" stroke-width="1.8"/>
             </svg>
             <div>
               <div style="font-size:16px;font-weight:900;color:#FFFBEB;">ZEXAQ Partner Console</div>
@@ -259,7 +254,7 @@
     </div>
   </div>
   <script>
-    ['app', 'database'].forEach(mod => {
+    ['app', 'auth', 'database'].forEach(mod => {
       document.write('<scr' + 'ipt src="https://www.' + 'gstatic.' + 'com/firebasejs/9.22.2/firebase-' + mod + '-compat.js"></scr' + 'ipt>');
     });
   </script>
@@ -462,12 +457,11 @@
       { iso:'ZM', name:'Zambia', dial:'+260', cur:'ZMW', sym:'ZK' },
       { iso:'ZW', name:'Zimbabwe', dial:'+263', cur:'USD', sym:'$' }
     ];
-
-
-    let selectedRegCountry = WORLD_COUNTRIES[0];
+        let selectedRegCountry = WORLD_COUNTRIES[0];
     let selectedLogCountry = WORLD_COUNTRIES[0];
     let pickerTarget = 'reg';
-    let generatedLoginOtp = '';
+    let realConfirmationResult = null;
+    let recaptchaVerifierInst = null;
     let riderProfile = null;
     let isOnline = true;
     let allOrdersRaw = null;
@@ -475,6 +469,18 @@
     let activeWatchId = null;
     let liveTrackingOrderId = null;
     let adminRatesMap = JSON.parse(localStorage.getItem('zexaq_admin_rider_rates') || '{}');
+
+    function ensurePhoneRecaptcha() {
+      if (!document.getElementById('zx-recaptcha-box')) {
+        const d = document.createElement('div');
+        d.id = 'zx-recaptcha-box';
+        document.body.appendChild(d);
+      }
+      if (!recaptchaVerifierInst && typeof firebase !== 'undefined' && firebase.auth) {
+        recaptchaVerifierInst = new firebase.auth.RecaptchaVerifier('zx-recaptcha-box', { size: 'invisible' });
+      }
+      return recaptchaVerifierInst;
+    }
 
     function openCountryPicker(target) {
       pickerTarget = target;
@@ -512,6 +518,7 @@
     }
 
     function switchAuthMode(mode) {
+      realConfirmationResult = null;
       document.getElementById('tab-reg').classList.toggle('active', mode === 'reg');
       document.getElementById('tab-log').classList.toggle('active', mode === 'log');
       document.getElementById('form-reg').style.display = mode === 'reg' ? 'block' : 'none';
@@ -528,98 +535,106 @@
       return Number(adminRatesMap[code]) || 0;
     }
 
-    let generatedRegOtp = '';
-
-    function registerGlobalPartner() {
+    async function registerGlobalPartner() {
       const name = document.getElementById('reg-name').value.trim();
       const digits = document.getElementById('reg-phone').value.replace(/\D/g, '');
-      if (!name) { alert('Please enter your Full Legal Name.'); return; }
-      if (digits.length < 6) { alert('Please enter a valid mobile number.'); return; }
+      if (!name || digits.length < 6) { alert('Full Name aur valid Mobile Number daal chote bhai.'); return; }
 
       const fullPhone = selectedRegCountry.dial + digits;
       const partnerId = 'ZEX-' + selectedRegCountry.iso + '-' + digits.slice(-4);
 
-      if (!generatedRegOtp) {
-        const sendRegCode = (exists) => {
-          if (exists) {
-            alert('This mobile number is already registered (' + partnerId + '). Please use OTP Login tab.');
-            switchAuthMode('log');
-            return;
+      if (!realConfirmationResult) {
+        try {
+          if (typeof firebase !== 'undefined' && firebase.database) {
+            const snap = await firebase.database().ref('zexaq_riders/' + partnerId).once('value');
+            if (snap.val()) {
+              alert('Yeh number pehle se registered hai (' + partnerId + '). Seedha OTP Login tab use kar.');
+              switchAuthMode('log');
+              return;
+            }
           }
-          generatedRegOtp = String(Math.floor(1000 + Math.random() * 9000));
+          document.getElementById('reg-action-btn').textContent = 'Sending Real SMS OTP...';
+          const verifier = ensurePhoneRecaptcha();
+          realConfirmationResult = await firebase.auth().signInWithPhoneNumber(fullPhone, verifier);
           document.getElementById('reg-otp-row').style.display = 'block';
-          document.getElementById('reg-otp-hint').textContent = 'Registration OTP Sent to ' + fullPhone + ': ' + generatedRegOtp;
-          document.getElementById('reg-action-btn').textContent = 'Verify OTP & Create Partner ID →';
+          document.getElementById('reg-otp-hint').textContent = 'Asli SMS OTP bhej diya gaya hai: ' + fullPhone;
+          document.getElementById('reg-action-btn').textContent = 'Verify SMS OTP & Create ID →';
+        } catch (err) {
+          document.getElementById('reg-action-btn').textContent = 'Send Registration OTP →';
+          alert('SMS OTP Error: ' + (err.message || err));
+        }
+        return;
+      }
+
+      const code = document.getElementById('reg-otp-inp').value.trim();
+      if (code.length < 6) { alert('Phone par aaya hua 6-digit SMS OTP daal.'); return; }
+
+      try {
+        await realConfirmationResult.confirm(code);
+        realConfirmationResult = null;
+        riderProfile = {
+          partnerId, name, phone: fullPhone, countryIso: selectedRegCountry.iso,
+          countryName: selectedRegCountry.name, vehicle: 'Two-Wheeler Bike',
+          curCode: selectedRegCountry.cur, curSym: selectedRegCountry.sym,
+          city: selectedRegCountry.name, plate: '', joinedAt: Date.now()
         };
+        localStorage.setItem('zexaq_rider_account', JSON.stringify(riderProfile));
         if (typeof firebase !== 'undefined' && firebase.database) {
-          firebase.database().ref('zexaq_riders/' + partnerId).once('value').then(s => sendRegCode(Boolean(s.val()))).catch(() => sendRegCode(false));
-        } else sendRegCode(false);
-        return;
+          firebase.database().ref('zexaq_riders/' + partnerId).set(riderProfile);
+        }
+        bootRiderApp();
+      } catch (err) {
+        alert('Galat SMS OTP! Apne phone ke SMS inbox wala exact 6-digit code daal.');
       }
-
-      if (document.getElementById('reg-otp-inp').value.trim() !== generatedRegOtp) {
-        alert('Invalid 4-Digit Registration OTP. Please try again.');
-        return;
-      }
-
-      generatedRegOtp = '';
-      riderProfile = {
-        partnerId, name, phone: fullPhone, countryIso: selectedRegCountry.iso,
-        countryName: selectedRegCountry.name, vehicle: 'Two-Wheeler Bike',
-        curCode: selectedRegCountry.cur, curSym: selectedRegCountry.sym,
-        city: selectedRegCountry.name, plate: '', joinedAt: Date.now()
-      };
-      localStorage.setItem('zexaq_rider_account', JSON.stringify(riderProfile));
-      if (typeof firebase !== 'undefined' && firebase.database) {
-        firebase.database().ref('zexaq_riders/' + partnerId).set(riderProfile);
-      }
-      bootRiderApp();
     }
 
-    function handlePartnerOtpLogin() {
+    async function handlePartnerOtpLogin() {
       const name = document.getElementById('log-name').value.trim();
       const digits = document.getElementById('log-phone').value.replace(/\D/g, '');
-      if (!name || digits.length < 6) { alert('Enter Registered Name and Mobile Number.'); return; }
+      if (!name || digits.length < 6) { alert('Registered Name aur Mobile Number daal.'); return; }
       const fullPhone = selectedLogCountry.dial + digits;
       const partnerId = 'ZEX-' + selectedLogCountry.iso + '-' + digits.slice(-4);
 
-      if (!generatedLoginOtp) {
-        const sendLogCode = (existing) => {
+      if (!realConfirmationResult) {
+        try {
+          let existing = null;
+          if (typeof firebase !== 'undefined' && firebase.database) {
+            const snap = await firebase.database().ref('zexaq_riders/' + partnerId).once('value');
+            existing = snap.val();
+          }
           if (!existing) {
-            alert('No Partner Account found for ' + fullPhone + '. Please register first.');
+            alert('Is number (' + fullPhone + ') ka koi account nahi mila. Pehle Register kar.');
             switchAuthMode('reg');
             return;
           }
-          generatedLoginOtp = String(Math.floor(1000 + Math.random() * 9000));
+          document.getElementById('log-action-btn').textContent = 'Sending Real SMS OTP...';
+          const verifier = ensurePhoneRecaptcha();
+          realConfirmationResult = await firebase.auth().signInWithPhoneNumber(fullPhone, verifier);
           document.getElementById('otp-verify-row').style.display = 'block';
-          document.getElementById('otp-hint-box').textContent = 'Login OTP Sent to ' + fullPhone + ': ' + generatedLoginOtp;
-          document.getElementById('log-action-btn').textContent = 'Verify OTP & Sign In →';
-        };
-        if (typeof firebase !== 'undefined' && firebase.database) {
-          firebase.database().ref('zexaq_riders/' + partnerId).once('value').then(s => sendLogCode(s.val())).catch(() => sendLogCode(null));
-        } else sendLogCode({ partnerId, name, phone: fullPhone });
+          document.getElementById('otp-hint-box').textContent = 'Asli SMS OTP bhej diya gaya hai: ' + fullPhone;
+          document.getElementById('log-action-btn').textContent = 'Verify SMS OTP & Sign In →';
+        } catch (err) {
+          document.getElementById('log-action-btn').textContent = 'Send Login OTP →';
+          alert('SMS OTP Error: ' + (err.message || err));
+        }
         return;
       }
 
-      if (document.getElementById('log-otp-inp').value.trim() !== generatedLoginOtp) { alert('Invalid 4-Digit Login OTP.'); return; }
-      const finishLogin = (existing) => {
-        riderProfile = existing || {
-          partnerId, name, phone: fullPhone, countryIso: selectedLogCountry.iso,
-          countryName: selectedLogCountry.name, vehicle: 'Two-Wheeler Bike',
-          curCode: selectedLogCountry.cur, curSym: selectedLogCountry.sym, city: selectedLogCountry.name, plate: ''
-        };
-        riderProfile.name = name;
+      const code = document.getElementById('log-otp-inp').value.trim();
+      if (code.length < 6) { alert('Phone par aaya hua 6-digit SMS OTP daal.'); return; }
+
+      try {
+        await realConfirmationResult.confirm(code);
+        realConfirmationResult = null;
+        const snap = await firebase.database().ref('zexaq_riders/' + partnerId).once('value');
+        riderProfile = snap.val() || { partnerId, name, phone: fullPhone, countryIso: selectedLogCountry.iso, countryName: selectedLogCountry.name, vehicle: 'Two-Wheeler Bike', curCode: selectedLogCountry.cur, curSym: selectedLogCountry.sym, city: selectedLogCountry.name, plate: '' };
         localStorage.setItem('zexaq_rider_account', JSON.stringify(riderProfile));
-        generatedLoginOtp = '';
         bootRiderApp();
-      };
-      if (typeof firebase !== 'undefined' && firebase.database) {
-        firebase.database().ref('zexaq_riders/' + partnerId).once('value').then(s => finishLogin(s.val())).catch(() => finishLogin(null));
-      } else finishLogin(null);
-    }
-
-
-    function savePartnerSettings() {
+      } catch (err) {
+        alert('Galat SMS OTP! Apne phone ke SMS inbox wala exact 6-digit code daal.');
+      }
+          }
+        function savePartnerSettings() {
       if (!riderProfile) return;
       riderProfile.vehicle = document.getElementById('set-vehicle').value;
       riderProfile.city = document.getElementById('set-city').value.trim() || riderProfile.countryName;
