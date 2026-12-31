@@ -643,7 +643,7 @@
           document.getElementById('reg-action-btn').textContent = 'Verify OTP & Create Partner ID →';
         } catch (err) {
           document.getElementById('reg-action-btn').textContent = 'Send Verification OTP →';
-          alert('Unable to send OTP right now. Please check your internet connection and try again.');
+         alert('OTP Error: ' + (err && err.message ? err.message : err));
         }
         return;
       }
@@ -693,7 +693,7 @@
           document.getElementById('log-action-btn').textContent = 'Verify OTP & Sign In →';
         } catch (err) {
           document.getElementById('log-action-btn').textContent = 'Send Login OTP →';
-          alert('Unable to send login OTP. Please try again.');
+          alert('OTP Error: ' + (err && err.message ? err.message : err));
         }
         return;
       }
