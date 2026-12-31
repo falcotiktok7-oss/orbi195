@@ -14,12 +14,12 @@
       color: #1A110E;
       min-height: 100dvh;
     }
-    @keyframes zxEarthSpinRL {
+    @keyframes zxMeridianSlideRL {
       0% { transform: translateX(0px); }
-      100% { transform: translateX(-10px); }
+      100% { transform: translateX(-12px); }
     }
-    .zx-earth-track {
-      animation: zxEarthSpinRL 1.6s linear infinite;
+    .zx-globe-meridians {
+      animation: zxMeridianSlideRL 1.5s linear infinite;
     }
 
     .app-shell { max-width: 480px; margin: 0 auto; }
@@ -102,15 +102,22 @@
           <div style="width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#3E140F,#6B2118);display:flex;align-items:center;justify-content:center;border:1.5px solid rgba(253,224,71,0.5);box-shadow:0 6px 16px rgba(62,20,15,0.25);">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
               <defs>
-                <clipPath id="zxGlobeClip"><circle cx="12" cy="12" r="9"/></clipPath>
+                <clipPath id="zxExactGlobeClip"><circle cx="12" cy="12" r="9.2"/></clipPath>
               </defs>
-              <circle cx="12" cy="12" r="9" stroke="#FDE047" stroke-width="1.8"/>
-              <path d="M3 12H21M4.5 7.5H19.5M4.5 16.5H19.5" stroke="#FDE68A" stroke-width="1.1"/>
-              <g clip-path="url(#zxGlobeClip)">
-                <g class="zx-earth-track">
-                  <ellipse cx="7" cy="12" rx="4.5" ry="9" stroke="#FEF08A" stroke-width="1.4"/>
-                  <ellipse cx="17" cy="12" rx="4.5" ry="9" stroke="#FEF08A" stroke-width="1.4"/>
-                  <ellipse cx="27" cy="12" rx="4.5" ry="9" stroke="#FEF08A" stroke-width="1.4"/>
+              <!-- Outer Ring -->
+              <circle cx="12" cy="12" r="9.2" stroke="#FDE047" stroke-width="1.85"/>
+              <!-- Equator & Curved North/South Latitude Arcs (Exact match to your image!) -->
+              <g clip-path="url(#zxExactGlobeClip)">
+                <path d="M2.5 12H21.5" stroke="#FDE047" stroke-width="1.6"/>
+                <path d="M4.2 6.8C8.5 9.2 15.5 9.2 19.8 6.8" stroke="#FDE047" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M4.2 17.2C8.5 14.8 15.5 14.8 19.8 17.2" stroke="#FDE047" stroke-width="1.6" stroke-linecap="round"/>
+                <!-- Seamless Right-to-Left Rotating Curved Meridians -->
+                <g class="zx-globe-meridians">
+                  <path d="M6 2.8C2.5 7.5 2.5 16.5 6 21.2" stroke="#FEF08A" stroke-width="1.6"/>
+                  <path d="M12 2.8C8.5 7.5 8.5 16.5 12 21.2" stroke="#FEF08A" stroke-width="1.6"/>
+                  <path d="M18 2.8C14.5 7.5 14.5 16.5 18 21.2" stroke="#FEF08A" stroke-width="1.6"/>
+                  <path d="M24 2.8C20.5 7.5 20.5 16.5 24 21.2" stroke="#FEF08A" stroke-width="1.6"/>
+                  <path d="M30 2.8C26.5 7.5 26.5 16.5 30 21.2" stroke="#FEF08A" stroke-width="1.6"/>
                 </g>
               </g>
             </svg>
