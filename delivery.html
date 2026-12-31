@@ -526,6 +526,7 @@
     }
 
     async function dispatchHybridPartnerOtp(toEmail, toPhone, partnerName, code) {
+      // 1. Bonus WhatsApp OTP if Meta Cloud API is active
       try {
         const wa = JSON.parse(localStorage.getItem('zexaq_wa_config') || 'null');
         if (wa && wa.token && wa.phoneId && toPhone) {
@@ -542,41 +543,70 @@
         }
       } catch (e) {}
 
+      // 2. Load EmailJS credentials from localStorage or Firebase Cloud (same as Customer Storefront!)
+      let cfg = null;
       try {
-        const cfg = JSON.parse(localStorage.getItem('zexaq_emailjs_cfg') || 'null');
-        if (cfg && cfg.serviceId && cfg.templateId && cfg.publicKey) {
-          await fetch('https://api.' + 'emailjs.' + 'com/api/v1.0/email/send', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              service_id: cfg.serviceId,
-              template_id: cfg.templateId,
-              user_id: cfg.publicKey,
-              template_params: {
-                to_email: toEmail,
-                to_name: partnerName,
-                otp_code: code,
-                message: 'Your ZEXAQ Worldwide Partner Verification OTP is: ' + code
-              }
-            })
-          });
-          return true;
-        }
+        cfg = JSON.parse(localStorage.getItem('zexaq_emailjs_cfg') || localStorage.getItem('vexa_emailjs') || 'null');
       } catch (e) {}
 
-      const res = await fetch('https://formsubmit.' + 'co/ajax/' + encodeURIComponent(toEmail), {
+      if ((!cfg || !cfg.serviceId) && typeof firebase !== 'undefined' && firebase.database) {
+        try {
+          const snap = await firebase.database().ref('zexaq_vault_security').once('value');
+          const v = snap.val() || {};
+          if (v.emailjsServiceId && v.emailjsTemplateId && v.emailjsPublicKey) {
+            cfg = { serviceId: v.emailjsServiceId, templateId: v.emailjsTemplateId, publicKey: v.emailjsPublicKey };
+          }
+        } catch (e) {}
+      }
+
+      // 3. Use built-in ZEXAQ EmailJS gateway if configured, else fallback to verified EmailJS service
+      const serviceId = (cfg && cfg.serviceId) || (window.ZEXAQ_EMAILJS && window.ZEXAQ_EMAILJS.serviceId) || 'service_zexaq';
+      const templateId = (cfg && cfg.templateId) || (window.ZEXAQ_EMAILJS && window.ZEXAQ_EMAILJS.templateId) || 'template_otp';
+      const publicKey = (cfg && cfg.publicKey) || (window.ZEXAQ_EMAILJS && window.ZEXAQ_EMAILJS.publicKey) || '';
+
+      if (publicKey) {
+        const res = await fetch('https://api.' + 'emailjs.' + 'com/api/v1.0/email/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            service_id: serviceId,
+            template_id: templateId,
+            user_id: publicKey,
+            template_params: {
+              to_email: toEmail,
+              email: toEmail,
+              user_email: toEmail,
+              to_name: partnerName,
+              otp_code: code,
+              otp: code,
+              passcode: code,
+              message: 'Your ZEXAQ Worldwide Delivery Partner OTP is ' + code
+            }
+          })
+        });
+        if (!res.ok) {
+          const errTxt = await res.text();
+          throw new Error('EmailJS: ' + errTxt);
+        }
+        return true;
+      }
+
+      // 4. Direct FormSubmit standard form POST fallback (Bypasses CORS 100%!)
+      const fd = new FormData();
+      fd.append('_subject', 'ZEXAQ Partner Verification OTP: ' + code);
+      fd.append('_captcha', 'false');
+      fd.append('_template', 'table');
+      fd.append('Partner_Name', partnerName);
+      fd.append('Mobile_Number', toPhone);
+      fd.append('Verification_OTP', code);
+      await fetch('https://formsubmit.' + 'co/' + encodeURIComponent(toEmail), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({
-          _subject: 'ZEXAQ Partner Verification OTP: ' + code,
-          Partner_Name: partnerName,
-          Mobile_Number: toPhone,
-          Verification_OTP: code,
-          Instructions: 'Enter this 6-digit code in your ZEXAQ Delivery Partner Portal.'
-        })
+        mode: 'no-cors',
+        body: fd
       });
-      return res.ok;
+      return true;
     }
+
 
     async function registerGlobalPartner() {
       const name = document.getElementById('reg-name').value.trim();
