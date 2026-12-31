@@ -457,7 +457,7 @@
       { iso:'ZM', name:'Zambia', dial:'+260', cur:'ZMW', sym:'ZK' },
       { iso:'ZW', name:'Zimbabwe', dial:'+263', cur:'USD', sym:'$' }
     ];
-        let selectedRegCountry = WORLD_COUNTRIES[0];
+    let selectedRegCountry = WORLD_COUNTRIES[0];
     let selectedLogCountry = WORLD_COUNTRIES[0];
     let pickerTarget = 'reg';
     let realConfirmationResult = null;
@@ -538,7 +538,7 @@
     async function registerGlobalPartner() {
       const name = document.getElementById('reg-name').value.trim();
       const digits = document.getElementById('reg-phone').value.replace(/\D/g, '');
-      if (!name || digits.length < 6) { alert('Full Name aur valid Mobile Number daal chote bhai.'); return; }
+      if (!name || digits.length < 6) { alert('Please enter your Full Legal Name and a valid Mobile Number.'); return; }
 
       const fullPhone = selectedRegCountry.dial + digits;
       const partnerId = 'ZEX-' + selectedRegCountry.iso + '-' + digits.slice(-4);
@@ -548,16 +548,16 @@
           if (typeof firebase !== 'undefined' && firebase.database) {
             const snap = await firebase.database().ref('zexaq_riders/' + partnerId).once('value');
             if (snap.val()) {
-              alert('Yeh number pehle se registered hai (' + partnerId + '). Seedha OTP Login tab use kar.');
+              alert('This mobile number is already registered (' + partnerId + '). Please sign in using OTP Login.');
               switchAuthMode('log');
               return;
             }
           }
-          document.getElementById('reg-action-btn').textContent = 'Sending Real SMS OTP...';
+          document.getElementById('reg-action-btn').textContent = 'Sending SMS OTP...';
           const verifier = ensurePhoneRecaptcha();
           realConfirmationResult = await firebase.auth().signInWithPhoneNumber(fullPhone, verifier);
           document.getElementById('reg-otp-row').style.display = 'block';
-          document.getElementById('reg-otp-hint').textContent = 'Asli SMS OTP bhej diya gaya hai: ' + fullPhone;
+          document.getElementById('reg-otp-hint').textContent = 'Verification SMS OTP sent to ' + fullPhone;
           document.getElementById('reg-action-btn').textContent = 'Verify SMS OTP & Create ID →';
         } catch (err) {
           document.getElementById('reg-action-btn').textContent = 'Send Registration OTP →';
@@ -567,7 +567,7 @@
       }
 
       const code = document.getElementById('reg-otp-inp').value.trim();
-      if (code.length < 6) { alert('Phone par aaya hua 6-digit SMS OTP daal.'); return; }
+      if (code.length < 6) { alert('Please enter the 6-digit SMS OTP sent to your phone.'); return; }
 
       try {
         await realConfirmationResult.confirm(code);
@@ -584,7 +584,54 @@
         }
         bootRiderApp();
       } catch (err) {
-        alert('Galat SMS OTP! Apne phone ke SMS inbox wala exact 6-digit code daal.');
+        alert('Invalid SMS OTP. Please enter the exact 6-digit code sent to your mobile.');
+      }
+    }
+
+    async function handlePartnerOtpLogin() {
+      const name = document.getElementById('log-name').value.trim();
+      const digits = document.getElementById('log-phone').value.replace(/\D/g, '');
+      if (!name || digits.length < 6) { alert('Please enter your Registered Name and Mobile Number.'); return; }
+      const fullPhone = selectedLogCountry.dial + digits;
+      const partnerId = 'ZEX-' + selectedLogCountry.iso + '-' + digits.slice(-4);
+
+      if (!realConfirmationResult) {
+        try {
+          let existing = null;
+          if (typeof firebase !== 'undefined' && firebase.database) {
+            const snap = await firebase.database().ref('zexaq_riders/' + partnerId).once('value');
+            existing = snap.val();
+          }
+          if (!existing) {
+            alert('No Partner Account found for ' + fullPhone + '. Please register first.');
+            switchAuthMode('reg');
+            return;
+          }
+          document.getElementById('log-action-btn').textContent = 'Sending SMS OTP...';
+          const verifier = ensurePhoneRecaptcha();
+          realConfirmationResult = await firebase.auth().signInWithPhoneNumber(fullPhone, verifier);
+          document.getElementById('otp-verify-row').style.display = 'block';
+          document.getElementById('otp-hint-box').textContent = 'Verification SMS OTP sent to ' + fullPhone;
+          document.getElementById('log-action-btn').textContent = 'Verify SMS OTP & Sign In →';
+        } catch (err) {
+          document.getElementById('log-action-btn').textContent = 'Send Login OTP →';
+          alert('SMS OTP Error: ' + (err.message || err));
+        }
+        return;
+      }
+
+      const code = document.getElementById('log-otp-inp').value.trim();
+      if (code.length < 6) { alert('Please enter the 6-digit SMS OTP sent to your phone.'); return; }
+
+      try {
+        await realConfirmationResult.confirm(code);
+        realConfirmationResult = null;
+        const snap = await firebase.database().ref('zexaq_riders/' + partnerId).once('value');
+        riderProfile = snap.val() || { partnerId, name, phone: fullPhone, countryIso: selectedLogCountry.iso, countryName: selectedLogCountry.name, vehicle: 'Two-Wheeler Bike', curCode: selectedLogCountry.cur, curSym: selectedLogCountry.sym, city: selectedLogCountry.name, plate: '' };
+        localStorage.setItem('zexaq_rider_account', JSON.stringify(riderProfile));
+        bootRiderApp();
+      } catch (err) {
+        alert('Invalid SMS OTP. Please enter the exact 6-digit code sent to your mobile.');
       }
     }
 
